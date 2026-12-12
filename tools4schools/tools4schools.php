@@ -1,30 +1,30 @@
 <?php
 /**
- * Plugin Name:       Tools
- * Description:       Stellt Unterrichts-Tools (Blockprogrammierung, PAP-Editor, Japanisch-Karteikasten, Englisch-Uhrzeiten …) bereit. Übersicht mit dem Shortcode [tools], ein einzelnes Tool eingebettet mit [tool datei="…"].
- * Version:           1.2.0
+ * Plugin Name:       Tools4Schools
+ * Description:       Stellt Unterrichts-Tools (Blockprogrammierung, PAP-Editor, Japanisch-Karteikasten, Englisch-Uhrzeiten …) bereit. Übersicht mit dem Shortcode [tools4schools] (oder [tools]), ein einzelnes Tool eingebettet mit [tool datei="…"].
+ * Version:           1.3.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Thomas
- * Update URI:        https://github.com/thaag77/wp-tools-plugin
+ * Update URI:        https://github.com/thaag77/tools4schools
  * License:           GPL-2.0-or-later
- * Text Domain:       tools
+ * Text Domain:       tools4schools
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TOOLS_PLUGIN_VERSION', '1.2.0' );
-define( 'TOOLS_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
-define( 'TOOLS_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+define( 'T4S_PLUGIN_VERSION', '1.3.0' );
+define( 'T4S_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
+define( 'T4S_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
 /**
  * Bekannte Tools mit Beschreibung und Symbol.
  * Weitere .html-Dateien im Ordner "apps" werden automatisch erkannt
  * (Name = <title> der Datei).
  */
-function tools_bekannte() {
+function t4s_bekannte() {
 	return array(
 		'Blockprogrammierung'    => array(
 			'name'  => 'Blockprogrammierung',
@@ -58,10 +58,10 @@ function tools_bekannte() {
  *
  * @return array slug => [name, text, icon, farbe, url]
  */
-function tools_liste() {
-	$bekannt = tools_bekannte();
+function t4s_liste() {
+	$bekannt = t4s_bekannte();
 	$liste   = array();
-	$dateien = glob( TOOLS_PLUGIN_DIR . 'apps/*.html' );
+	$dateien = glob( T4S_PLUGIN_DIR . 'apps/*.html' );
 	if ( ! $dateien ) {
 		return $liste;
 	}
@@ -84,7 +84,7 @@ function tools_liste() {
 				'farbe' => '#232c3d',
 			);
 		}
-		$info['url']    = TOOLS_PLUGIN_URL . 'apps/' . rawurlencode( $slug ) . '.html';
+		$info['url']    = T4S_PLUGIN_URL . 'apps/' . rawurlencode( $slug ) . '.html';
 		$liste[ $slug ] = $info;
 	}
 
@@ -100,22 +100,22 @@ function tools_liste() {
 }
 
 /** Stylesheet nur registrieren; geladen wird es erst, wenn ein Shortcode vorkommt. */
-function tools_styles_registrieren() {
-	wp_register_style( 'tools-plugin', TOOLS_PLUGIN_URL . 'assets/tools.css', array(), TOOLS_PLUGIN_VERSION );
+function t4s_styles_registrieren() {
+	wp_register_style( 't4s', T4S_PLUGIN_URL . 'assets/tools.css', array(), T4S_PLUGIN_VERSION );
 }
-add_action( 'wp_enqueue_scripts', 'tools_styles_registrieren' );
+add_action( 'wp_enqueue_scripts', 't4s_styles_registrieren' );
 
 /**
- * [tools]  – Übersicht aller Tools als Kacheln.
+ * [tools4schools] (bzw. [tools]) – Übersicht aller Tools als Kacheln.
  * Attribute:
  *   fenster="neu"    (Standard) öffnet ein Tool in einem neuen Tab
  *   fenster="gleich" öffnet es im selben Tab
  */
-function tools_shortcode_uebersicht( $atts ) {
-	$atts = shortcode_atts( array( 'fenster' => 'neu' ), $atts, 'tools' );
-	wp_enqueue_style( 'tools-plugin' );
+function t4s_shortcode_uebersicht( $atts ) {
+	$atts = shortcode_atts( array( 'fenster' => 'neu' ), $atts, 'tools4schools' );
+	wp_enqueue_style( 't4s' );
 
-	$liste = tools_liste();
+	$liste = t4s_liste();
 	if ( empty( $liste ) ) {
 		return '<p>Keine Tools gefunden. Lege .html-Dateien in den Ordner <code>apps</code> des Plugins.</p>';
 	}
@@ -142,12 +142,13 @@ function tools_shortcode_uebersicht( $atts ) {
 	$html .= '</div>';
 	return $html;
 }
-add_shortcode( 'tools', 'tools_shortcode_uebersicht' );
+add_shortcode( 'tools4schools', 't4s_shortcode_uebersicht' );
+add_shortcode( 'tools', 't4s_shortcode_uebersicht' ); // alter Name, damit bestehende Seiten weiter funktionieren
 
 /**
  * [tool datei="Japanisch-Karteikasten" hoehe="850"] – ein Tool direkt in die Seite einbetten.
  */
-function tools_shortcode_einzeln( $atts ) {
+function t4s_shortcode_einzeln( $atts ) {
 	$atts = shortcode_atts(
 		array(
 			'datei' => '',
@@ -156,10 +157,10 @@ function tools_shortcode_einzeln( $atts ) {
 		$atts,
 		'tool'
 	);
-	wp_enqueue_style( 'tools-plugin' );
+	wp_enqueue_style( 't4s' );
 
 	$slug  = sanitize_file_name( preg_replace( '/\.html$/i', '', $atts['datei'] ) );
-	$liste = tools_liste();
+	$liste = t4s_liste();
 	if ( ! isset( $liste[ $slug ] ) ) {
 		return '<p>Tool „' . esc_html( $atts['datei'] ) . '“ nicht gefunden. Verfügbar: '
 			. esc_html( implode( ', ', array_keys( $liste ) ) ) . '</p>';
@@ -175,19 +176,19 @@ function tools_shortcode_einzeln( $atts ) {
 		$hoehe
 	);
 }
-add_shortcode( 'tool', 'tools_shortcode_einzeln' );
+add_shortcode( 'tool', 't4s_shortcode_einzeln' );
 
 /** Hilfeseite im Backend unter Werkzeuge → Unterrichts-Tools. */
-function tools_admin_menue() {
-	add_management_page( 'Unterrichts-Tools', 'Unterrichts-Tools', 'edit_posts', 'unterrichts-tools', 'tools_admin_seite' );
+function t4s_admin_menue() {
+	add_management_page( 'Tools4Schools', 'Tools4Schools', 'edit_posts', 'tools4schools', 't4s_admin_seite' );
 }
-add_action( 'admin_menu', 'tools_admin_menue' );
+add_action( 'admin_menu', 't4s_admin_menue' );
 
-function tools_admin_seite() {
-	$liste = tools_liste();
-	echo '<div class="wrap"><h1>Unterrichts-Tools</h1>';
-	echo '<p>Füge auf einer beliebigen Seite den Shortcode <code>[tools]</code> ein. Dort erscheinen alle Tools als Kacheln.</p>';
-	echo '<p>Mit <code>[tools fenster="gleich"]</code> öffnen sich die Tools im selben Tab statt in einem neuen.</p>';
+function t4s_admin_seite() {
+	$liste = t4s_liste();
+	echo '<div class="wrap"><h1>Tools4Schools</h1>';
+	echo '<p>Füge auf einer beliebigen Seite den Shortcode <code>[tools4schools]</code> ein (der alte Shortcode <code>[tools]</code> funktioniert weiterhin). Dort erscheinen alle Tools als Kacheln.</p>';
+	echo '<p>Mit <code>[tools4schools fenster="gleich"]</code> öffnen sich die Tools im selben Tab statt in einem neuen.</p>';
 	echo '<p>Ein einzelnes Tool direkt in eine Seite einbetten: <code>[tool datei="Name" hoehe="850"]</code></p>';
 	echo '<h2>Verfügbare Tools</h2><table class="widefat striped"><thead><tr><th>Tool</th><th>Shortcode zum Einbetten</th><th>Direktlink</th></tr></thead><tbody>';
 	foreach ( $liste as $slug => $tool ) {
@@ -199,51 +200,51 @@ function tools_admin_seite() {
 		);
 	}
 	echo '</tbody></table>';
-	echo '<p style="margin-top:1em">Neue Tools: einfach eine weitere .html-Datei in den Plugin-Ordner <code>wp-content/plugins/tools/apps/</code> legen. Sie erscheint dann automatisch.</p>';
+	echo '<p style="margin-top:1em">Neue Tools: einfach eine weitere .html-Datei in den Plugin-Ordner <code>wp-content/plugins/tools4schools/apps/</code> legen. Sie erscheint dann automatisch.</p>';
 	echo '</div>';
 }
 
 /** Link "Anleitung" in der Plugin-Liste. */
-function tools_plugin_links( $links ) {
-	array_unshift( $links, '<a href="' . esc_url( admin_url( 'tools.php?page=unterrichts-tools' ) ) . '">Anleitung</a>' );
+function t4s_plugin_links( $links ) {
+	array_unshift( $links, '<a href="' . esc_url( admin_url( 'tools.php?page=tools4schools' ) ) . '">Anleitung</a>' );
 	return $links;
 }
-add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'tools_plugin_links' );
+add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 't4s_plugin_links' );
 
 /* ------------------------------------------------------------------
  * Automatische Updates über GitHub
  * WordPress fragt regelmäßig das neueste Release von
- * github.com/thaag77/wp-tools-plugin ab. Ist dort eine höhere
+ * github.com/thaag77/tools4schools ab. Ist dort eine höhere
  * Version als installiert, erscheint "Update verfügbar" – mit
  * aktivierten automatischen Updates installiert WordPress es selbst.
  * ------------------------------------------------------------------ */
-define( 'TOOLS_GITHUB_REPO', 'thaag77/wp-tools-plugin' );
+define( 'T4S_GITHUB_REPO', 'thaag77/tools4schools' );
 
 /** Neuestes Release von GitHub holen (6 Stunden zwischengespeichert). */
-function tools_github_release( $neu_laden = false ) {
-	$cache = get_site_transient( 'tools_github_release' );
+function t4s_github_release( $neu_laden = false ) {
+	$cache = get_site_transient( 't4s_github_release' );
 	if ( ! $neu_laden && is_array( $cache ) ) {
 		return $cache;
 	}
 	$antwort = wp_remote_get(
-		'https://api.github.com/repos/' . TOOLS_GITHUB_REPO . '/releases/latest',
+		'https://api.github.com/repos/' . T4S_GITHUB_REPO . '/releases/latest',
 		array(
 			'timeout' => 10,
 			'headers' => array(
 				'Accept'     => 'application/vnd.github+json',
-				'User-Agent' => 'WordPress-Plugin-Tools',
+				'User-Agent' => 'WordPress-Plugin-Tools4Schools',
 			),
 		)
 	);
 	if ( is_wp_error( $antwort ) || 200 !== wp_remote_retrieve_response_code( $antwort ) ) {
-		set_site_transient( 'tools_github_release', array(), HOUR_IN_SECONDS ); // bei Fehlern später erneut versuchen
+		set_site_transient( 't4s_github_release', array(), HOUR_IN_SECONDS ); // bei Fehlern später erneut versuchen
 		return array();
 	}
 	$daten = json_decode( wp_remote_retrieve_body( $antwort ), true );
 	$paket = '';
 	if ( ! empty( $daten['assets'] ) ) {
 		foreach ( $daten['assets'] as $asset ) {
-			if ( 'tools.zip' === $asset['name'] ) {
+			if ( 'tools4schools.zip' === $asset['name'] ) {
 				$paket = $asset['browser_download_url'];
 			}
 		}
@@ -251,31 +252,31 @@ function tools_github_release( $neu_laden = false ) {
 	$release = array(
 		'version' => isset( $daten['tag_name'] ) ? ltrim( $daten['tag_name'], 'vV' ) : '',
 		'paket'   => $paket,
-		'seite'   => isset( $daten['html_url'] ) ? $daten['html_url'] : 'https://github.com/' . TOOLS_GITHUB_REPO,
+		'seite'   => isset( $daten['html_url'] ) ? $daten['html_url'] : 'https://github.com/' . T4S_GITHUB_REPO,
 		'notiz'   => isset( $daten['body'] ) ? $daten['body'] : '',
 		'datum'   => isset( $daten['published_at'] ) ? $daten['published_at'] : '',
 	);
-	set_site_transient( 'tools_github_release', $release, 6 * HOUR_IN_SECONDS );
+	set_site_transient( 't4s_github_release', $release, 6 * HOUR_IN_SECONDS );
 	return $release;
 }
 
 /** Update in die WordPress-Update-Liste eintragen. */
-function tools_update_pruefen( $transient ) {
+function t4s_update_pruefen( $transient ) {
 	if ( empty( $transient ) || ! is_object( $transient ) ) {
 		return $transient;
 	}
 	$basis   = plugin_basename( __FILE__ );
-	$release = tools_github_release();
+	$release = t4s_github_release();
 	$eintrag = (object) array(
-		'id'          => 'github.com/' . TOOLS_GITHUB_REPO,
-		'slug'        => 'tools',
+		'id'          => 'github.com/' . T4S_GITHUB_REPO,
+		'slug'        => 'tools4schools',
 		'plugin'      => $basis,
-		'new_version' => TOOLS_PLUGIN_VERSION,
-		'url'         => 'https://github.com/' . TOOLS_GITHUB_REPO,
+		'new_version' => T4S_PLUGIN_VERSION,
+		'url'         => 'https://github.com/' . T4S_GITHUB_REPO,
 		'package'     => '',
 	);
 	if ( ! empty( $release['version'] ) && ! empty( $release['paket'] )
-		&& version_compare( $release['version'], TOOLS_PLUGIN_VERSION, '>' ) ) {
+		&& version_compare( $release['version'], T4S_PLUGIN_VERSION, '>' ) ) {
 		$eintrag->new_version = $release['version'];
 		$eintrag->package     = $release['paket'];
 		$eintrag->url         = $release['seite'];
@@ -286,58 +287,58 @@ function tools_update_pruefen( $transient ) {
 	}
 	return $transient;
 }
-add_filter( 'pre_set_site_transient_update_plugins', 'tools_update_pruefen' );
+add_filter( 'pre_set_site_transient_update_plugins', 't4s_update_pruefen' );
 
 /** Infos für das Fenster "Details ansehen". */
-function tools_update_details( $ergebnis, $aktion, $args ) {
-	if ( 'plugin_information' !== $aktion || empty( $args->slug ) || 'tools' !== $args->slug ) {
+function t4s_update_details( $ergebnis, $aktion, $args ) {
+	if ( 'plugin_information' !== $aktion || empty( $args->slug ) || 'tools4schools' !== $args->slug ) {
 		return $ergebnis;
 	}
-	$release = tools_github_release();
+	$release = t4s_github_release();
 	return (object) array(
-		'name'          => 'Tools',
-		'slug'          => 'tools',
-		'version'       => ! empty( $release['version'] ) ? $release['version'] : TOOLS_PLUGIN_VERSION,
+		'name'          => 'Tools4Schools',
+		'slug'          => 'tools4schools',
+		'version'       => ! empty( $release['version'] ) ? $release['version'] : T4S_PLUGIN_VERSION,
 		'author'        => 'Thomas',
-		'homepage'      => 'https://github.com/' . TOOLS_GITHUB_REPO,
+		'homepage'      => 'https://github.com/' . T4S_GITHUB_REPO,
 		'download_link' => ! empty( $release['paket'] ) ? $release['paket'] : '',
 		'last_updated'  => ! empty( $release['datum'] ) ? $release['datum'] : '',
 		'requires'      => '5.8',
 		'requires_php'  => '7.4',
 		'sections'      => array(
-			'description' => 'Unterrichts-Tools mit dem Shortcode [tools].',
+			'description' => 'Unterrichts-Tools für die Schule. Übersicht mit dem Shortcode [tools4schools].',
 			'changelog'   => ! empty( $release['notiz'] ) ? nl2br( esc_html( $release['notiz'] ) ) : '',
 		),
 	);
 }
-add_filter( 'plugins_api', 'tools_update_details', 10, 3 );
+add_filter( 'plugins_api', 't4s_update_details', 10, 3 );
 
 /** Nach einem Update den Zwischenspeicher leeren. */
-function tools_update_fertig( $upgrader, $optionen ) {
+function t4s_update_fertig( $upgrader, $optionen ) {
 	if ( isset( $optionen['type'], $optionen['plugins'] ) && 'plugin' === $optionen['type']
 		&& in_array( plugin_basename( __FILE__ ), (array) $optionen['plugins'], true ) ) {
-		delete_site_transient( 'tools_github_release' );
+		delete_site_transient( 't4s_github_release' );
 	}
 }
-add_action( 'upgrader_process_complete', 'tools_update_fertig', 10, 2 );
+add_action( 'upgrader_process_complete', 't4s_update_fertig', 10, 2 );
 
 /** Link "Nach Updates suchen" in der Plugin-Liste. */
-function tools_update_link( $links, $datei ) {
+function t4s_update_link( $links, $datei ) {
 	if ( plugin_basename( __FILE__ ) === $datei && current_user_can( 'update_plugins' ) ) {
-		$url     = wp_nonce_url( admin_url( 'plugins.php?tools_update_check=1' ), 'tools_update_check' );
+		$url     = wp_nonce_url( admin_url( 'plugins.php?t4s_update_check=1' ), 't4s_update_check' );
 		$links[] = '<a href="' . esc_url( $url ) . '">Nach Updates suchen</a>';
 	}
 	return $links;
 }
-add_filter( 'plugin_row_meta', 'tools_update_link', 10, 2 );
+add_filter( 'plugin_row_meta', 't4s_update_link', 10, 2 );
 
-function tools_update_jetzt_pruefen() {
-	if ( isset( $_GET['tools_update_check'] ) && current_user_can( 'update_plugins' ) ) {
-		check_admin_referer( 'tools_update_check' );
-		delete_site_transient( 'tools_github_release' );
+function t4s_update_jetzt_pruefen() {
+	if ( isset( $_GET['t4s_update_check'] ) && current_user_can( 'update_plugins' ) ) {
+		check_admin_referer( 't4s_update_check' );
+		delete_site_transient( 't4s_github_release' );
 		delete_site_transient( 'update_plugins' );
 		wp_safe_redirect( admin_url( 'plugins.php' ) );
 		exit;
 	}
 }
-add_action( 'admin_init', 'tools_update_jetzt_pruefen' );
+add_action( 'admin_init', 't4s_update_jetzt_pruefen' );
