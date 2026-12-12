@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Tools4Schools
  * Description:       Stellt Unterrichts-Tools (Blockprogrammierung, PAP-Editor, Japanisch-Karteikasten, Englisch-Uhrzeiten …) bereit. Übersicht mit dem Shortcode [tools4schools] (oder [tools]), ein einzelnes Tool eingebettet mit [tool datei="…"].
- * Version:           1.3.0
+ * Version:           1.4.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Thomas
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'T4S_PLUGIN_VERSION', '1.3.0' );
+define( 'T4S_PLUGIN_VERSION', '1.4.0' );
 define( 'T4S_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'T4S_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
@@ -187,6 +187,10 @@ add_action( 'admin_menu', 't4s_admin_menue' );
 function t4s_admin_seite() {
 	$liste = t4s_liste();
 	echo '<div class="wrap"><h1>Tools4Schools</h1>';
+	printf(
+		'<p><strong>Eigene Startseite ohne Theme</strong> (ohne Menü, Kopfbereich und Slider): <a href="%1$s" target="_blank" rel="noopener">%1$s</a></p>',
+		esc_url( t4s_startseite_url() )
+	);
 	echo '<p>Füge auf einer beliebigen Seite den Shortcode <code>[tools4schools]</code> ein (der alte Shortcode <code>[tools]</code> funktioniert weiterhin). Dort erscheinen alle Tools als Kacheln.</p>';
 	echo '<p>Mit <code>[tools4schools fenster="gleich"]</code> öffnen sich die Tools im selben Tab statt in einem neuen.</p>';
 	echo '<p>Ein einzelnes Tool direkt in eine Seite einbetten: <code>[tool datei="Name" hoehe="850"]</code></p>';
@@ -342,3 +346,103 @@ function t4s_update_jetzt_pruefen() {
 	}
 }
 add_action( 'admin_init', 't4s_update_jetzt_pruefen' );
+
+
+/* ------------------------------------------------------------------
+ * Eigene Startseite ohne Theme
+ * Erreichbar unter  https://deine-seite.de/tools4schools/
+ * (oder https://deine-seite.de/?tools4schools=1).
+ * Die Seite wird komplett vom Plugin ausgegeben – ohne Kopfbereich,
+ * Menü, Slider (z. B. LayerSlider) oder Fußzeile des Themes.
+ * ------------------------------------------------------------------ */
+function t4s_startseite_url() {
+	return get_option( 'permalink_structure' ) ? home_url( '/tools4schools/' ) : add_query_arg( 'tools4schools', '1', home_url( '/' ) );
+}
+
+function t4s_rewrite() {
+	add_rewrite_rule( '^tools4schools/?$', 'index.php?tools4schools=1', 'top' );
+	// Nach einem (automatischen) Update die Adressregeln einmalig neu aufbauen.
+	if ( get_option( 't4s_rewrite_version' ) !== T4S_PLUGIN_VERSION ) {
+		flush_rewrite_rules( false );
+		update_option( 't4s_rewrite_version', T4S_PLUGIN_VERSION );
+	}
+}
+add_action( 'init', 't4s_rewrite' );
+
+function t4s_query_vars( $vars ) {
+	$vars[] = 'tools4schools';
+	return $vars;
+}
+add_filter( 'query_vars', 't4s_query_vars' );
+
+function t4s_aktivieren() {
+	t4s_rewrite();
+	flush_rewrite_rules( false );
+}
+register_activation_hook( __FILE__, 't4s_aktivieren' );
+register_deactivation_hook( __FILE__, 'flush_rewrite_rules' );
+
+function t4s_startseite_ausgeben() {
+	if ( ! get_query_var( 'tools4schools' ) ) {
+		return;
+	}
+	status_header( 200 );
+	nocache_headers();
+	header( 'Content-Type: text/html; charset=utf-8' );
+	echo t4s_startseite_html();
+	exit;
+}
+add_action( 'template_redirect', 't4s_startseite_ausgeben', 0 );
+
+function t4s_startseite_html() {
+	$kacheln = '';
+	foreach ( t4s_liste() as $tool ) {
+		$kacheln .= sprintf(
+			'<a class="tool" href="%1$s"><span class="icon" style="background:%2$s">%3$s</span><h2>%4$s</h2>%5$s<span class="open">Öffnen →</span></a>',
+			esc_url( $tool['url'] ),
+			esc_attr( $tool['farbe'] ),
+			esc_html( $tool['icon'] ),
+			esc_html( $tool['name'] ),
+			$tool['text'] ? '<p>' . esc_html( $tool['text'] ) . '</p>' : ''
+		);
+	}
+	if ( '' === $kacheln ) {
+		$kacheln = '<p>Noch keine Tools vorhanden.</p>';
+	}
+	$site = esc_html( get_bloginfo( 'name' ) );
+	$home = esc_url( home_url( '/' ) );
+
+	return '<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tools4Schools</title>
+<style>
+  :root{--kinari:#e7dec9;--card:#f4eee0;--sumi:#2a2622;--muted:#6f675a;--line:#cdbfa2;--ai:#1f2f4a;--shu:#a8402a}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--sumi);background:var(--kinari)}
+  header{background:var(--ai);color:#ece6d8;border-bottom:4px solid var(--shu)}
+  .head{max-width:1000px;margin:0 auto;padding:1.6rem 1.5rem}
+  h1{margin:0;font-size:1.7rem;font-weight:600;letter-spacing:.02em}
+  .sub{color:#b8bfcc;margin-top:.3rem}
+  main{max-width:1000px;margin:0 auto;padding:2rem 1.5rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem}
+  a.tool{display:flex;flex-direction:column;gap:.5rem;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--ai);border-radius:4px;padding:1.3rem 1.2rem}
+  a.tool:hover{border-color:var(--sumi)}
+  a.tool:focus-visible{outline:2px solid var(--shu);outline-offset:2px}
+  .icon{width:44px;height:44px;border-radius:4px;color:#ece6d8;display:grid;place-items:center;font-size:1.3rem;font-weight:700}
+  h2{margin:.3rem 0 0;font-size:1.12rem;font-weight:600}
+  p{margin:0;color:var(--muted);font-size:.93rem;line-height:1.45}
+  .open{margin-top:auto;padding-top:.6rem;font-size:.9rem;font-weight:600}
+  footer{text-align:center;color:var(--muted);font-size:.82rem;padding:0 1.5rem 2rem}
+  footer a{color:inherit}
+</style>
+</head>
+<body>
+<header><div class="head"><h1>Tools4Schools</h1><div class="sub">Unterrichts-Tools – ein Tool auswählen, um es zu öffnen.</div></div></header>
+<main>' . $kacheln . '</main>
+<footer><a href="' . $home . '">← zurück zu ' . $site . '</a></footer>
+</body>
+</html>';
+}
