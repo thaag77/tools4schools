@@ -180,6 +180,38 @@
 
   footer{text-align:center;color:var(--muted);font-size:.8rem;padding:0 1.5rem 2rem}
 
+  /* Kana */
+  .kanabar{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;margin-bottom:1.2rem}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+  .seg button{border:none;background:var(--card);padding:.5rem .9rem;cursor:pointer;border-right:1px solid var(--line)}
+  .seg button:last-child{border-right:none}
+  .seg button.on{background:var(--ai);color:#ece6d8}
+  .seg button .jp{font-size:.85em;opacity:.8}
+  .kromt{display:flex;gap:.4rem;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:.45rem .7rem;cursor:pointer}
+  .kromt input{accent-color:var(--shu)}
+  .kintro{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--ai);border-radius:4px;padding:1rem 1.2rem;margin-bottom:1.4rem;line-height:1.55}
+  .kintro p{margin:.3rem 0}
+  .ksec{margin:1.6rem 0 .6rem}
+  .ksec small{font-family:var(--sans);color:var(--muted);font-size:.85rem;margin-left:.4rem}
+  .kgrid{display:grid;grid-template-columns:2.2rem repeat(5,1fr);gap:.35rem}
+  .kgrid.y3{grid-template-columns:2.2rem repeat(3,1fr);max-width:520px}
+  .khead{font-size:.75rem;color:var(--muted);text-align:center;align-self:end;text-transform:uppercase;letter-spacing:.06em}
+  .krow{font-size:.8rem;color:var(--muted);display:grid;place-items:center;font-weight:600}
+  .kc{background:var(--card);border:1px solid var(--line);border-radius:4px;text-align:center;padding:.45rem .2rem .35rem;cursor:pointer;min-height:4rem}
+  .kc:hover{border-color:var(--ai2)}
+  .kc.empty{background:transparent;border:1px dashed var(--line);cursor:default}
+  .kc .kh,.kc .kk{font-family:var(--mincho);font-size:1.7rem;line-height:1.15}
+  .kc .kk.second{font-size:1.15rem;color:var(--ai2);margin-top:.05rem}
+  .kc .kr{font-size:.8rem;color:var(--shu);margin-top:.1rem}
+  .knote{background:var(--kinari);border:1px solid var(--line);border-radius:4px;padding:.7rem .9rem;margin-top:.8rem;font-size:.93rem;line-height:1.55}
+  .knote .jp{font-family:var(--gothic)}
+  @media (max-width:640px){
+    .kgrid{grid-template-columns:1.6rem repeat(5,1fr);gap:.25rem}
+    .kgrid.y3{grid-template-columns:1.6rem repeat(3,1fr)}
+    .kc .kh,.kc .kk{font-size:1.4rem}
+    .kc{min-height:3.5rem}
+  }
+
   /* Anmeldung */
   .who{margin-left:auto;display:flex;align-items:center;gap:.6rem;font-size:.88rem;color:#d7d2c6}
   .who button{font:inherit;background:transparent;color:#ece6d8;border:1px solid #4a5670;border-radius:4px;padding:.3rem .65rem;cursor:pointer}
@@ -258,6 +290,7 @@
   <nav class="tabs">
     <button data-view="vocab"><span class="mincho">単語</span>Vokabeln</button>
     <button data-view="gram"><span class="mincho">文法</span>Grammatik</button>
+    <button data-view="kana"><span class="mincho">仮名</span>Kana</button>
   </nav>
 </header>
 
@@ -303,6 +336,19 @@
       <nav class="glist" id="glist"></nav>
       <article class="lesson" id="lesson"></article>
     </div>
+  </section>
+
+  <!-- ===== Kana ===== -->
+  <section id="kana" hidden>
+    <div class="kanabar">
+      <div class="seg" id="kseg">
+        <button data-k="h">Hiragana <span class="jp">ひらがな</span></button>
+        <button data-k="k">Katakana <span class="jp">カタカナ</span></button>
+        <button data-k="b">Beide</button>
+      </div>
+      <label class="kromt"><input type="checkbox" id="kshowRom" checked> Rōmaji anzeigen</label>
+    </div>
+    <div id="kanaout"></div>
   </section>
 </main>
 <footer>Vokabeln: Gewusst → nächster Gürtel · Nicht gewusst → zurück zum Weißgurt. Der Fortschritt bleibt in diesem Browser gespeichert.</footer>
@@ -1089,7 +1135,9 @@ function setView(v){
   document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on", b.dataset.view===v));
   $("vocab").hidden = v!=="vocab";
   $("gram").hidden  = v!=="gram";
+  $("kana").hidden  = v!=="kana";
   if(v==="gram") renderGram();
+  if(v==="kana") renderKana();
 }
 document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>setView(b.dataset.view));
 
@@ -1350,6 +1398,94 @@ function openLesson(i){
   $("lesson").scrollIntoView({block:"start"});
 }
 
+/* ================= Kana ================= */
+// Je Zeile: Kennbuchstabe und 5 Felder [Hiragana, Rōmaji] (null = gibt es nicht)
+const K_BASIS = [
+  ["–",[["あ","a"],["い","i"],["う","u"],["え","e"],["お","o"]]],
+  ["k",[["か","ka"],["き","ki"],["く","ku"],["け","ke"],["こ","ko"]]],
+  ["s",[["さ","sa"],["し","shi"],["す","su"],["せ","se"],["そ","so"]]],
+  ["t",[["た","ta"],["ち","chi"],["つ","tsu"],["て","te"],["と","to"]]],
+  ["n",[["な","na"],["に","ni"],["ぬ","nu"],["ね","ne"],["の","no"]]],
+  ["h",[["は","ha"],["ひ","hi"],["ふ","fu"],["へ","he"],["ほ","ho"]]],
+  ["m",[["ま","ma"],["み","mi"],["む","mu"],["め","me"],["も","mo"]]],
+  ["y",[["や","ya"],null,["ゆ","yu"],null,["よ","yo"]]],
+  ["r",[["ら","ra"],["り","ri"],["る","ru"],["れ","re"],["ろ","ro"]]],
+  ["w",[["わ","wa"],null,null,null,["を","o (wo)"]]],
+  ["n",[["ん","n"],null,null,null,null]],
+];
+const K_DAKU = [
+  ["g",[["が","ga"],["ぎ","gi"],["ぐ","gu"],["げ","ge"],["ご","go"]]],
+  ["z",[["ざ","za"],["じ","ji"],["ず","zu"],["ぜ","ze"],["ぞ","zo"]]],
+  ["d",[["だ","da"],["ぢ","ji"],["づ","zu"],["で","de"],["ど","do"]]],
+  ["b",[["ば","ba"],["び","bi"],["ぶ","bu"],["べ","be"],["ぼ","bo"]]],
+  ["p",[["ぱ","pa"],["ぴ","pi"],["ぷ","pu"],["ぺ","pe"],["ぽ","po"]]],
+];
+const K_YOON = [
+  ["k",[["きゃ","kya"],["きゅ","kyu"],["きょ","kyo"]]],
+  ["s",[["しゃ","sha"],["しゅ","shu"],["しょ","sho"]]],
+  ["t",[["ちゃ","cha"],["ちゅ","chu"],["ちょ","cho"]]],
+  ["n",[["にゃ","nya"],["にゅ","nyu"],["にょ","nyo"]]],
+  ["h",[["ひゃ","hya"],["ひゅ","hyu"],["ひょ","hyo"]]],
+  ["m",[["みゃ","mya"],["みゅ","myu"],["みょ","myo"]]],
+  ["r",[["りゃ","rya"],["りゅ","ryu"],["りょ","ryo"]]],
+  ["g",[["ぎゃ","gya"],["ぎゅ","gyu"],["ぎょ","gyo"]]],
+  ["j",[["じゃ","ja"],["じゅ","ju"],["じょ","jo"]]],
+  ["b",[["びゃ","bya"],["びゅ","byu"],["びょ","byo"]]],
+  ["p",[["ぴゃ","pya"],["ぴゅ","pyu"],["ぴょ","pyo"]]],
+];
+
+function kanaCell(c, mode, rom){
+  if(!c) return `<div class="kc empty"></div>`;
+  const [h, r] = c, k = toKata(h);
+  let inner;
+  if(mode==="h") inner = `<div class="kh">${h}</div>`;
+  else if(mode==="k") inner = `<div class="kk">${k}</div>`;
+  else inner = `<div class="kh">${h}</div><div class="kk second">${k}</div>`;
+  const say = mode==="k" ? k : h;
+  return `<div class="kc" data-say="${say}" title="Vorlesen">${inner}${rom?`<div class="kr">${r}</div>`:""}</div>`;
+}
+function kanaTable(rows, mode, rom, heads){
+  const cls = heads.length===3 ? "kgrid y3" : "kgrid";
+  return `<div class="${cls}"><div></div>${heads.map(h=>`<div class="khead">${h}</div>`).join("")}` +
+    rows.map(([lab, cells])=>`<div class="krow">${lab}</div>` + cells.map(c=>kanaCell(c, mode, rom)).join("")).join("") + `</div>`;
+}
+
+function renderKana(){
+  const mode = state.kana || "h", rom = state.kanaRom !== false;
+  document.querySelectorAll("#kseg button").forEach(b=>b.classList.toggle("on", b.dataset.k===mode));
+  $("kshowRom").checked = rom;
+  const V = ["a","i","u","e","o"];
+  $("kanaout").innerHTML = `
+    <div class="kintro">
+      <p><b>Kana</b> (<span class="jp">仮名</span>) ist der Oberbegriff für die beiden japanischen Silbenschriften. Jedes Zeichen steht für eine Silbe.</p>
+      <p><b>Hiragana</b> (<span class="jp">ひらがな</span>) – rund und weich: für japanische Wörter, Endungen und Partikeln.<br>
+      <b>Katakana</b> (<span class="jp">カタカナ</span>) – eckig und kantig: für Lehnwörter, ausländische Namen und Betonung.</p>
+      <p>Beide haben dieselben Laute. Ein Klick auf ein Zeichen liest es vor.</p>
+    </div>
+
+    <h3 class="sectitle ksec">Grundzeichen<small>gojūon · 46 Zeichen</small></h3>
+    ${kanaTable(K_BASIS, mode, rom, V)}
+
+    <h3 class="sectitle ksec">Mit Dakuten ゛ und Handakuten ゜<small>stimmhafte Laute</small></h3>
+    ${kanaTable(K_DAKU, mode, rom, V)}
+    <div class="knote">Zwei Striche <span class="jp">゛</span> machen den Laut weich: <span class="jp">か→が</span> (ka→ga), <span class="jp">さ→ざ</span>, <span class="jp">た→だ</span>, <span class="jp">は→ば</span>. Der kleine Kreis <span class="jp">゜</span> macht aus h ein p: <span class="jp">は→ぱ</span> (ha→pa). <span class="jp">ぢ</span> und <span class="jp">づ</span> sind selten – meist schreibt man <span class="jp">じ</span> und <span class="jp">ず</span>.</div>
+
+    <h3 class="sectitle ksec">Kombinationen<small>yōon · mit kleinem ゃ ゅ ょ</small></h3>
+    ${kanaTable(K_YOON, mode, rom, ["ya","yu","yo"])}
+    <div class="knote">Ein Zeichen der i-Spalte plus kleines <span class="jp">ゃ・ゅ・ょ</span> ergibt eine Silbe: <span class="jp">き + ゃ = きゃ</span> (kya), <span class="jp">し + ょ = しょ</span> (sho).</div>
+
+    <h3 class="sectitle ksec">Weitere Regeln</h3>
+    <div class="knote">
+      <b>Kleines <span class="jp">っ / ッ</span></b> verdoppelt den folgenden Konsonanten: <span class="jp">がっこう</span> (gakkō, Schule), <span class="jp">きって</span> (kitte, Briefmarke).<br>
+      <b>Lange Vokale:</b> In Hiragana schreibt man einen Vokal dazu – <span class="jp">おかあさん</span> (okāsan), <span class="jp">せんせい</span> (sensei), <span class="jp">とうきょう</span> (tōkyō). In Katakana steht ein Strich <span class="jp">ー</span>: <span class="jp">コーヒー</span> (kōhī).<br>
+      <b>Partikeln:</b> <span class="jp">は</span> wird als Partikel „wa“ gesprochen, <span class="jp">へ</span> als „e“ und <span class="jp">を</span> als „o“.<br>
+      <b>Nur in Katakana</b> gibt es Zusatz-Kombinationen für fremde Laute, z. B. <span class="jp">ファ</span> (fa), <span class="jp">ティ</span> (ti), <span class="jp">ウィ</span> (wi), <span class="jp">ヴ</span> (vu).
+    </div>`;
+  document.querySelectorAll("#kanaout .kc[data-say]").forEach(el=>el.onclick=()=>speak(el.dataset.say));
+}
+document.querySelectorAll("#kseg button").forEach(b=>b.onclick=()=>{ state.kana = b.dataset.k; save(); renderKana(); });
+$("kshowRom").onchange = e=>{ state.kanaRom = e.target.checked; save(); renderKana(); };
+
 /* ================= Vorlesen ================= */
 let jaVoice = null;
 function loadVoice(){
@@ -1409,7 +1545,7 @@ function startApp(p){
   };
   $("login").hidden = true;
   renderPacks(); renderList(); pickStart();
-  setView(state.view==="gram" ? "gram" : "vocab");
+  setView(["gram","kana"].includes(state.view) ? state.view : "vocab");
 }
 
 function showLogin(){
