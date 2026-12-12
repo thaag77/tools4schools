@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAP-Editor – Programmablaufplan</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font-family: "Segoe UI", Arial, sans-serif; color: #1f2937; }
+  body { display: grid; grid-template-rows: auto 1fr; grid-template-columns: 232px 1fr; height: 100vh; }
+  header { grid-column: 1 / 3; display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; padding: 8px 14px; background: #fff; border-bottom: 1px solid #e5e7eb; box-shadow: 0 1px 3px rgba(15,23,42,.06); position: relative; z-index: 2; }
+  .brand { display: flex; align-items: center; gap: 10px; margin-right: 6px; }
+  .logo { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: linear-gradient(135deg, #6366f1, #ec4899); color: #fff; box-shadow: 0 2px 6px rgba(99,102,241,.35); }
+  .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+  .brand-text strong { font-size: 14px; color: #111827; letter-spacing: .01em; }
+  .planname { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; color: #9ca3af; cursor: text; }
+  .planname:hover { border-color: #c7d2fe; }
+  .planname:focus-within { border-color: #a5b4fc; box-shadow: 0 0 0 3px #e0e7ff; color: #4338ca; }
+  .planname svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+  .pn-text { display: flex; flex-direction: column; line-height: 1.15; }
+  .pn-label { font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #9ca3af; }
+  .planname:focus-within .pn-label { color: #6366f1; }
+  .planname input::placeholder { color: #9ca3af; }
+  .planname input { border: 0; outline: none; font: inherit; font-size: 13px; color: #111827; width: 190px; background: transparent; padding: 0; }
+  @media (max-width: 1480px) { .planname input { width: 160px; } }
+  .grp { display: inline-flex; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; overflow: hidden; }
+  .grp button { border: 0; border-radius: 0; border-right: 1px solid #f1f5f9; }
+  .grp button:last-child { border-right: 0; }
+  .grp-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #9ca3af; margin-right: -4px; }
+  button { font: inherit; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 1px solid #e5e7eb; background: #fff; color: #374151; border-radius: 8px; cursor: pointer; transition: background .12s, color .12s; }
+  button svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  button:hover { background: #eef2ff; color: #4338ca; }
+  button:active { background: #e0e7ff; }
+  button:focus-visible { outline: 2px solid #818cf8; outline-offset: -2px; }
+  button.primary { background: #4f46e5; color: #fff; }
+  button.primary:hover { background: #4338ca; color: #fff; }
+  button.danger:hover { background: #fef2f2; color: #dc2626; }
+  #btnZoomReset { min-width: 58px; justify-content: center; font-variant-numeric: tabular-nums; }
+  .spacer { flex: 1; }
+  @media (max-width: 1600px) { .grp-label { display: none; } }
+  @media (max-width: 1480px) { .lbl { display: none; } }
+  aside { background: #f8fafc; border-right: 1px solid #e5e7eb; padding: 12px 10px; overflow-y: auto; font-size: 12px; }
+  aside h2 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #9ca3af; margin: 0 2px 8px; }
+  #palette { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tool { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 2px 4px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; cursor: grab; user-select: none; text-align: center; }
+  .tool span { font-size: 11.5px; line-height: 1.2; color: #374151; white-space: nowrap; }
+  .tool:hover { border-color: #a5b4fc; background: #f5f7ff; box-shadow: 0 1px 4px rgba(99,102,241,.12); }
+  .tool svg { flex: 0 0 auto; }
+  .help { margin-top: 12px; padding-top: 10px; border-top: 1px solid #e5e7eb; color: #4b5563; }
+  .help summary { list-style: none; display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; padding: 5px 6px; margin: 0 -6px; border-radius: 6px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #6b7280; }
+  .help summary::-webkit-details-marker { display: none; }
+  .help summary:hover { background: #eef2ff; color: #4338ca; }
+  .help summary:focus-visible { outline: 2px solid #818cf8; }
+  .help .q { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: #e0e7ff; color: #4338ca; font-size: 11px; font-weight: 700; letter-spacing: 0; }
+  .help .chev { width: 16px; height: 16px; margin-left: auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; transform: rotate(-90deg); }
+  .help details[open] .chev { transform: rotate(0deg); }
+  .help details[open] summary { margin-bottom: 6px; }
+  .help dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; margin: 0; line-height: 1.3; }
+  .help dt { font-weight: 600; color: #111827; }
+  .help dd { margin: 0; }
+  .help .keys { margin-top: 8px; display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-items: center; }
+  .help kbd { font-size: 10.5px; padding: 0 3px; line-height: 1.4; }
+  kbd { font-size: 11px; border: 1px solid #cbd5e1; border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: #fff; }
+  #canvasWrap { position: relative; overflow: hidden; background-color: #fff;
+    background-image: radial-gradient(circle, #cbd5e1 1px, transparent 1.2px); }
+  #canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+  #canvas.panning { cursor: grabbing; }
+  .node { cursor: move; }
+  .port { fill: #2563eb; opacity: 0; cursor: crosshair; transition: opacity .1s; }
+  .node:hover .port, #canvas.connecting .port, .node.sel .port { opacity: .85; }
+  .port:hover { opacity: 1 !important; fill: #f59e0b; }
+  .edge { cursor: pointer; }
+  #editor { position: absolute; display: none; z-index: 5; font: 14px Arial, sans-serif; text-align: center; border: 2px solid #2563eb; border-radius: 6px; padding: 4px; resize: none; outline: none; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+  #zoomInfo { display: none; position: absolute; right: 10px; bottom: 8px; font-size: 12px; color: #6b7280; background: rgba(255,255,255,.85); padding: 2px 6px; border-radius: 4px; }
+  #toast { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); background: #111827; color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 13px; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  @media print { header, aside, #zoomInfo { display: none; } body { display: block; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="5" rx="2.5"/><path d="M12 7v3"/><path d="m12 10 5 4-5 4-5-4z"/><path d="M12 18v4"/></svg></div>
+    <div class="brand-text"><strong>PAP-Editor</strong></div>
+  </div>
+  <label class="planname" title="Dateiname für Speichern und Export (auch Überschrift beim Drucken)"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span class="pn-text"><span class="pn-label">Dateiname</span><input type="text" id="title" value="Mein Programmablaufplan" placeholder="Dateiname …" aria-label="Dateiname"></span></label>
+  <span class="grp-label">Datei</span>
+  <div class="grp">
+    <button id="btnNew" title="Neuen, leeren Plan beginnen"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15h6"/></svg><span class="lbl">Neu</span></button>
+    <button id="btnOpen" title="Plan aus .json-Datei laden"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="lbl">Öffnen</span></button>
+  </div>
+  <button id="btnSave" class=primary title="Plan als .json-Datei speichern (Strg+S)"><svg viewBox="0 0 24 24"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg><span class="lbl">Speichern</span></button>
+  <span class="grp-label">Export</span>
+  <div class="grp">
+    <button id="btnPng" title="Als Bild (PNG) exportieren"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg><span class="lbl">PNG</span></button>
+    <button id="btnSvg" title="Als Vektorgrafik (SVG) exportieren"><svg viewBox="0 0 24 24"><path d="M4 20 20 4"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="2" width="6" height="6" rx="1"/><path d="M8 19c6 0 11-5 11-11"/></svg><span class="lbl">SVG</span></button>
+    <button id="btnPrint" title="Plan drucken"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg><span class="lbl">Drucken</span></button>
+  </div>
+  <span class="spacer"></span>
+  <div class="grp">
+    <button id="btnUndo" title="Rückgängig (Strg+Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+    <button id="btnRedo" title="Wiederholen (Strg+Y)"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
+  </div>
+  <button id="btnDel" class=danger title="Auswahl löschen (Entf)"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg><span class="lbl">Löschen</span></button>
+  <div class="grp">
+    <button id="btnZoomOut" title="Verkleinern"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6"/></svg></button>
+    <button id="btnZoomReset" title="Zoom auf 100 % zurücksetzen">100 %</button>
+    <button id="btnZoomIn" title="Vergrößern"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6M11 8v6"/></svg></button>
+  </div>
+  <button id="btnFit" title="Ganzen Plan anzeigen"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="lbl">Einpassen</span></button>
+  <input type="file" id="fileInput" accept=".json,application/json" hidden>
+</header>
+
+<aside>
+  <h2>Symbole</h2>
+  <div id="palette"></div>
+  <div class="help">
+    <details id="helpBox">
+    <summary title="Bedienungshilfe ein-/ausklappen"><span class="q">?</span><span>Bedienung</span><svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <dl>
+      <dt>Einfügen</dt><dd>Symbol ziehen oder anklicken</dd>
+      <dt>Text</dt><dd>Doppelklick auf Symbol/Pfeil</dd>
+      <dt>Pfeil</dt><dd>vom blauen Punkt zum Ziel ziehen</dd>
+      <dt>Verzweigung</dt><dd>1. Pfeil „ja“, 2. „nein“</dd>
+      <dt>Ansicht</dt><dd>Fläche ziehen, Mausrad zoomt</dd>
+    </dl>
+    <div class="keys">
+      <span><kbd>⇧</kbd>+<kbd>Enter</kbd></span><span>neue Zeile im Text</span>
+      <span><kbd>Entf</kbd></span><span>löschen</span>
+      <span><kbd>Strg</kbd>+<kbd>D</kbd></span><span>duplizieren</span>
+      <span><kbd>Strg</kbd>+<kbd>Z</kbd>/<kbd>Y</kbd></span><span>rückgängig/wieder</span>
+    </div>
+    </details>
+  </div>
+</aside>
+
+<div id="canvasWrap">
+  <svg id="canvas" xmlns="http://www.w3.org/2000/svg">
+    <defs id="defs">
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#1f2937"/>
+      </marker>
+      <marker id="arrowSel" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/>
+      </marker>
+    </defs>
+    <g id="world"></g>
+  </svg>
+  <textarea id="editor" rows="1"></textarea>
+  <div id="zoomInfo">100 %</div>
+  <div id="toast"></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+// ---------- Konstanten ----------
+const GRID = 10, LH = 18, FONT = '14px Arial';
+const STROKE = '#1f2937', SEL = '#2563eb';
+const TYPES = {
+  terminal:  { name: 'Start / Ende',      def: 'Start' },
+  process:   { name: 'Operation',         def: 'Anweisung' },
+  decision:  { name: 'Verzweigung',       def: 'Bedingung?' },
+  io:        { name: 'Ein-/Ausgabe',      def: 'Eingabe: x' },
+  sub:       { name: 'Unterprogramm',     def: 'Unterprogramm' },
+  connector: { name: 'Verbindungsstelle', def: 'A' },
+  comment:   { name: 'Kommentar',         def: 'Kommentar' }
+};
+// dezente Füllfarben je Symbolart
+const FILL = {
+  terminal: '#fce7f3', process: '#dbeafe', decision: '#fef3c7',
+  io: '#dcfce7', sub: '#ede9fe', connector: '#e0f2fe'
+};
+const DIRS = { top: [0, -1], bottom: [0, 1], left: [-1, 0], right: [1, 0] };
+
+// ---------- Zustand ----------
+let S = { nodes: [], edges: [], nextId: 1 };
+let sel = null;             // {kind:'node'|'edge', id}
+let view = { x: 40, y: 20, k: 1 };
+let drag = null;
+let undoStack = [], redoStack = [];
+let lastDown = { id: null, t: 0 };
+let editing = null;
+
+const $ = id => document.getElementById(id);
+const svg = $('canvas'), world = $('world'), wrap = $('canvasWrap'), editor = $('editor');
+const ctx = document.createElement('canvas').getContext('2d');
+ctx.font = FONT;
+
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const snap = v => Math.round(v / GRID) * GRID;
+const snapshot = () => JSON.stringify({ S, title: $('title').value });
+function restore(snap) { const d = JSON.parse(snap); S = d.S; $('title').value = d.title; }
+function commit(prev) { undoStack.push(prev ?? snapshot()); if (undoStack.length > 200) undoStack.shift(); redoStack = []; }
+let dirty = false;                // ungespeicherte Änderungen seit dem letzten „Speichern“
+function save() { dirty = true; }
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.opacity = 0, 1800); }
+const node = id => S.nodes.find(n => n.id === id);
+
+// ---------- Geometrie ----------
+function size(n) {
+  const lines = n.text.split('\n');
+  const tw = Math.max(10, ...lines.map(l => ctx.measureText(l).width));
+  const th = lines.length * LH;
+  let w, h;
+  switch (n.type) {
+    case 'terminal':  w = Math.max(110, tw + 44); h = Math.max(40, th + 16); break;
+    case 'process':   w = Math.max(120, tw + 30); h = Math.max(50, th + 22); break;
+    case 'decision':  w = Math.max(140, tw * 1.5 + 44); h = Math.max(70, th * 1.7 + 30); break;
+    case 'io':        w = Math.max(130, tw + 56); h = Math.max(50, th + 22); break;
+    case 'sub':       w = Math.max(140, tw + 50); h = Math.max(50, th + 22); break;
+    case 'connector': w = h = Math.max(36, tw + 16, th + 12); break;
+    case 'comment':   w = Math.max(100, tw + 24); h = Math.max(40, th + 16); break;
+  }
+  return { w: Math.round(w / 2) * 2, h: Math.round(h / 2) * 2 };
+}
+function portPos(n, p) {
+  const { w, h } = size(n), d = DIRS[p];
+  return { x: n.x + d[0] * w / 2, y: n.y + d[1] * h / 2 };
+}
+function shapeSvg(type, w, h, color) {
+  const x = -w / 2, y = -h / 2, st = `fill="${FILL[type] || '#ffffff'}" stroke="${color}" stroke-width="2"`;
+  switch (type) {
+    case 'terminal': return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" ${st}/>`;
+    case 'process':  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" ${st}/>`;
+    case 'decision': return `<polygon points="0,${y} ${w / 2},0 0,${h / 2} ${x},0" ${st}/>`;
+    case 'io': { const s = Math.min(18, w / 6); return `<polygon points="${x + s},${y} ${x + w},${y} ${x + w - s},${y + h} ${x},${y + h}" ${st}/>`; }
+    case 'sub': return `<rect x="${x}" y="${y}" width="${w}" height="${h}" ${st}/>` +
+      `<line x1="${x + 10}" y1="${y}" x2="${x + 10}" y2="${y + h}" stroke="${color}" stroke-width="2"/>` +
+      `<line x1="${x + w - 10}" y1="${y}" x2="${x + w - 10}" y2="${y + h}" stroke="${color}" stroke-width="2"/>`;
+    case 'connector': return `<circle cx="0" cy="0" r="${w / 2}" ${st}/>`;
+    case 'comment': return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffffff" fill-opacity="0.01" stroke="none"/>` +
+      `<path d="M${x + 12},${y} L${x},${y} L${x},${y + h} L${x + 12},${y + h}" fill="none" stroke="${color}" stroke-width="2"/>`;
+  }
+}
+function textSvg(text, dx = 0, color = '#111827', anchor = 'middle') {
+  const lines = text.split('\n');
+  const y0 = -(lines.length - 1) * LH / 2 + 5;
+  return `<text text-anchor="${anchor}" font-family="Arial, sans-serif" font-size="14" fill="${color}">` +
+    lines.map((l, i) => `<tspan x="${dx}" y="${y0 + i * LH}">${esc(l) || ' '}</tspan>`).join('') + `</text>`;
+}
+function route(e) {
+  const a = node(e.from), b = node(e.to);
+  if (!a || !b) return null;
+  const s = portPos(a, e.fromPort), t = portPos(b, e.toPort);
+  const d1 = DIRS[e.fromPort], d2 = DIRS[e.toPort], L = 20;
+  const p = { x: s.x + d1[0] * L, y: s.y + d1[1] * L };
+  const q = { x: t.x + d2[0] * L, y: t.y + d2[1] * L };
+  let pts = [s, p];
+  const h1 = d1[1] === 0, h2 = d2[1] === 0;
+  if (h1 && h2) {
+    let mx = (p.x + q.x) / 2;
+    if (e.fromPort === e.toPort) mx = d1[0] < 0 ? Math.min(p.x, q.x) : Math.max(p.x, q.x);
+    pts.push({ x: mx, y: p.y }, { x: mx, y: q.y });
+  } else if (!h1 && !h2) {
+    let my = (p.y + q.y) / 2;
+    if (e.fromPort === e.toPort) my = d1[1] < 0 ? Math.min(p.y, q.y) : Math.max(p.y, q.y);
+    pts.push({ x: p.x, y: my }, { x: q.x, y: my });
+  } else if (h1) {
+    pts.push({ x: q.x, y: p.y });
+  } else {
+    pts.push({ x: p.x, y: q.y });
+  }
+  pts.push(q, t);
+  // doppelte und kollineare Punkte entfernen
+  const out = [];
+  for (const pt of pts) {
+    const l = out[out.length - 1];
+    if (l && Math.abs(l.x - pt.x) < .5 && Math.abs(l.y - pt.y) < .5) continue;
+    out.push(pt);
+  }
+  for (let i = out.length - 2; i > 0; i--) {
+    const A = out[i - 1], B = out[i], C = out[i + 1];
+    if ((Math.abs(A.x - B.x) < .5 && Math.abs(B.x - C.x) < .5) || (Math.abs(A.y - B.y) < .5 && Math.abs(B.y - C.y) < .5)) out.splice(i, 1);
+  }
+  return { pts: out, s, d1 };
+}
+function labelPos(r) {
+  const [dx, dy] = r.d1;
+  if (dy !== 0) return { x: r.s.x + 8, y: r.s.y + dy * 16 + 4, anchor: 'start' };
+  return { x: r.s.x + dx * 10, y: r.s.y - 8, anchor: dx > 0 ? 'start' : 'end' };
+}
+
+// ---------- Rendern ----------
+function render() {
+  let html = '';
+  for (const e of S.edges) {
+    const r = route(e); if (!r) continue;
+    const d = 'M' + r.pts.map(p => `${p.x},${p.y}`).join(' L');
+    const isSel = sel && sel.kind === 'edge' && sel.id === e.id;
+    const col = isSel ? SEL : STROKE;
+    html += `<g class="edge" data-id="${e.id}">` +
+      `<path class="ui hit" d="${d}" fill="none" stroke="transparent" stroke-width="14"/>` +
+      `<path d="${d}" fill="none" stroke="${col}" stroke-width="2" marker-end="url(#${isSel ? 'arrowSel' : 'arrow'})"/>`;
+    if (e.label) {
+      const lp = labelPos(r);
+      html += `<text x="${lp.x}" y="${lp.y}" text-anchor="${lp.anchor}" font-family="Arial, sans-serif" font-size="13" font-style="italic" fill="${col}" stroke="#ffffff" stroke-width="4" paint-order="stroke">${esc(e.label)}</text>`;
+    }
+    html += `</g>`;
+  }
+  for (const n of S.nodes) {
+    const { w, h } = size(n);
+    const isSel = sel && sel.kind === 'node' && sel.id === n.id;
+    const col = isSel ? SEL : STROKE;
+    html += `<g class="node${isSel ? ' sel' : ''}" data-id="${n.id}" transform="translate(${n.x},${n.y})">` +
+      shapeSvg(n.type, w, h, col) +
+      (n.type === 'comment' ? textSvg(n.text, -w / 2 + 16, '#4b5563', 'start') : textSvg(n.text)) +
+      Object.keys(DIRS).map(p => { const d = DIRS[p]; return `<circle class="port ui" data-node="${n.id}" data-port="${p}" cx="${d[0] * w / 2}" cy="${d[1] * h / 2}" r="6"/>`; }).join('') +
+      `</g>`;
+  }
+  if (drag && drag.mode === 'connect') {
+    const s = portPos(node(drag.from), drag.port);
+    html += `<line class="ui" x1="${s.x}" y1="${s.y}" x2="${drag.cur.x}" y2="${drag.cur.y}" stroke="${SEL}" stroke-width="2" stroke-dasharray="6 4" pointer-events="none"/>`;
+  }
+  world.innerHTML = html;
+  applyView();
+}
+function applyView() {
+  world.setAttribute('transform', `translate(${view.x},${view.y}) scale(${view.k})`);
+  const g = 20 * view.k;
+  wrap.style.backgroundSize = `${g}px ${g}px`;
+  wrap.style.backgroundPosition = `${view.x}px ${view.y}px`;
+  $('zoomInfo').textContent = $('btnZoomReset').textContent = Math.round(view.k * 100) + ' %';
+}
+
+// ---------- Koordinaten ----------
+function toWorld(ev) {
+  const r = svg.getBoundingClientRect();
+  return { x: (ev.clientX - r.left - view.x) / view.k, y: (ev.clientY - r.top - view.y) / view.k };
+}
+
+// ---------- Aktionen ----------
+// sucht ab (x,y) eine Stelle, an der das neue Symbol kein anderes überdeckt (erst rechts, dann links daneben)
+function freeSpot(type, x, y, text) {
+  const sz = size({ type, text: text ?? TYPES[type].def }), gap = 30;
+  const hits = (cx, cy) => S.nodes.some(n => { const o = size(n);
+    return Math.abs(n.x - cx) < (o.w + sz.w) / 2 + gap && Math.abs(n.y - cy) < (o.h + sz.h) / 2 + gap; });
+  if (!hits(x, y)) return { x, y };
+  const step = sz.w + 60;
+  for (let i = 1; i < 30; i++) for (const s of [1, -1]) if (!hits(x + s * i * step, y)) return { x: x + s * i * step, y };
+  return { x, y };
+}
+function addNode(type, x, y, text) {
+  commit();
+  const n = { id: 'n' + S.nextId++, type, x: snap(x), y: snap(y), text: text ?? TYPES[type].def };
+  S.nodes.push(n); sel = { kind: 'node', id: n.id };
+  render(); save();
+  return n;
+}
+function addEdge(from, fromPort, to, toPort) {
+  if (from === to && fromPort === toPort) return;
+  commit();
+  let label = '';
+  if (node(from).type === 'decision') {
+    const used = S.edges.filter(e => e.from === from).map(e => e.label);
+    label = !used.includes('ja') ? 'ja' : (!used.includes('nein') ? 'nein' : '');
+  }
+  const e = { id: 'e' + S.nextId++, from, fromPort, to, toPort, label };
+  S.edges.push(e); sel = { kind: 'edge', id: e.id };
+  render(); save();
+}
+function deleteSel() {
+  if (!sel) return;
+  commit();
+  if (sel.kind === 'node') {
+    S.nodes = S.nodes.filter(n => n.id !== sel.id);
+    S.edges = S.edges.filter(e => e.from !== sel.id && e.to !== sel.id);
+  } else S.edges = S.edges.filter(e => e.id !== sel.id);
+  sel = null; render(); save();
+}
+function duplicateSel() {
+  if (!sel || sel.kind !== 'node') return;
+  const n = node(sel.id);
+  addNode(n.type, n.x + 30, n.y + 30, n.text);
+}
+function undo() { if (!undoStack.length) return; redoStack.push(snapshot()); restore(undoStack.pop()); sel = null; render(); save(); }
+function redo() { if (!redoStack.length) return; undoStack.push(snapshot()); restore(redoStack.pop()); sel = null; render(); save(); }
+
+// ---------- Text bearbeiten ----------
+function startEdit(kind, id) {
+  finishEdit();
+  const r = svg.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+  let cx, cy, w, text;
+  if (kind === 'node') {
+    const n = node(id); const sz = size(n);
+    cx = n.x; cy = n.y; w = Math.max(140, sz.w * view.k); text = n.text;
+  } else {
+    const e = S.edges.find(e => e.id === id); const rt = route(e); if (!rt) return;
+    const lp = labelPos(rt); cx = lp.x; cy = lp.y - 4; w = 110; text = e.label;
+  }
+  editing = { kind, id, orig: text };
+  editor.value = text;
+  editor.style.display = 'block';
+  editor.style.width = w + 'px';
+  editor.rows = Math.max(1, text.split('\n').length);
+  const sx = r.left - wr.left + view.x + cx * view.k, sy = r.top - wr.top + view.y + cy * view.k;
+  editor.style.left = (sx - w / 2) + 'px';
+  editor.style.top = (sy - editor.offsetHeight / 2) + 'px';
+  editor.focus(); editor.select();
+}
+function finishEdit(cancel) {
+  if (!editing) return;
+  const ed = editing; editing = null;
+  editor.style.display = 'none';
+  const val = editor.value.replace(/\s+$/, '');
+  if (cancel || val === ed.orig) return;
+  commit();
+  if (ed.kind === 'node') { const n = node(ed.id); if (n) n.text = val || ' '; }
+  else { const e = S.edges.find(e => e.id === ed.id); if (e) e.label = val; }
+  render(); save();
+}
+editor.addEventListener('keydown', ev => {
+  if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); finishEdit(); }
+  else if (ev.key === 'Escape') { ev.preventDefault(); finishEdit(true); }
+  ev.stopPropagation();
+});
+editor.addEventListener('input', () => { editor.rows = Math.max(1, editor.value.split('\n').length); });
+editor.addEventListener('blur', () => finishEdit());
+
+// ---------- Maus / Touch ----------
+svg.addEventListener('pointerdown', ev => {
+  if (ev.button !== 0) return;
+  finishEdit();
+  const t = ev.target, p = toWorld(ev);
+  const portEl = t.closest('.port'), nodeEl = t.closest('.node'), edgeEl = t.closest('.edge');
+  const now = Date.now();
+  if (portEl) {
+    drag = { mode: 'connect', from: portEl.dataset.node, port: portEl.dataset.port, cur: p };
+    svg.classList.add('connecting');
+  } else if (nodeEl) {
+    const id = nodeEl.dataset.id, n = node(id);
+    if (lastDown.id === id && now - lastDown.t < 400) { lastDown = { id: null, t: 0 }; sel = { kind: 'node', id }; render(); startEdit('node', id); ev.preventDefault(); return; }
+    lastDown = { id, t: now };
+    sel = { kind: 'node', id };
+    drag = { mode: 'move', id, dx: p.x - n.x, dy: p.y - n.y, prev: snapshot(), moved: false };
+  } else if (edgeEl) {
+    const id = edgeEl.dataset.id;
+    sel = { kind: 'edge', id };
+    if (lastDown.id === id && now - lastDown.t < 400) { lastDown = { id: null, t: 0 }; render(); startEdit('edge', id); ev.preventDefault(); return; }
+    lastDown = { id, t: now };
+  } else {
+    sel = null;
+    drag = { mode: 'pan', sx: ev.clientX, sy: ev.clientY, vx: view.x, vy: view.y };
+    svg.classList.add('panning');
+  }
+  svg.setPointerCapture(ev.pointerId);
+  ev.preventDefault();
+  render();
+});
+svg.addEventListener('pointermove', ev => {
+  if (!drag) return;
+  const p = toWorld(ev);
+  if (drag.mode === 'move') {
+    const n = node(drag.id);
+    const nx = snap(p.x - drag.dx), ny = snap(p.y - drag.dy);
+    if (nx !== n.x || ny !== n.y) { n.x = nx; n.y = ny; drag.moved = true; render(); }
+  } else if (drag.mode === 'connect') {
+    drag.cur = p; render();
+  } else if (drag.mode === 'pan') {
+    view.x = drag.vx + ev.clientX - drag.sx; view.y = drag.vy + ev.clientY - drag.sy; applyView();
+  }
+});
+function endDrag(ev) {
+  if (!drag) return;
+  const d = drag; drag = null;
+  svg.classList.remove('connecting', 'panning');
+  if (d.mode === 'move' && d.moved) { commit(d.prev); save(); }
+  if (d.mode === 'connect') {
+    const el = document.elementFromPoint(ev.clientX, ev.clientY);
+    const portEl = el && el.closest && el.closest('.port');
+    const nodeEl = el && el.closest && el.closest('.node');
+    if (portEl && portEl.dataset.node !== d.from) addEdge(d.from, d.port, portEl.dataset.node, portEl.dataset.port);
+    else if (nodeEl && nodeEl.dataset.id !== d.from) {
+      const target = node(nodeEl.dataset.id), p = toWorld(ev);
+      let best = 'top', bd = Infinity;
+      for (const k of Object.keys(DIRS)) { const q = portPos(target, k); const dd = (q.x - p.x) ** 2 + (q.y - p.y) ** 2; if (dd < bd) { bd = dd; best = k; } }
+      addEdge(d.from, d.port, target.id, best);
+    } else render();
+  }
+}
+svg.addEventListener('pointerup', endDrag);
+svg.addEventListener('pointercancel', endDrag);
+svg.addEventListener('wheel', ev => {
+  ev.preventDefault();
+  const r = svg.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
+  zoomAt(mx, my, ev.deltaY < 0 ? 1.1 : 1 / 1.1);
+}, { passive: false });
+function zoomAt(mx, my, f) {
+  const k2 = Math.min(3, Math.max(0.25, view.k * f));
+  view.x = mx - (mx - view.x) * k2 / view.k;
+  view.y = my - (my - view.y) * k2 / view.k;
+  view.k = k2; applyView();
+}
+function zoomCenter(f) { const r = svg.getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, f); }
+function fit() {
+  if (!S.nodes.length) { view = { x: 40, y: 20, k: 1 }; applyView(); return; }
+  const prevSel = sel; sel = null; render();
+  const bb = world.getBBox(); const r = svg.getBoundingClientRect(); const m = 40;
+  const k = Math.min(1.5, Math.max(0.25, Math.min((r.width - 2 * m) / bb.width, (r.height - 2 * m) / bb.height)));
+  view.k = k; view.x = (r.width - bb.width * k) / 2 - bb.x * k; view.y = (r.height - bb.height * k) / 2 - bb.y * k;
+  sel = prevSel; render();
+}
+
+// ---------- Tastatur ----------
+document.addEventListener('keydown', ev => {
+  if (editing || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  const ctrl = ev.ctrlKey || ev.metaKey;
+  if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); deleteSel(); }
+  else if (ctrl && ev.key.toLowerCase() === 'z' && !ev.shiftKey) { ev.preventDefault(); undo(); }
+  else if (ctrl && (ev.key.toLowerCase() === 'y' || (ev.key.toLowerCase() === 'z' && ev.shiftKey))) { ev.preventDefault(); redo(); }
+  else if (ctrl && ev.key.toLowerCase() === 'd') { ev.preventDefault(); duplicateSel(); }
+  else if (ctrl && ev.key.toLowerCase() === 's') { ev.preventDefault(); saveJson(); }
+  else if ((ev.key === 'Enter' || ev.key === 'F2') && sel) { ev.preventDefault(); startEdit(sel.kind, sel.id); }
+  else if (ev.key === 'Escape') { sel = null; render(); }
+  else if (sel && sel.kind === 'node' && ev.key.startsWith('Arrow')) {
+    ev.preventDefault();
+    const n = node(sel.id), st = ev.shiftKey ? GRID * 5 : GRID;
+    commit();
+    if (ev.key === 'ArrowUp') n.y -= st; if (ev.key === 'ArrowDown') n.y += st;
+    if (ev.key === 'ArrowLeft') n.x -= st; if (ev.key === 'ArrowRight') n.x += st;
+    render(); save();
+  }
+});
+
+// ---------- Palette ----------
+const pal = $('palette');
+for (const [type, info] of Object.entries(TYPES)) {
+  const el = document.createElement('div');
+  el.className = 'tool'; el.draggable = true; el.dataset.type = type;
+  const w = type === 'connector' ? 26 : (type === 'decision' ? 54 : 50), h = type === 'connector' ? 26 : (type === 'decision' ? 32 : 26);
+  el.innerHTML = `<svg width="48" height="28" viewBox="-29 -17 58 34">${shapeSvg(type, w, h, STROKE).replace(/stroke-width="2"/g, 'stroke-width="1.5"')}</svg><span>${info.name}</span>`;
+  el.addEventListener('dragstart', ev => { ev.dataTransfer.setData('text/plain', type); ev.dataTransfer.effectAllowed = 'copy'; });
+  el.addEventListener('click', () => {
+    const r = svg.getBoundingClientRect();
+    let x = (r.width / 2 - view.x) / view.k, y = (r.height / 3 - view.y) / view.k;
+    if (sel && sel.kind === 'node') { const s = node(sel.id); x = s.x; y = s.y + size(s).h / 2 + 70; }
+    const p = freeSpot(type, x, y);
+    addNode(type, p.x, p.y);
+  });
+  pal.appendChild(el);
+}
+svg.addEventListener('dragover', ev => { ev.preventDefault(); ev.dataTransfer.dropEffect = 'copy'; });
+svg.addEventListener('drop', ev => {
+  ev.preventDefault();
+  const type = ev.dataTransfer.getData('text/plain');
+  if (TYPES[type]) { const p = toWorld(ev); addNode(type, p.x, p.y); }
+});
+
+// ---------- Datei / Export ----------
+const fname = ext => ($('title').value.trim() || 'PAP').replace(/[\\/:*?"<>|]+/g, '_') + ext;
+function download(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function saveJson() {
+  download(new Blob([JSON.stringify({ format: 'pap-editor', version: 1, title: $('title').value, ...S }, null, 2)], { type: 'application/json' }), fname('.json'));
+  dirty = false;
+  toast('Plan gespeichert');
+}
+function loadData(data) {
+  if (!data || !Array.isArray(data.nodes) || !Array.isArray(data.edges)) throw new Error('Ungültige Datei');
+  commit();
+  S = { nodes: data.nodes, edges: data.edges, nextId: data.nextId || (data.nodes.length + data.edges.length + 1) };
+  if (data.title) $('title').value = data.title;
+  sel = null; render(); fit(); save();
+}
+function buildExportSvg() {
+  const prevSel = sel; sel = null; render();
+  const bb = world.getBBox(); const m = 20;
+  const clone = world.cloneNode(true);
+  clone.removeAttribute('transform'); clone.removeAttribute('id');
+  clone.querySelectorAll('.ui').forEach(e => e.remove());
+  const x = Math.floor(bb.x - m), y = Math.floor(bb.y - m), w = Math.ceil(bb.width + 2 * m), h = Math.ceil(bb.height + 2 * m);
+  const out = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}">` +
+    `<defs>${$('defs').innerHTML}</defs><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffffff"/>${clone.outerHTML}</svg>`;
+  sel = prevSel; render();
+  return { svg: out, w, h };
+}
+function exportSvg() {
+  if (!S.nodes.length) return toast('Der Plan ist leer');
+  download(new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + buildExportSvg().svg], { type: 'image/svg+xml' }), fname('.svg'));
+}
+function exportPng() {
+  if (!S.nodes.length) return toast('Der Plan ist leer');
+  const { svg: s, w, h } = buildExportSvg(), scale = 2;
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas'); c.width = w * scale; c.height = h * scale;
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(img, 0, 0, c.width, c.height);
+    c.toBlob(b => download(b, fname('.png')), 'image/png');
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+}
+function printPlan() {
+  if (!S.nodes.length) return toast('Der Plan ist leer');
+  const { svg: s } = buildExportSvg();
+  const win = window.open('', '_blank');
+  if (!win) { toast('Pop-up wurde blockiert'); return; }
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc($('title').value)}</title>
+    <style>body{margin:0;font-family:Arial}h1{font-size:18px;margin:10mm 10mm 4mm}svg{max-width:calc(100% - 20mm);height:auto;margin:0 10mm}@page{margin:10mm}</style></head>
+    <body><h1>${esc($('title').value)}</h1>${s}<script>setTimeout(()=>{print()},300)<\/script></body></html>`);
+  win.document.close();
+}
+
+$('btnNew').onclick = () => { if (S.nodes.length && !confirm('Aktuellen Plan verwerfen und neu beginnen?')) return; commit(); S = { nodes: [], edges: [], nextId: 1 }; sel = null; $('title').value = 'Mein Programmablaufplan'; view = { x: 40, y: 20, k: 1 }; render(); save(); };
+$('btnOpen').onclick = () => $('fileInput').click();
+$('fileInput').onchange = ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => { try { loadData(JSON.parse(rd.result)); toast('Plan geladen'); } catch (e) { alert('Die Datei konnte nicht gelesen werden.'); } };
+  rd.readAsText(f); ev.target.value = '';
+};
+$('btnSave').onclick = saveJson;
+$('btnSvg').onclick = exportSvg;
+$('btnPng').onclick = exportPng;
+$('btnPrint').onclick = printPlan;
+$('btnUndo').onclick = undo;
+$('btnRedo').onclick = redo;
+$('btnDel').onclick = deleteSel;
+$('btnZoomIn').onclick = () => zoomCenter(1.2);
+$('btnZoomOut').onclick = () => zoomCenter(1 / 1.2);
+$('btnZoomReset').onclick = () => { view = { x: 40, y: 20, k: 1 }; applyView(); };
+$('btnFit').onclick = fit;
+$('title').addEventListener('input', save);
+window.addEventListener('resize', applyView);
+
+// ---------- Beispiel / Start ----------
+function example() {
+  const N = (id, type, x, y, text) => ({ id, type, x, y, text });
+  const E = (id, from, fromPort, to, toPort, label = '') => ({ id, from, fromPort, to, toPort, label });
+  return {
+    nodes: [
+      N('n1', 'terminal', 300, 60, 'Start'),
+      N('n2', 'io', 300, 150, 'Eingabe: zahl'),
+      N('n3', 'decision', 300, 260, 'zahl > 0 ?'),
+      N('n4', 'io', 300, 380, 'Ausgabe: "positiv"'),
+      N('n5', 'io', 540, 380, 'Ausgabe: "nicht positiv"'),
+      N('n6', 'terminal', 300, 480, 'Ende'),
+      N('n7', 'comment', 560, 150, 'Beispiel – Doppelklick\nzum Bearbeiten')
+    ],
+    edges: [
+      E('e1', 'n1', 'bottom', 'n2', 'top'),
+      E('e2', 'n2', 'bottom', 'n3', 'top'),
+      E('e3', 'n3', 'bottom', 'n4', 'top', 'ja'),
+      E('e4', 'n3', 'right', 'n5', 'top', 'nein'),
+      E('e5', 'n4', 'bottom', 'n6', 'top'),
+      E('e6', 'n5', 'bottom', 'n6', 'right')
+    ],
+    nextId: 20
+  };
+}
+S = example();
+render();
+requestAnimationFrame(fit);
+// Plan aus der Blockprogrammierung übernehmen (Adresse endet auf #pap=…)
+(function fromBlockApp() {
+  const m = location.hash.match(/^#pap=(.+)$/);
+  if (!m) return;
+  try {
+    const bytes = Uint8Array.from(atob(decodeURIComponent(m[1])), c => c.charCodeAt(0));
+    const data = JSON.parse(new TextDecoder().decode(bytes));
+    requestAnimationFrame(() => { loadData(data); toast('Plan aus der Blockprogrammierung übernommen'); });
+    history.replaceState(null, '', location.pathname);
+  } catch (e) { alert('Der Plan konnte nicht übernommen werden: ' + e.message); }
+})();
+// Warnung beim Schließen, wenn der Plan nicht als Datei gespeichert wurde
+window.addEventListener('beforeunload', ev => { if (dirty) { ev.preventDefault(); ev.returnValue = ''; } });
+})();
+</script>
+</body>
+</html>

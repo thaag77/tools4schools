@@ -1,0 +1,343 @@
+<?php
+/**
+ * Plugin Name:       Tools
+ * Description:       Stellt Unterrichts-Tools (Blockprogrammierung, PAP-Editor, Japanisch-Karteikasten, Englisch-Uhrzeiten …) bereit. Übersicht mit dem Shortcode [tools], ein einzelnes Tool eingebettet mit [tool datei="…"].
+ * Version:           1.2.0
+ * Requires at least: 5.8
+ * Requires PHP:      7.4
+ * Author:            Thomas
+ * Update URI:        https://github.com/thaag77/wp-tools-plugin
+ * License:           GPL-2.0-or-later
+ * Text Domain:       tools
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+define( 'TOOLS_PLUGIN_VERSION', '1.2.0' );
+define( 'TOOLS_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
+define( 'TOOLS_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+
+/**
+ * Bekannte Tools mit Beschreibung und Symbol.
+ * Weitere .html-Dateien im Ordner "apps" werden automatisch erkannt
+ * (Name = <title> der Datei).
+ */
+function tools_bekannte() {
+	return array(
+		'Blockprogrammierung'    => array(
+			'name'  => 'Blockprogrammierung',
+			'text'  => 'Programme aus Blöcken zusammenbauen und als Python-Code ansehen.',
+			'icon'  => '🧩',
+			'farbe' => '#232c3d',
+		),
+		'PAP-Editor'             => array(
+			'name'  => 'PAP-Editor',
+			'text'  => 'Programmablaufpläne zeichnen und bearbeiten.',
+			'icon'  => '◇',
+			'farbe' => '#232c3d',
+		),
+		'Japanisch-Karteikasten' => array(
+			'name'  => 'Japanisch-Karteikasten',
+			'text'  => 'Die 500 wichtigsten Wörter in 10 Paketen nach dem Karteikasten-Prinzip, dazu 21 kompakte Grammatik-Lektionen.',
+			'icon'  => '日',
+			'farbe' => '#9e2a22',
+		),
+		'Englisch-Uhrzeiten'     => array(
+			'name'  => 'Englisch: Uhrzeiten',
+			'text'  => 'Uhrzeiten auf Englisch lesen, sagen und stellen – mit Spieluhr, Regeln und Übungen in 4 Stufen.',
+			'icon'  => '🕒',
+			'farbe' => '#232c3d',
+		),
+	);
+}
+
+/**
+ * Alle Tools im Ordner "apps" einsammeln.
+ *
+ * @return array slug => [name, text, icon, farbe, url]
+ */
+function tools_liste() {
+	$bekannt = tools_bekannte();
+	$liste   = array();
+	$dateien = glob( TOOLS_PLUGIN_DIR . 'apps/*.html' );
+	if ( ! $dateien ) {
+		return $liste;
+	}
+	sort( $dateien, SORT_NATURAL | SORT_FLAG_CASE );
+
+	foreach ( $dateien as $pfad ) {
+		$slug = basename( $pfad, '.html' );
+		if ( isset( $bekannt[ $slug ] ) ) {
+			$info = $bekannt[ $slug ];
+		} else {
+			$name = $slug;
+			$kopf = file_get_contents( $pfad, false, null, 0, 4096 );
+			if ( $kopf && preg_match( '#<title>([^<]+)</title>#i', $kopf, $m ) ) {
+				$name = trim( html_entity_decode( $m[1], ENT_QUOTES, 'UTF-8' ) );
+			}
+			$info = array(
+				'name'  => $name,
+				'text'  => '',
+				'icon'  => mb_substr( $name, 0, 1 ),
+				'farbe' => '#232c3d',
+			);
+		}
+		$info['url']    = TOOLS_PLUGIN_URL . 'apps/' . rawurlencode( $slug ) . '.html';
+		$liste[ $slug ] = $info;
+	}
+
+	// Bekannte Tools in fester Reihenfolge zuerst.
+	$sortiert = array();
+	foreach ( array_keys( $bekannt ) as $slug ) {
+		if ( isset( $liste[ $slug ] ) ) {
+			$sortiert[ $slug ] = $liste[ $slug ];
+			unset( $liste[ $slug ] );
+		}
+	}
+	return $sortiert + $liste;
+}
+
+/** Stylesheet nur registrieren; geladen wird es erst, wenn ein Shortcode vorkommt. */
+function tools_styles_registrieren() {
+	wp_register_style( 'tools-plugin', TOOLS_PLUGIN_URL . 'assets/tools.css', array(), TOOLS_PLUGIN_VERSION );
+}
+add_action( 'wp_enqueue_scripts', 'tools_styles_registrieren' );
+
+/**
+ * [tools]  – Übersicht aller Tools als Kacheln.
+ * Attribute:
+ *   fenster="neu"    (Standard) öffnet ein Tool in einem neuen Tab
+ *   fenster="gleich" öffnet es im selben Tab
+ */
+function tools_shortcode_uebersicht( $atts ) {
+	$atts = shortcode_atts( array( 'fenster' => 'neu' ), $atts, 'tools' );
+	wp_enqueue_style( 'tools-plugin' );
+
+	$liste = tools_liste();
+	if ( empty( $liste ) ) {
+		return '<p>Keine Tools gefunden. Lege .html-Dateien in den Ordner <code>apps</code> des Plugins.</p>';
+	}
+
+	$ziel = ( 'gleich' === $atts['fenster'] ) ? '' : ' target="_blank" rel="noopener"';
+
+	$html = '<div class="tools-grid">';
+	foreach ( $liste as $tool ) {
+		$html .= sprintf(
+			'<a class="tools-kachel" href="%1$s"%2$s>'
+			. '<span class="tools-icon" style="background:%3$s">%4$s</span>'
+			. '<span class="tools-name">%5$s</span>'
+			. '%6$s'
+			. '<span class="tools-oeffnen">Öffnen →</span>'
+			. '</a>',
+			esc_url( $tool['url'] ),
+			$ziel,
+			esc_attr( $tool['farbe'] ),
+			esc_html( $tool['icon'] ),
+			esc_html( $tool['name'] ),
+			$tool['text'] ? '<span class="tools-text">' . esc_html( $tool['text'] ) . '</span>' : ''
+		);
+	}
+	$html .= '</div>';
+	return $html;
+}
+add_shortcode( 'tools', 'tools_shortcode_uebersicht' );
+
+/**
+ * [tool datei="Japanisch-Karteikasten" hoehe="850"] – ein Tool direkt in die Seite einbetten.
+ */
+function tools_shortcode_einzeln( $atts ) {
+	$atts = shortcode_atts(
+		array(
+			'datei' => '',
+			'hoehe' => '850',
+		),
+		$atts,
+		'tool'
+	);
+	wp_enqueue_style( 'tools-plugin' );
+
+	$slug  = sanitize_file_name( preg_replace( '/\.html$/i', '', $atts['datei'] ) );
+	$liste = tools_liste();
+	if ( ! isset( $liste[ $slug ] ) ) {
+		return '<p>Tool „' . esc_html( $atts['datei'] ) . '“ nicht gefunden. Verfügbar: '
+			. esc_html( implode( ', ', array_keys( $liste ) ) ) . '</p>';
+	}
+	$tool  = $liste[ $slug ];
+	$hoehe = max( 300, absint( $atts['hoehe'] ) );
+
+	return sprintf(
+		'<div class="tools-einbettung"><iframe src="%1$s" title="%2$s" style="height:%3$dpx" loading="lazy"></iframe>'
+		. '<a class="tools-vollbild" href="%1$s" target="_blank" rel="noopener">Im eigenen Fenster öffnen ↗</a></div>',
+		esc_url( $tool['url'] ),
+		esc_attr( $tool['name'] ),
+		$hoehe
+	);
+}
+add_shortcode( 'tool', 'tools_shortcode_einzeln' );
+
+/** Hilfeseite im Backend unter Werkzeuge → Unterrichts-Tools. */
+function tools_admin_menue() {
+	add_management_page( 'Unterrichts-Tools', 'Unterrichts-Tools', 'edit_posts', 'unterrichts-tools', 'tools_admin_seite' );
+}
+add_action( 'admin_menu', 'tools_admin_menue' );
+
+function tools_admin_seite() {
+	$liste = tools_liste();
+	echo '<div class="wrap"><h1>Unterrichts-Tools</h1>';
+	echo '<p>Füge auf einer beliebigen Seite den Shortcode <code>[tools]</code> ein. Dort erscheinen alle Tools als Kacheln.</p>';
+	echo '<p>Mit <code>[tools fenster="gleich"]</code> öffnen sich die Tools im selben Tab statt in einem neuen.</p>';
+	echo '<p>Ein einzelnes Tool direkt in eine Seite einbetten: <code>[tool datei="Name" hoehe="850"]</code></p>';
+	echo '<h2>Verfügbare Tools</h2><table class="widefat striped"><thead><tr><th>Tool</th><th>Shortcode zum Einbetten</th><th>Direktlink</th></tr></thead><tbody>';
+	foreach ( $liste as $slug => $tool ) {
+		printf(
+			'<tr><td>%1$s</td><td><code>[tool datei="%2$s"]</code></td><td><a href="%3$s" target="_blank" rel="noopener">öffnen ↗</a></td></tr>',
+			esc_html( $tool['name'] ),
+			esc_html( $slug ),
+			esc_url( $tool['url'] )
+		);
+	}
+	echo '</tbody></table>';
+	echo '<p style="margin-top:1em">Neue Tools: einfach eine weitere .html-Datei in den Plugin-Ordner <code>wp-content/plugins/tools/apps/</code> legen. Sie erscheint dann automatisch.</p>';
+	echo '</div>';
+}
+
+/** Link "Anleitung" in der Plugin-Liste. */
+function tools_plugin_links( $links ) {
+	array_unshift( $links, '<a href="' . esc_url( admin_url( 'tools.php?page=unterrichts-tools' ) ) . '">Anleitung</a>' );
+	return $links;
+}
+add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'tools_plugin_links' );
+
+/* ------------------------------------------------------------------
+ * Automatische Updates über GitHub
+ * WordPress fragt regelmäßig das neueste Release von
+ * github.com/thaag77/wp-tools-plugin ab. Ist dort eine höhere
+ * Version als installiert, erscheint "Update verfügbar" – mit
+ * aktivierten automatischen Updates installiert WordPress es selbst.
+ * ------------------------------------------------------------------ */
+define( 'TOOLS_GITHUB_REPO', 'thaag77/wp-tools-plugin' );
+
+/** Neuestes Release von GitHub holen (6 Stunden zwischengespeichert). */
+function tools_github_release( $neu_laden = false ) {
+	$cache = get_site_transient( 'tools_github_release' );
+	if ( ! $neu_laden && is_array( $cache ) ) {
+		return $cache;
+	}
+	$antwort = wp_remote_get(
+		'https://api.github.com/repos/' . TOOLS_GITHUB_REPO . '/releases/latest',
+		array(
+			'timeout' => 10,
+			'headers' => array(
+				'Accept'     => 'application/vnd.github+json',
+				'User-Agent' => 'WordPress-Plugin-Tools',
+			),
+		)
+	);
+	if ( is_wp_error( $antwort ) || 200 !== wp_remote_retrieve_response_code( $antwort ) ) {
+		set_site_transient( 'tools_github_release', array(), HOUR_IN_SECONDS ); // bei Fehlern später erneut versuchen
+		return array();
+	}
+	$daten = json_decode( wp_remote_retrieve_body( $antwort ), true );
+	$paket = '';
+	if ( ! empty( $daten['assets'] ) ) {
+		foreach ( $daten['assets'] as $asset ) {
+			if ( 'tools.zip' === $asset['name'] ) {
+				$paket = $asset['browser_download_url'];
+			}
+		}
+	}
+	$release = array(
+		'version' => isset( $daten['tag_name'] ) ? ltrim( $daten['tag_name'], 'vV' ) : '',
+		'paket'   => $paket,
+		'seite'   => isset( $daten['html_url'] ) ? $daten['html_url'] : 'https://github.com/' . TOOLS_GITHUB_REPO,
+		'notiz'   => isset( $daten['body'] ) ? $daten['body'] : '',
+		'datum'   => isset( $daten['published_at'] ) ? $daten['published_at'] : '',
+	);
+	set_site_transient( 'tools_github_release', $release, 6 * HOUR_IN_SECONDS );
+	return $release;
+}
+
+/** Update in die WordPress-Update-Liste eintragen. */
+function tools_update_pruefen( $transient ) {
+	if ( empty( $transient ) || ! is_object( $transient ) ) {
+		return $transient;
+	}
+	$basis   = plugin_basename( __FILE__ );
+	$release = tools_github_release();
+	$eintrag = (object) array(
+		'id'          => 'github.com/' . TOOLS_GITHUB_REPO,
+		'slug'        => 'tools',
+		'plugin'      => $basis,
+		'new_version' => TOOLS_PLUGIN_VERSION,
+		'url'         => 'https://github.com/' . TOOLS_GITHUB_REPO,
+		'package'     => '',
+	);
+	if ( ! empty( $release['version'] ) && ! empty( $release['paket'] )
+		&& version_compare( $release['version'], TOOLS_PLUGIN_VERSION, '>' ) ) {
+		$eintrag->new_version = $release['version'];
+		$eintrag->package     = $release['paket'];
+		$eintrag->url         = $release['seite'];
+		$transient->response[ $basis ] = $eintrag;
+	} else {
+		// "kein Update" melden – nötig, damit der Schalter für automatische Updates erscheint
+		$transient->no_update[ $basis ] = $eintrag;
+	}
+	return $transient;
+}
+add_filter( 'pre_set_site_transient_update_plugins', 'tools_update_pruefen' );
+
+/** Infos für das Fenster "Details ansehen". */
+function tools_update_details( $ergebnis, $aktion, $args ) {
+	if ( 'plugin_information' !== $aktion || empty( $args->slug ) || 'tools' !== $args->slug ) {
+		return $ergebnis;
+	}
+	$release = tools_github_release();
+	return (object) array(
+		'name'          => 'Tools',
+		'slug'          => 'tools',
+		'version'       => ! empty( $release['version'] ) ? $release['version'] : TOOLS_PLUGIN_VERSION,
+		'author'        => 'Thomas',
+		'homepage'      => 'https://github.com/' . TOOLS_GITHUB_REPO,
+		'download_link' => ! empty( $release['paket'] ) ? $release['paket'] : '',
+		'last_updated'  => ! empty( $release['datum'] ) ? $release['datum'] : '',
+		'requires'      => '5.8',
+		'requires_php'  => '7.4',
+		'sections'      => array(
+			'description' => 'Unterrichts-Tools mit dem Shortcode [tools].',
+			'changelog'   => ! empty( $release['notiz'] ) ? nl2br( esc_html( $release['notiz'] ) ) : '',
+		),
+	);
+}
+add_filter( 'plugins_api', 'tools_update_details', 10, 3 );
+
+/** Nach einem Update den Zwischenspeicher leeren. */
+function tools_update_fertig( $upgrader, $optionen ) {
+	if ( isset( $optionen['type'], $optionen['plugins'] ) && 'plugin' === $optionen['type']
+		&& in_array( plugin_basename( __FILE__ ), (array) $optionen['plugins'], true ) ) {
+		delete_site_transient( 'tools_github_release' );
+	}
+}
+add_action( 'upgrader_process_complete', 'tools_update_fertig', 10, 2 );
+
+/** Link "Nach Updates suchen" in der Plugin-Liste. */
+function tools_update_link( $links, $datei ) {
+	if ( plugin_basename( __FILE__ ) === $datei && current_user_can( 'update_plugins' ) ) {
+		$url     = wp_nonce_url( admin_url( 'plugins.php?tools_update_check=1' ), 'tools_update_check' );
+		$links[] = '<a href="' . esc_url( $url ) . '">Nach Updates suchen</a>';
+	}
+	return $links;
+}
+add_filter( 'plugin_row_meta', 'tools_update_link', 10, 2 );
+
+function tools_update_jetzt_pruefen() {
+	if ( isset( $_GET['tools_update_check'] ) && current_user_can( 'update_plugins' ) ) {
+		check_admin_referer( 'tools_update_check' );
+		delete_site_transient( 'tools_github_release' );
+		delete_site_transient( 'update_plugins' );
+		wp_safe_redirect( admin_url( 'plugins.php' ) );
+		exit;
+	}
+}
+add_action( 'admin_init', 'tools_update_jetzt_pruefen' );

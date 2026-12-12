@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Englisch – Uhrzeiten</title>
+<style>
+  :root{
+    --paper:#f1eee7; --card:#faf8f3; --card2:#efebe2; --ink:#1e1d1b; --muted:#6f6b63; --line:#d9d4c8;
+    --navy:#232c3d; --navy2:#2e3a51; --red:#9e2a22; --ok:#2f6b3f; --okbg:#e3efe5; --bad:#9e2a22; --badbg:#f6e2df;
+    --gold:#c9a227;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--paper)}
+  button,input,select{font:inherit;color:inherit}
+  header{background:var(--navy);color:#ece8df;border-bottom:4px solid var(--red)}
+  .head{max-width:980px;margin:0 auto;padding:1.1rem 1.5rem .2rem;display:flex;align-items:center;gap:1rem}
+  .head svg{flex:none}
+  h1{margin:0;font-size:1.45rem;font-weight:600}
+  .sub{color:#a9b0bd;font-size:.9rem;margin-top:.15rem}
+  .back{margin-left:auto;color:#c9cfdb;font-size:.85rem;text-decoration:none}
+  .back:hover{color:#fff}
+  nav.tabs{max-width:980px;margin:0 auto;padding:.8rem 1.5rem 0;display:flex;gap:.3rem}
+  nav.tabs button{cursor:pointer;border:none;border-radius:4px 4px 0 0;padding:.6rem 1.3rem;background:rgba(236,232,223,.12);color:#d7d2c6}
+  nav.tabs button.on{background:var(--paper);color:var(--ink);font-weight:600}
+  main{max-width:980px;margin:0 auto;padding:1.4rem 1.25rem 3rem}
+  .hidden{display:none!important}
+  h2{font-size:1.15rem;margin:0 0 .7rem;display:flex;align-items:center;gap:.55rem}
+  h2::before{content:"";width:4px;height:1.1em;background:var(--red)}
+  h3{margin:0 0 .4rem;font-size:1.02rem}
+  p{line-height:1.5;margin:.3rem 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1.1rem 1.2rem;margin-bottom:1rem}
+  .en{font-weight:600;color:var(--navy)}
+  .speak{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:50%;width:2rem;height:2rem;display:inline-grid;place-items:center;font-size:.95rem;vertical-align:middle;padding:0}
+  .speak:hover{border-color:var(--navy)}
+  .btn{cursor:pointer;border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:5px;padding:.6rem 1.2rem;font-weight:600}
+  .btn:hover{background:var(--navy2)}
+  .btn.light{background:#fff;color:var(--navy)}
+  .btn.light:hover{background:var(--card2)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .tip{background:#fbf3dc;border-left:4px solid var(--gold);padding:.6rem .8rem;border-radius:0 4px 4px 0;margin:.6rem 0}
+  .warn{background:var(--badbg);border-left:4px solid var(--red);padding:.6rem .8rem;border-radius:0 4px 4px 0;margin:.6rem 0}
+
+  /* Begrüßung */
+  .welcome{display:flex;gap:1rem;align-items:center;background:#fff;border:1px solid var(--line);border-left:6px solid var(--gold);border-radius:6px;padding:1rem 1.2rem;margin-bottom:1.2rem}
+  .wave{font-size:2.4rem;animation:wave 2.2s ease-in-out 1;transform-origin:70% 70%}
+  @keyframes wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(16deg)}20%,40%{transform:rotate(-10deg)}}
+  .hello{font-size:1.45rem;font-weight:700;color:var(--navy)}
+  .now{margin-top:.2rem}
+  .now .digital{font-size:.9rem;margin-left:.2rem}
+  .made{margin-top:.35rem;color:var(--muted);font-size:.93rem;font-style:italic}
+
+  /* Spieluhr */
+  .playground{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:1.4rem;align-items:center}
+  .readout{font-size:1.5rem;font-weight:600;color:var(--navy);min-height:2.2em;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+  .digital{font-variant-numeric:tabular-nums;font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--navy);color:#f3d88a;border-radius:5px;padding:.2rem .6rem;letter-spacing:.05em}
+  .steps{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.7rem}
+  .steps button{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:4px;padding:.35rem .6rem;font-size:.88rem}
+  .steps button:hover{border-color:var(--navy)}
+  .hint-small{font-size:.85rem;color:var(--muted)}
+
+  /* Lernkarten */
+  .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1rem}
+  .rule .ex{display:flex;align-items:center;gap:.7rem;margin-top:.5rem}
+  .rule .ex svg{flex:none}
+  table.tbl{border-collapse:collapse;width:100%;margin-top:.4rem;font-size:.95rem}
+  .tbl td,.tbl th{border-bottom:1px solid var(--line);padding:.35rem .4rem;text-align:left}
+  .tbl th{color:var(--muted);font-weight:600;font-size:.85rem}
+
+  /* Clock */
+  svg.clock{display:block;touch-action:none;user-select:none}
+  svg.clock.drag{cursor:grab}
+  svg.clock.drag:active{cursor:grabbing}
+
+  /* Üben – Start */
+  .levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.7rem;margin-bottom:1rem}
+  .level{cursor:pointer;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:6px;padding:.8rem .9rem}
+  .level:hover{border-color:var(--muted)}
+  .level.on{border-color:var(--navy);background:#fff}
+  .level b{display:block;font-size:1.02rem}
+  .level small{color:var(--muted);display:block;margin-top:.15rem}
+  .level .best{margin-top:.4rem;font-size:.85rem;color:var(--gold)}
+  .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.3rem 0 1.1rem}
+  .chip{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:999px;padding:.4rem .85rem;font-size:.92rem}
+  .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+
+  /* Üben – Aufgabe */
+  .bar{display:flex;align-items:center;gap:1rem;margin-bottom:.8rem;flex-wrap:wrap}
+  .progress{flex:1;min-width:160px;height:10px;background:var(--card2);border-radius:5px;overflow:hidden}
+  .progress div{height:100%;background:var(--navy);transition:width .3s}
+  .stat{font-size:.9rem;color:var(--muted)}
+  .stat b{color:var(--ink)}
+  .task{text-align:center}
+  .question{font-size:1.25rem;font-weight:600;margin:.2rem 0 .9rem;display:flex;justify-content:center;align-items:center;gap:.6rem;flex-wrap:wrap}
+  .task svg.clock{margin:0 auto}
+  .bigdigital{display:inline-block;font-size:3.2rem;margin:.6rem 0 1rem;padding:.3rem 1.1rem}
+  .options{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem;max-width:620px;margin:1rem auto 0}
+  .opt{cursor:pointer;border:2px solid var(--line);background:#fff;border-radius:6px;padding:.8rem .7rem;font-size:1.05rem;font-weight:500}
+  .opt:hover:not(:disabled){border-color:var(--navy)}
+  .opt:disabled{cursor:default}
+  .opt.right{border-color:var(--ok);background:var(--okbg)}
+  .opt.wrong{border-color:var(--bad);background:var(--badbg)}
+  .opt kbd{font-size:.75rem;color:var(--muted);margin-right:.35rem;font-family:inherit}
+  .options.clocks{grid-template-columns:repeat(4,1fr);max-width:720px}
+  .options.clocks .opt{padding:.5rem}
+  .options.clocks svg{margin:0 auto}
+  .writebox{display:flex;gap:.5rem;justify-content:center;margin-top:1rem;flex-wrap:wrap}
+  .writebox input{width:min(420px,100%);padding:.65rem .8rem;border:2px solid var(--line);border-radius:6px;font-size:1.1rem}
+  .writebox input:focus{outline:none;border-color:var(--navy)}
+  .writebox input.right{border-color:var(--ok);background:var(--okbg)}
+  .writebox input.wrong{border-color:var(--bad);background:var(--badbg)}
+  .feedback{margin:1.1rem auto 0;max-width:620px;border-radius:6px;padding:.8rem 1rem;text-align:left}
+  .feedback.ok{background:var(--okbg);border:1px solid #b9d5bf}
+  .feedback.no{background:var(--badbg);border:1px solid #e3bcb6}
+  .feedback .row{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+  .feedback .note{font-size:.92rem;color:var(--muted);margin-top:.35rem}
+  .next{margin-top:1rem}
+
+  /* Ergebnis */
+  .result{text-align:center;padding:1.5rem 1rem}
+  .stars{font-size:2.6rem;letter-spacing:.2rem;color:var(--gold)}
+  .stars .off{color:var(--line)}
+  .result .score{font-size:1.6rem;font-weight:700;margin:.4rem 0}
+  .mistakes{text-align:left;max-width:520px;margin:1rem auto}
+  .mistakes li{margin:.25rem 0}
+
+  @media (max-width:640px){
+    .playground{grid-template-columns:1fr}
+    .playground svg.clock{margin:0 auto}
+    .options{grid-template-columns:1fr}
+    .options.clocks{grid-template-columns:repeat(2,1fr)}
+    .back{display:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="head">
+    <svg width="48" height="48" viewBox="-50 -50 100 100" aria-hidden="true">
+      <circle r="44" fill="#ece8df" stroke="#9e2a22" stroke-width="5"/>
+      <line x1="0" y1="0" x2="0" y2="-32" stroke="#232c3d" stroke-width="5" stroke-linecap="round"/>
+      <line x1="0" y1="0" x2="20" y2="8" stroke="#232c3d" stroke-width="6" stroke-linecap="round"/>
+      <circle r="4" fill="#9e2a22"/>
+    </svg>
+    <div>
+      <h1>Englisch: Uhrzeiten</h1>
+      <div class="sub">What time is it? – Uhrzeiten lesen, sagen und stellen</div>
+    </div>
+    <a class="back" href="index.html">← Alle Tools</a>
+  </div>
+  <nav class="tabs">
+    <button data-tab="practice" class="on">Üben</button>
+    <button data-tab="learn">Lernen</button>
+  </nav>
+</header>
+
+<main>
+<div class="welcome" id="welcome">
+  <div class="wave">👋</div>
+  <div>
+    <div class="hello"><span id="greet">Hello</span>, Victoria!</div>
+    <div class="now">Gerade ist es <span class="en" id="nowText"></span> <span class="digital" id="nowDigital"></span></div>
+    <div class="made">Diese App habe ich extra für dich gebaut – viel Spaß beim Üben! ❤️</div>
+  </div>
+</div>
+<!-- ============ LERNEN ============ -->
+<section id="learn" class="hidden">
+  <div class="card">
+    <h2>Spieluhr</h2>
+    <div class="playground">
+      <div id="playClock"></div>
+      <div>
+        <p class="hint-small">Zieh den langen Zeiger mit der Maus oder dem Finger – oder benutze die Knöpfe.</p>
+        <div class="readout">
+          <span class="digital" id="playDigital">3:00</span>
+          <span>It's <span id="playText">three o'clock</span>.</span>
+          <button class="speak" id="playSpeak" title="Vorlesen">🔊</button>
+        </div>
+        <div class="hint-small" id="playDigitalText"></div>
+        <div class="steps">
+          <button data-d="-60">− 1 Std.</button>
+          <button data-d="-5">− 5 Min.</button>
+          <button data-d="-1">− 1 Min.</button>
+          <button data-d="1">+ 1 Min.</button>
+          <button data-d="5">+ 5 Min.</button>
+          <button data-d="60">+ 1 Std.</button>
+          <button data-d="rand">🎲 Zufall</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>So fragt und antwortet man</h2>
+    <table class="tbl">
+      <tr><th>Englisch</th><th>Deutsch</th></tr>
+      <tr><td class="en">What time is it? / What's the time?</td><td>Wie spät ist es?</td></tr>
+      <tr><td class="en">It's half past seven.</td><td>Es ist halb acht.</td></tr>
+      <tr><td class="en">What time does the film start?</td><td>Um wie viel Uhr fängt der Film an?</td></tr>
+      <tr><td class="en">It starts <u>at</u> eight o'clock.</td><td>Er fängt <u>um</u> acht Uhr an.</td></tr>
+    </table>
+    <div class="tip">„Um“ + Uhrzeit heißt auf Englisch immer <b>at</b>: <span class="en">at six o'clock, at quarter past two</span>.</div>
+  </div>
+
+  <h2>Die Regeln</h2>
+  <div class="rules" id="rules"></div>
+
+  <div class="card" style="margin-top:1rem">
+    <h2>Die Uhr in zwei Hälften</h2>
+    <div class="playground">
+      <div id="halfClock"></div>
+      <div>
+        <p><b>Rechte Hälfte</b> (Minute 1 bis 30): Der Minutenzeiger ist <b>nach</b> der vollen Stunde → <span class="en">past</span>.</p>
+        <p><b>Linke Hälfte</b> (Minute 31 bis 59): Es ist kurz <b>vor</b> der nächsten Stunde → <span class="en">to</span>.</p>
+        <div class="tip">Merksatz: <b>past</b> = nach, <b>to</b> = vor. Bei <span class="en">to</span> nennst du schon die <b>nächste</b> Stunde: 7:40 → <span class="en">twenty to eight</span>.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Morgens oder abends? a.m. und p.m.</h2>
+    <p>Im Englischen zählt man meistens nur bis 12. Damit klar ist, ob es morgens oder abends ist, sagt man:</p>
+    <table class="tbl">
+      <tr><td class="en">a.m.</td><td>von Mitternacht bis Mittag (0:00 – 11:59)</td><td>07:30 → <span class="en">half past seven a.m.</span></td></tr>
+      <tr><td class="en">p.m.</td><td>von Mittag bis Mitternacht (12:00 – 23:59)</td><td>19:30 → <span class="en">half past seven p.m.</span></td></tr>
+      <tr><td class="en">noon / midday</td><td>12 Uhr mittags</td><td></td></tr>
+      <tr><td class="en">midnight</td><td>12 Uhr nachts</td><td></td></tr>
+    </table>
+    <div class="tip">Mit <span class="en">o'clock</span> sagt man kein a.m./p.m., sondern lieber <span class="en">in the morning / in the afternoon / in the evening / at night</span>: <span class="en">seven o'clock in the evening</span>.</div>
+  </div>
+</section>
+
+<!-- ============ ÜBEN ============ -->
+<section id="practice">
+  <div id="setup">
+    <div class="card">
+      <h2>1. Stufe wählen</h2>
+      <div class="levels" id="levels"></div>
+      <h2>2. Aufgabenart</h2>
+      <div class="chips" id="types"></div>
+      <button class="btn" id="startBtn">Los geht's – 10 Aufgaben</button>
+    </div>
+  </div>
+
+  <div id="quiz" class="hidden">
+    <div class="bar">
+      <button class="btn light" id="quitBtn" title="Abbrechen">✕</button>
+      <div class="progress"><div id="progFill"></div></div>
+      <span class="stat">Aufgabe <b id="qNum">1</b>/10</span>
+      <span class="stat">Richtig: <b id="qScore">0</b></span>
+      <span class="stat">Serie: <b id="qStreak">0</b> 🔥</span>
+    </div>
+    <div class="card task" id="task"></div>
+  </div>
+
+  <div id="result" class="hidden">
+    <div class="card result" id="resultBox"></div>
+  </div>
+</section>
+</main>
+
+<script>
+"use strict";
+/* ================= Zahlen & Sätze ================= */
+const ONES=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const TENS={2:'twenty',3:'thirty',4:'forty',5:'fifty'};
+function num(n){ if(n<20) return ONES[n]; const t=Math.floor(n/10),o=n%10; return TENS[t]+(o?'-'+ONES[o]:''); }
+const h12=h=>((h%12)+12)%12||12;
+const hourWord=h=>num(h12(h));
+
+/* Uhrzeit (h beliebig, m 0..59) → englischer Satz (britisch, wie in der Schule) */
+function phrase(h,m){
+  const hw=hourWord(h), nw=hourWord(h+1);
+  if(m===0) return `${hw} o'clock`;
+  if(m===15) return `quarter past ${hw}`;
+  if(m===30) return `half past ${hw}`;
+  if(m===45) return `quarter to ${nw}`;
+  const k=m<30?m:60-m;
+  const unit=k%5===0?'':(k===1?' minute':' minutes');
+  return m<30 ? `${num(k)}${unit} past ${hw}` : `${num(k)}${unit} to ${nw}`;
+}
+/* Digitale Sprechweise: 3:05 → three oh five */
+function digitalPhrase(h,m){
+  const hw=hourWord(h);
+  if(m===0) return `${hw} o'clock`;
+  return `${hw} ${m<10?'oh '+num(m):num(m)}`;
+}
+const pad=n=>String(n).padStart(2,'0');
+const digital=(h,m)=>`${h12(h)}:${pad(m)}`;
+
+function norm(s){
+  return s.toLowerCase().replace(/[’'`´]/g,'').replace(/[-–]/g,' ').replace(/[^a-z ]/g,' ')
+    .replace(/\s+/g,' ').trim()
+    .replace(/^(its|it is|the time is) /,'')
+    .replace(/\bo clock\b/g,'oclock')
+    .replace(/\ba (quarter|half)\b/g,'$1')
+    .replace(/\bminute\b/g,'minutes');
+}
+function accepted(h,m){
+  const set=new Set([norm(phrase(h,m)),norm(digitalPhrase(h,m))]);
+  const hw=hourWord(h), nw=hourWord(h+1);
+  if(m>0 && m<30) set.add(norm(`${num(m)} minutes past ${hw}`)), set.add(norm(`${num(m)} past ${hw}`));
+  if(m>30) set.add(norm(`${num(60-m)} minutes to ${nw}`)), set.add(norm(`${num(60-m)} to ${nw}`));
+  if(m===0) set.add(norm(hw));
+  return set;
+}
+
+/* ================= Vorlesen ================= */
+let voice=null;
+function pickVoice(){
+  const vs=speechSynthesis.getVoices();
+  voice=vs.find(v=>v.lang==='en-GB'&&/Daniel|Serena|Kate|Google UK/i.test(v.name))||vs.find(v=>v.lang==='en-GB')||vs.find(v=>v.lang.startsWith('en'))||null;
+}
+if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }
+function say(text){
+  if(!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text.replace(/\ba\.m\./g,'A M').replace(/\bp\.m\./g,'P M'));
+  u.lang='en-GB'; if(voice) u.voice=voice; u.rate=.9;
+  speechSynthesis.speak(u);
+}
+function speakBtn(text){
+  const b=document.createElement('button'); b.className='speak'; b.type='button'; b.title='Vorlesen'; b.textContent='🔊';
+  b.onclick=e=>{e.stopPropagation(); say(text);}; return b;
+}
+
+/* ================= Uhr (SVG) ================= */
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+
+/* opts: size, interactive, step, onChange, halves */
+function makeClock(container,total,opts={}){
+  const size=opts.size||260;
+  const svg=el('svg',{viewBox:'-110 -110 220 220',width:size,height:size,class:'clock'+(opts.interactive?' drag':''),role:'img'});
+  if(opts.halves){
+    el('path',{d:'M0,-100 A100,100 0 0 1 0,100 Z',fill:'#e3efe5'},svg);
+    el('path',{d:'M0,-100 A100,100 0 0 0 0,100 Z',fill:'#fbf3dc'},svg);
+  }
+  el('circle',{r:100,fill:opts.halves?'none':'#fff',stroke:'#232c3d','stroke-width':6},svg);
+  for(let i=0;i<60;i++){
+    const a=i*6*Math.PI/180, big=i%5===0, r1=big?84:90;
+    el('line',{x1:Math.sin(a)*r1,y1:-Math.cos(a)*r1,x2:Math.sin(a)*95,y2:-Math.cos(a)*95,stroke:big?'#232c3d':'#9a958b','stroke-width':big?3:1.2},svg);
+  }
+  for(let i=1;i<=12;i++){
+    const a=i*30*Math.PI/180;
+    const t=el('text',{x:Math.sin(a)*70,y:-Math.cos(a)*70+7,'text-anchor':'middle','font-size':20,'font-weight':600,fill:'#1e1d1b','font-family':'system-ui,sans-serif'},svg);
+    t.textContent=i;
+  }
+  if(opts.halves){
+    const t1=el('text',{x:48,y:46,'text-anchor':'middle','font-size':17,'font-weight':700,fill:'#2f6b3f'},svg); t1.textContent='past';
+    const t2=el('text',{x:-48,y:46,'text-anchor':'middle','font-size':17,'font-weight':700,fill:'#8a6d12'},svg); t2.textContent='to';
+  }
+  const hourH=el('line',{x1:0,y1:10,x2:0,y2:-50,stroke:'#232c3d','stroke-width':9,'stroke-linecap':'round'},svg);
+  const minH=el('line',{x1:0,y1:14,x2:0,y2:-80,stroke:opts.interactive?'#9e2a22':'#232c3d','stroke-width':5,'stroke-linecap':'round'},svg);
+  el('circle',{r:7,fill:'#9e2a22'},svg);
+  container.innerHTML=''; container.appendChild(svg);
+
+  const step=opts.step||1;
+  let val=total; // in Minuten, 0..719 (Gleitkomma beim Ziehen)
+  const snapped=()=>((Math.round(val/step)*step)%720+720)%720;
+  function draw(){
+    const t=snapped(), m=t%60, h=Math.floor(t/60);
+    hourH.setAttribute('transform',`rotate(${h*30+m*.5})`);
+    minH.setAttribute('transform',`rotate(${m*6})`);
+    svg.setAttribute('aria-label',`Uhr: ${digital(h,m)}`);
+  }
+  draw();
+  const api={
+    get:()=>snapped(),
+    set(t){ val=((t%720)+720)%720; draw(); opts.onChange&&opts.onChange(api.get()); },
+    add(d){ api.set(snapped()+d); }
+  };
+  if(opts.interactive){
+    let dragging=false;
+    const angleMin=e=>{
+      const r=svg.getBoundingClientRect();
+      const x=e.clientX-r.left-r.width/2, y=e.clientY-r.top-r.height/2;
+      let a=Math.atan2(x,-y)*180/Math.PI; if(a<0) a+=360; return a/6;
+    };
+    const move=e=>{
+      const target=angleMin(e), cur=((val%60)+60)%60;
+      let d=target-cur; if(d>30) d-=60; if(d<-30) d+=60;
+      val=((val+d)%720+720)%720; draw(); opts.onChange&&opts.onChange(api.get());
+    };
+    svg.addEventListener('pointerdown',e=>{dragging=true; svg.setPointerCapture(e.pointerId); move(e); e.preventDefault();});
+    svg.addEventListener('pointermove',e=>{ if(dragging) move(e); });
+    const up=()=>{ if(!dragging) return; dragging=false; val=snapped(); draw(); };
+    svg.addEventListener('pointerup',up); svg.addEventListener('pointercancel',up);
+  }
+  return api;
+}
+
+/* ================= Tabs ================= */
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.getElementById('learn').classList.toggle('hidden',b.dataset.tab!=='learn');
+  document.getElementById('practice').classList.toggle('hidden',b.dataset.tab!=='practice');
+});
+
+/* ================= Begrüßung ================= */
+const NAME='Victoria';
+function updateWelcome(){
+  const d=new Date(), H=d.getHours(), m=d.getMinutes();
+  document.getElementById('greet').textContent=H<5?'Hello':H<12?'Good morning':H<18?'Good afternoon':'Good evening';
+  document.getElementById('nowText').textContent=phrase(H,m)+'.';
+  document.getElementById('nowDigital').textContent=`${pad(H)}:${pad(m)}`;
+}
+updateWelcome(); setInterval(updateWelcome,15000);
+
+/* ================= Lernen ================= */
+const play=makeClock(document.getElementById('playClock'),180,{interactive:true,size:280,onChange:updatePlay});
+function updatePlay(t){
+  const h=Math.floor(t/60)||12, m=t%60;
+  document.getElementById('playDigital').textContent=digital(h,m);
+  document.getElementById('playText').textContent=phrase(h,m);
+  document.getElementById('playDigitalText').innerHTML=m===0?'':`Digital gesprochen: <span class="en">${digitalPhrase(h,m)}</span>`;
+}
+updatePlay(180);
+document.getElementById('playSpeak').onclick=()=>{ const t=play.get(); say("It's "+phrase(Math.floor(t/60)||12,t%60)); };
+document.querySelectorAll('.steps button').forEach(b=>b.onclick=()=>{
+  if(b.dataset.d==='rand') play.set(Math.floor(Math.random()*720)); else play.add(+b.dataset.d);
+});
+makeClock(document.getElementById('halfClock'),0,{halves:true,size:240});
+
+const RULES=[
+  {t:'Volle Stunde: o\'clock',d:'Bei der vollen Stunde sagt man die Zahl und <span class="en">o\'clock</span>.',ex:[[3,0],[11,0]]},
+  {t:'Halbe Stunde: half past',d:'<span class="en">half past</span> = halb nach.',ex:[[3,30],[8,30]],
+    warn:'Achtung, Falle! <b>halb vier</b> heißt <span class="en">half past three</span> (halb <b>nach drei</b>) – nicht „half four“!'},
+  {t:'Viertel: quarter past / quarter to',d:'<span class="en">quarter past</span> = Viertel nach, <span class="en">quarter to</span> = Viertel vor.',ex:[[3,15],[3,45]]},
+  {t:'5-Minuten-Schritte',d:'Bei 5, 10, 20 und 25 lässt man <span class="en">minutes</span> meistens weg.',ex:[[9,10],[9,35]]},
+  {t:'Alle anderen Minuten',d:'Sonst sagt man <span class="en">minutes</span> dazu.',ex:[[4,7],[4,52]]},
+  {t:'Digital sagen',d:'Einfach Stunde + Minuten vorlesen. Bei 1–9 Minuten sagt man <span class="en">oh</span> für die Null.',ex:[[6,45,'d'],[6,5,'d']]},
+];
+const rulesBox=document.getElementById('rules');
+RULES.forEach(r=>{
+  const c=document.createElement('div'); c.className='card rule';
+  c.innerHTML=`<h3>${r.t}</h3><p>${r.d}</p>`+(r.warn?`<div class="warn">${r.warn}</div>`:'');
+  r.ex.forEach(([h,m,mode])=>{
+    const row=document.createElement('div'); row.className='ex';
+    const holder=document.createElement('div'); makeClock(holder,h*60+m,{size:84});
+    const txt=mode==='d'?digitalPhrase(h,m):phrase(h,m);
+    const s=document.createElement('div');
+    s.innerHTML=`<span class="digital">${digital(h,m)}</span><br><span class="en">${txt}</span> `;
+    s.appendChild(speakBtn(txt));
+    row.append(holder,s); c.appendChild(row);
+  });
+  rulesBox.appendChild(c);
+});
+
+/* ================= Üben ================= */
+const LEVELS=[
+  {name:'Stufe 1',desc:"o'clock und half past",mins:[0,30]},
+  {name:'Stufe 2',desc:'+ quarter past / quarter to',mins:[0,15,30,45]},
+  {name:'Stufe 3',desc:'5-Minuten-Schritte',mins:[0,5,10,15,20,25,30,35,40,45,50,55]},
+  {name:'Stufe 4',desc:'Jede Minute',mins:[...Array(60).keys()]},
+];
+const TYPES=[
+  {id:'mix',name:'🔀 Gemischt'},
+  {id:'read',name:'🕒 Uhr lesen'},
+  {id:'write',name:'✏️ Schreiben'},
+  {id:'set',name:'👆 Uhr stellen'},
+  {id:'listen',name:'🎧 Hören'},
+  {id:'digital',name:'🔢 Digitaluhr'},
+  {id:'ampm',name:'🌙 a.m. / p.m.'},
+];
+const ROUND=10;
+const store={ get(){ try{return JSON.parse(localStorage.getItem('engl-uhrzeiten')||'{}');}catch(e){return {};} },
+  set(o){ try{localStorage.setItem('engl-uhrzeiten',JSON.stringify(o));}catch(e){} } };
+let saved=store.get();
+let level=saved.level??0, type=saved.type||'mix';
+
+function renderSetup(){
+  const lv=document.getElementById('levels'); lv.innerHTML='';
+  LEVELS.forEach((L,i)=>{
+    const b=document.createElement('button'); b.className='level'+(i===level?' on':'');
+    const best=(saved.best||{})[i];
+    b.innerHTML=`<b>${L.name}</b><small>${L.desc}</small><div class="best">${best!=null?'Bestes Ergebnis: '+best+'/'+ROUND+' '+'★'.repeat(stars(best)):'&nbsp;'}</div>`;
+    b.onclick=()=>{level=i; saved.level=i; store.set(saved); renderSetup();};
+    lv.appendChild(b);
+  });
+  const ty=document.getElementById('types'); ty.innerHTML='';
+  TYPES.forEach(T=>{
+    const b=document.createElement('button'); b.className='chip'+(T.id===type?' on':''); b.textContent=T.name;
+    b.onclick=()=>{type=T.id; saved.type=T.id; store.set(saved); renderSetup();};
+    ty.appendChild(b);
+  });
+}
+const stars=s=>s>=10?3:s>=8?2:s>=5?1:0;
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+let Q=null; // Quiz-Zustand
+
+function newTime(){
+  const mins=LEVELS[level].mins;
+  let h,m,tries=0;
+  do{ h=1+Math.floor(Math.random()*12); m=rnd(mins); tries++; }
+  while(Q && Q.last && Q.last.h===h && Q.last.m===m && tries<20);
+  return {h,m};
+}
+/* Typische Verwechslungen als Falschantworten */
+function distractors(t,n=3){
+  const {h,m}=t, mins=LEVELS[level].mins;
+  const fix=(H,M)=>{ while(M<0){M+=60;H--;} while(M>=60){M-=60;H++;} return {h:h12(H),m:M}; };
+  const cands=[];
+  if(m===30) cands.push(fix(h+1,30),fix(h-1,30));              // halb vier ≠ half past four
+  if(m!==0&&m!==30){ cands.push(fix(h,60-m),fix(h-1,60-m),fix(h+1,60-m)); } // past ↔ to
+  cands.push(fix(h+1,m),fix(h-1,m));
+  if(level>0){ cands.push(fix(h,m+15),fix(h,m-15)); }
+  if(level>1){ cands.push(fix(h,m+5),fix(h,m-5)); }
+  if(level>2){ cands.push(fix(h,m+1),fix(h,m-1)); }
+  cands.push(fix(h,(m+30)%60), fix(h+2,m));
+  const key=x=>x.h*60+x.m, seen=new Set([key({h:h12(h),m})]), out=[];
+  for(const c of cands){ if(!seen.has(key(c))){seen.add(key(c)); out.push(c);} }
+  // vorne die „typischen“ Fehler bevorzugen, Rest mischen
+  const pri=out.slice(0,2), rest=shuffle(out.slice(2));
+  return [...pri,...rest].slice(0,n);
+}
+
+function startQuiz(){
+  Q={i:0,score:0,streak:0,bestStreak:0,mistakes:[],last:null,answered:false};
+  show('quiz'); nextTask();
+}
+function show(id){ ['setup','quiz','result'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id)); }
+function updateBar(){
+  document.getElementById('qNum').textContent=Math.min(Q.i+1,ROUND);
+  document.getElementById('qScore').textContent=Q.score;
+  document.getElementById('qStreak').textContent=Q.streak;
+  document.getElementById('progFill').style.width=(Q.i/ROUND*100)+'%';
+}
+
+function nextTask(){
+  if(Q.i>=ROUND) return finish();
+  Q.answered=false;
+  const kinds=['read','write','set','listen','digital','ampm'];
+  const kind=type==='mix'?rnd(Q.i<3?['read','digital','listen','set']:kinds):type;
+  const t=newTime(); Q.last=t; Q.cur={kind,t};
+  updateBar();
+  const box=document.getElementById('task'); box.innerHTML='';
+  ({read:taskRead,write:taskWrite,set:taskSet,listen:taskListen,digital:taskDigital,ampm:taskAmPm})[kind](box,t);
+}
+
+function question(box,html,speakText){
+  const q=document.createElement('div'); q.className='question'; q.innerHTML=html;
+  if(speakText) q.appendChild(speakBtn(speakText));
+  box.appendChild(q); return q;
+}
+function clockHolder(box,t,size=240){ const d=document.createElement('div'); box.appendChild(d); makeClock(d,(t.h%12)*60+t.m,{size}); return d; }
+
+/* Multiple Choice mit Texten */
+function mcText(box,correct,wrongs,onWrongHint){
+  const opts=shuffle([{text:correct,ok:true},...wrongs.map(w=>({text:w.text,ok:false,t:w.t}))]);
+  const g=document.createElement('div'); g.className='options';
+  opts.forEach((o,i)=>{
+    const b=document.createElement('button'); b.className='opt'; b.innerHTML=`<kbd>${i+1}</kbd>${o.text}`;
+    b.onclick=()=>{
+      if(Q.answered) return;
+      g.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true; if(opts[j].ok) x.classList.add('right');});
+      if(!o.ok) b.classList.add('wrong');
+      grade(box,o.ok,correct,o.ok?null:onWrongHint&&onWrongHint(o.t),o.text);
+    };
+    g.appendChild(b);
+  });
+  box.appendChild(g);
+}
+
+function taskRead(box,t){
+  question(box,'What time is it?');
+  clockHolder(box,t);
+  mcText(box,phrase(t.h,t.m),distractors(t).map(d=>({text:phrase(d.h,d.m),t:d})),d=>hintFor(t,d));
+}
+function taskDigital(box,t){
+  question(box,'Wie sagt man diese Uhrzeit auf Englisch?');
+  const d=document.createElement('div'); d.innerHTML=`<span class="digital bigdigital">${digital(t.h,t.m)}</span>`; box.appendChild(d);
+  mcText(box,phrase(t.h,t.m),distractors(t).map(x=>({text:phrase(x.h,x.m),t:x})),x=>hintFor(t,x));
+}
+function taskListen(box,t){
+  const text="It's "+phrase(t.h,t.m)+'.';
+  question(box,'Hör gut zu: Welche Uhr passt?',text);
+  setTimeout(()=>say(text),250);
+  const all=shuffle([{t,ok:true},...distractors(t).map(d=>({t:d,ok:false}))]);
+  const g=document.createElement('div'); g.className='options clocks';
+  all.forEach(o=>{
+    const b=document.createElement('button'); b.className='opt';
+    makeClock(b,(o.t.h%12)*60+o.t.m,{size:130});
+    b.onclick=()=>{
+      if(Q.answered) return;
+      g.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true; if(all[j].ok) x.classList.add('right');});
+      if(!o.ok) b.classList.add('wrong');
+      grade(box,o.ok,phrase(t.h,t.m),o.ok?null:hintFor(t,o.t));
+    };
+    g.appendChild(b);
+  });
+  box.appendChild(g);
+}
+function taskWrite(box,t){
+  question(box,'What time is it? Schreib die Uhrzeit auf Englisch.');
+  clockHolder(box,t);
+  const w=document.createElement('div'); w.className='writebox';
+  w.innerHTML=`<input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="z. B. quarter past three"><button class="btn">Prüfen</button>`;
+  box.appendChild(w);
+  const inp=w.querySelector('input'), btn=w.querySelector('button');
+  const check=()=>{
+    if(Q.answered||!inp.value.trim()) return;
+    const ok=accepted(t.h,t.m).has(norm(inp.value));
+    inp.disabled=true; btn.disabled=true; inp.classList.add(ok?'right':'wrong');
+    let note=null;
+    if(!ok){
+      const v=norm(inp.value);
+      if(t.m===30 && v.includes('half') && !v.includes('past')) note='Im Englischen sagt man <span class="en">half <b>past</b> …</span> – und zwar mit der Stunde davor: halb vier = half past three.';
+      else if(t.m===30 && v.includes(norm(hourWord(t.h+1)))) note='Falle: halb vier heißt <span class="en">half past <b>three</b></span> – die Stunde, die schon vorbei ist!';
+      else if(t.m>30 && v.includes('past')) note='Nach der halben Stunde benutzt man <span class="en">to</span> und die nächste Stunde.';
+      else if(t.m>0 && t.m<30 && v.includes(' to ')) note='Bis zur halben Stunde benutzt man <span class="en">past</span>.';
+      else if(t.m===0 && !v.includes('oclock')) note="Bei vollen Stunden: <span class=\"en\">… o'clock</span>.";
+    } else if(norm(inp.value)===norm(digitalPhrase(t.h,t.m)) && t.m!==0){
+      note=`Auch richtig! Mit past/to sagt man: <span class="en">${phrase(t.h,t.m)}</span>`;
+    }
+    grade(box,ok,phrase(t.h,t.m),note,inp.value);
+  };
+  btn.onclick=check;
+  inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.stopPropagation(); check(); } });
+  setTimeout(()=>inp.focus(),50);
+}
+function taskSet(box,t){
+  const text=phrase(t.h,t.m);
+  question(box,`Stell die Uhr auf: <span class="en">${text}</span>`,"It's "+text);
+  const holder=document.createElement('div'); box.appendChild(holder);
+  const step=level<2?15:level<3?5:1;
+  let start; do{ start=Math.floor(Math.random()*12)*60; }while(start===(t.h%12)*60+t.m);
+  const c=makeClock(holder,start,{interactive:true,size:260,step});
+  const st=document.createElement('div'); st.className='steps'; st.style.justifyContent='center';
+  [[-60,'− 1 Std.'],[-step,`− ${step} Min.`],[step,`+ ${step} Min.`],[60,'+ 1 Std.']].forEach(([d,l])=>{
+    const b=document.createElement('button'); b.textContent=l; b.onclick=()=>{ if(!Q.answered) c.add(d); }; st.appendChild(b);
+  });
+  box.appendChild(st);
+  const p=document.createElement('p'); p.className='hint-small'; p.textContent='Zieh den roten Zeiger – der kleine Zeiger läuft mit.'; box.appendChild(p);
+  const btn=document.createElement('button'); btn.className='btn'; btn.textContent='Prüfen'; btn.style.marginTop='.6rem'; box.appendChild(btn);
+  btn.onclick=()=>{
+    if(Q.answered) return;
+    const v=c.get(), target=(t.h%12)*60+t.m, ok=v===target;
+    btn.disabled=true; holder.style.pointerEvents='none';
+    let note=null;
+    if(!ok){
+      const vm=v%60, vh=Math.floor(v/60)||12;
+      if(vm===t.m) note='Die Minuten stimmen, aber die Stunde nicht.'+(t.m===30?' Denk dran: half past three = halb <b>vier</b>.':'');
+      else if(vm===60-t.m) note='Verwechselt? <b>past</b> = nach (rechte Hälfte), <b>to</b> = vor (linke Hälfte).';
+      note=(note?note+'<br>':'')+`Du hast <span class="en">${phrase(vh,vm)}</span> eingestellt (${digital(vh,vm)}).`;
+    }
+    grade(box,ok,text,note);
+    if(!ok){
+      const fb=box.querySelector('.feedback'); const s=document.createElement('div'); s.style.marginTop='.5rem';
+      makeClock(s,target,{size:120}); fb.appendChild(s);
+    }
+  };
+}
+function taskAmPm(box,t){
+  const pm=Math.random()<.5;
+  let h=t.h;
+  if(h===12||(h===11&&t.m>30)) h=rnd([3,4,5,6,7,8,9,10]); // Mittag/Mitternacht vermeiden
+  const h24=pm?h+12:h, sfx=pm?'p.m.':'a.m.', other=pm?'a.m.':'p.m.';
+  const base=phrase(h,t.m);
+  question(box,'Wie sagt man diese Uhrzeit auf Englisch?');
+  const d=document.createElement('div'); d.innerHTML=`<span class="digital bigdigital">${pad(h24)}:${pad(t.m)}</span>`; box.appendChild(d);
+  const ds=distractors({h,m:t.m},2);
+  const wrongs=[{text:`${base} ${other}`,t:'swap'},...ds.map(x=>({text:`${phrase(x.h,x.m)} ${sfx}`,t:x}))];
+  mcText(box,`${base} ${sfx}`,wrongs,x=>x==='swap'?`<b>a.m.</b> = vor 12 Uhr mittags, <b>p.m.</b> = nach 12 Uhr mittags. ${pad(h24)}:${pad(t.m)} ist ${pm?'nachmittags/abends':'morgens/vormittags'} → <b>${sfx}</b>`+(pm?` (${h24} − 12 = ${h}).`:'.'):hintFor({h,m:t.m},x));
+}
+
+function hintFor(t,d){
+  if(!d||typeof d!=='object') return null;
+  if(t.m===30&&d.m===30&&h12(d.h)===h12(t.h+1)) return 'Falle! <span class="en">half past three</span> heißt <b>halb vier</b>. Im Englischen nennt man die Stunde, die schon vorbei ist.';
+  if(d.m===60-t.m&&t.m!==0&&t.m!==30) return '<b>past</b> = nach (Minute 1–30), <b>to</b> = vor (Minute 31–59).';
+  if(d.m===t.m) return 'Die Minuten stimmen – schau noch mal genau auf den kleinen Stundenzeiger.';
+  return 'Tipp: Schau zuerst auf den langen Minutenzeiger: rechte Hälfte → past, linke Hälfte → to.';
+}
+
+function grade(box,ok,correct,note,given){
+  Q.answered=true;
+  if(ok){ Q.score++; Q.streak++; Q.bestStreak=Math.max(Q.bestStreak,Q.streak); }
+  else { Q.streak=0; Q.mistakes.push({correct,given}); }
+  updateBar();
+  const fb=document.createElement('div'); fb.className='feedback '+(ok?'ok':'no');
+  const praise=rnd(['Great!','Well done!','Super!','Excellent!','Perfect!',`Well done, ${NAME}!`,`Great job, ${NAME}!`]);
+  const row=document.createElement('div'); row.className='row';
+  row.innerHTML=ok?`<b>✓ ${praise}</b> <span class="en">It's ${correct}.</span>`:`<b>✗ Leider falsch.</b> Richtig ist: <span class="en">${correct}</span>`;
+  row.appendChild(speakBtn("It's "+correct));
+  fb.appendChild(row);
+  if(note){ const n=document.createElement('div'); n.className='note'; n.innerHTML=note; fb.appendChild(n); }
+  box.appendChild(fb);
+  const nx=document.createElement('button'); nx.className='btn next'; nx.textContent=Q.i+1>=ROUND?'Zum Ergebnis →':'Weiter →';
+  const born=Date.now();
+  nx.onclick=()=>{ if(Date.now()-born<350) return; Q.i++; nextTask(); };
+  box.appendChild(nx); nx.focus({preventScroll:true});
+  nx.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+
+function finish(){
+  document.getElementById('progFill').style.width='100%';
+  const s=Q.score, st=stars(s);
+  saved.best=saved.best||{};
+  const isBest=saved.best[level]==null||s>saved.best[level];
+  if(isBest) saved.best[level]=s; store.set(saved);
+  const msg=s===10?`Perfect, ${NAME}! Alles richtig!`:s>=8?`Very good, ${NAME}!`:s>=5?`Good job, ${NAME} – weiter üben!`:`Keep practising, ${NAME}! Schau dir die Regeln noch einmal an.`;
+  const box=document.getElementById('resultBox');
+  box.innerHTML=`<div class="stars">${[0,1,2].map(i=>`<span class="${i<st?'':'off'}">★</span>`).join('')}</div>
+    <div class="score">${s} von ${ROUND} richtig</div><p>${msg}</p>
+    <p class="hint-small">${LEVELS[level].name} · längste Serie: ${Q.bestStreak} 🔥${isBest&&s>0?' · neuer Rekord!':''}</p>`;
+  if(Q.mistakes.length){
+    const ul=document.createElement('ul'); ul.className='mistakes';
+    ul.innerHTML='<b>Das solltest du dir noch einmal ansehen:</b>'+Q.mistakes.map(x=>`<li><span class="en">${x.correct}</span>${x.given?` <span class="hint-small">(du: ${x.given.replace(/</g,'&lt;')})</span>`:''}</li>`).join('');
+    box.appendChild(ul);
+  }
+  const btns=document.createElement('div'); btns.style.cssText='display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:1rem';
+  const again=document.createElement('button'); again.className='btn'; again.textContent='Noch einmal'; again.onclick=startQuiz;
+  btns.appendChild(again);
+  if(s>=8&&level<3){ const up=document.createElement('button'); up.className='btn light'; up.textContent=`Weiter zu ${LEVELS[level+1].name} →`;
+    up.onclick=()=>{level++; saved.level=level; store.set(saved); startQuiz();}; btns.appendChild(up); }
+  const back=document.createElement('button'); back.className='btn light'; back.textContent='Andere Stufe wählen'; back.onclick=()=>{renderSetup(); show('setup');};
+  btns.appendChild(back);
+  box.appendChild(btns);
+  show('result');
+}
+
+/* Im WordPress-Plugin (Ordner apps/) oder eingebettet gibt es keine lokale Startseite */
+if(/\/apps\//.test(location.pathname)||window.top!==window.self) document.querySelector('.back').remove();
+document.getElementById('startBtn').onclick=startQuiz;
+document.getElementById('quitBtn').onclick=()=>{ if(confirm('Übung abbrechen?')){ renderSetup(); show('setup'); } };
+document.addEventListener('keydown',e=>{
+  if(!Q||document.getElementById('quiz').classList.contains('hidden')) return;
+  if(e.target.tagName==='INPUT') return;
+  if(!Q.answered && /^[1-4]$/.test(e.key)){ const o=document.querySelectorAll('#task .opt')[+e.key-1]; if(o) o.click(); }
+});
+renderSetup();
+</script>
+</body>
+</html>

@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Japanisch – Karteikasten</title>
+<style>
+  :root{
+    /* traditionelle japanische Farben */
+    --kinari:#e7dec9;      /* 生成  ungebleichtes Papier */
+    --card:#f4eee0;        /* Karte */
+    --card2:#ece4d1;
+    --sumi:#2a2622;        /* 墨  Tusche */
+    --muted:#6f675a;
+    --line:#cdbfa2;
+    --ai:#1f2f4a;          /* 藍  Indigo */
+    --ai2:#2a3c5c;
+    --shu:#a8402a;         /* 朱  Zinnoberrot */
+    --b1:#f7f3ea; --b2:#c9a227; --b3:#3d6647; --b4:#5e4129; --b5:#151515;
+    --sans:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+    --mincho:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
+    --gothic:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--sans);color:var(--sumi);background:var(--kinari);
+    background-image:repeating-linear-gradient(90deg,rgba(120,95,60,.035) 0 1px,transparent 1px 5px),
+                     repeating-linear-gradient(0deg,rgba(120,95,60,.03) 0 1px,transparent 1px 7px)}
+  .jp{font-family:var(--gothic)}
+  .mincho{font-family:var(--mincho)}
+
+  /* Kopf mit Seigaiha-Wellenmuster */
+  header{color:#ece6d8;background-color:var(--ai);
+    background-image:
+      radial-gradient(circle at 100% 150%, var(--ai) 24%, var(--ai2) 24%, var(--ai2) 28%, var(--ai) 28%, var(--ai) 36%, var(--ai2) 36%, var(--ai2) 40%, transparent 40%, transparent),
+      radial-gradient(circle at 0 150%, var(--ai) 24%, var(--ai2) 24%, var(--ai2) 28%, var(--ai) 28%, var(--ai) 36%, var(--ai2) 36%, var(--ai2) 40%, transparent 40%, transparent),
+      radial-gradient(circle at 50% 100%, var(--ai2) 10%, var(--ai) 10%, var(--ai) 23%, var(--ai2) 23%, var(--ai2) 30%, var(--ai) 30%, var(--ai) 43%, var(--ai2) 43%, var(--ai2) 50%, var(--ai) 50%, var(--ai) 63%, var(--ai2) 63%, var(--ai2) 71%, transparent 71%, transparent),
+      radial-gradient(circle at 100% 50%, var(--ai2) 5%, var(--ai) 5%, var(--ai) 15%, var(--ai2) 15%, var(--ai2) 20%, var(--ai) 20%, var(--ai) 29%, var(--ai2) 29%, var(--ai2) 34%, var(--ai) 34%, var(--ai) 44%, var(--ai2) 44%, var(--ai2) 49%, transparent 49%, transparent),
+      radial-gradient(circle at 0 50%, var(--ai2) 5%, var(--ai) 5%, var(--ai) 15%, var(--ai2) 15%, var(--ai2) 20%, var(--ai) 20%, var(--ai) 29%, var(--ai2) 29%, var(--ai2) 34%, var(--ai) 34%, var(--ai) 44%, var(--ai2) 44%, var(--ai2) 49%, transparent 49%, transparent);
+    background-size:80px 40px;border-bottom:4px solid var(--shu)}
+  .head{max-width:1000px;margin:0 auto;padding:1.1rem 1.5rem .2rem;display:flex;align-items:center;gap:1rem}
+  .enso{width:52px;height:52px;flex:none}
+  h1{margin:0;font-size:1.4rem;font-weight:600;font-family:var(--mincho);letter-spacing:.03em}
+  .sub{font-size:.88rem;color:#b8bfcc;margin-top:.15rem}
+  .sub .mincho{color:#ece6d8}
+  nav.tabs{max-width:1000px;margin:0 auto;padding:.8rem 1.5rem 0;display:flex;gap:.3rem}
+  nav.tabs button{font:inherit;cursor:pointer;border:none;border-radius:4px 4px 0 0;padding:.6rem 1.2rem;
+    background:rgba(236,230,216,.12);color:#d7d2c6}
+  nav.tabs button .mincho{font-size:1.1rem;margin-right:.4rem}
+  nav.tabs button.on{background:var(--kinari);color:var(--sumi);font-weight:600}
+
+  main{max-width:1000px;margin:0 auto;padding:1.4rem 1.25rem 2rem}
+  select,button{font:inherit;color:inherit}
+
+  .sectitle{display:flex;align-items:center;gap:.6rem;font-family:var(--mincho);font-size:1.05rem;margin:0 0 .7rem}
+  .sectitle::before{content:"";width:4px;height:1.1em;background:var(--shu)}
+
+  /* Pakete */
+  .packs{display:grid;grid-template-columns:repeat(10,1fr);gap:.4rem;margin-bottom:1.3rem}
+  .pack{background:var(--card2);border:1px solid var(--line);border-radius:4px;padding:.5rem .2rem .45rem;text-align:center;cursor:pointer}
+  .pack:hover{border-color:var(--muted)}
+  .pack.on{background:var(--ai);border-color:var(--ai);color:#ece6d8}
+  .pack .kan{font-family:var(--mincho);font-size:1.35rem;line-height:1.1}
+  .pack .rng{font-size:.68rem;color:var(--muted)}
+  .pack.on .rng{color:#b8bfcc}
+  .pack .pbar{height:3px;background:rgba(0,0,0,.12);margin:.35rem .4rem 0}
+  .pack .pbar i{display:block;height:100%;background:var(--shu)}
+
+  .toolbar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
+  .toolbar select,.toolbar button,.toolbar label{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:.45rem .7rem;cursor:pointer}
+  .toolbar button:hover,.toolbar select:hover,.toolbar label:hover{border-color:var(--muted)}
+  .toolbar label{display:flex;gap:.4rem;align-items:center}
+  .toolbar input{accent-color:var(--shu)}
+  .toolbar .grow{flex:1}
+
+  .progress{display:flex;align-items:center;gap:.8rem;font-size:.85rem;color:var(--muted);margin-bottom:1rem}
+  .progress .track{flex:1;height:4px;background:var(--line)}
+  .progress .fill{height:100%;background:var(--sumi)}
+
+  /* Fächer = Gürtel */
+  .boxes{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:.75rem .5rem .65rem;text-align:center;cursor:pointer}
+  .box:hover{border-color:var(--muted)}
+  .box.active{border:2px solid var(--sumi);padding:calc(.75rem - 1px) calc(.5rem - 1px) calc(.65rem - 1px)}
+  .belt{height:10px;margin:0 8% .55rem;background:var(--c);border:1px solid rgba(0,0,0,.25);position:relative}
+  .belt::after{content:"";position:absolute;left:50%;top:-3px;width:14px;height:14px;margin-left:-7px;background:var(--c);border:1px solid rgba(0,0,0,.25)}
+  .box .num{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .box .cnt{font-size:1.6rem;font-weight:700;margin:.1rem 0}
+  .box .hint{font-size:.75rem;color:var(--muted)}
+
+  /* Karte */
+  .stage{display:flex;flex-direction:column;align-items:center;gap:1rem;margin-top:1.5rem}
+  .meta{color:var(--muted);font-size:.88rem}
+  .card{width:min(560px,100%);min-height:360px;cursor:pointer;position:relative;background:var(--card);
+    border:1px solid var(--line);border-left:6px solid var(--ai);border-radius:4px;
+    box-shadow:4px 4px 0 var(--card2), 4px 4px 0 1px var(--line);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4rem 1.5rem 3rem;text-align:center;
+    touch-action:pan-y;-webkit-user-select:none;user-select:none}
+  .card .back{display:none}
+  .card.flipped .front{display:none}
+  .card.flipped .back{display:block}
+  .tag{position:absolute;top:1rem;left:1.2rem;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .beltag{position:absolute;top:1.05rem;right:1.2rem;width:46px;height:8px;background:var(--c);border:1px solid rgba(0,0,0,.25)}
+  .rule{position:absolute;top:3rem;left:1.2rem;right:1.2rem;height:1px;background:var(--shu);opacity:.5}
+  .big{font-size:2.7rem;line-height:1.25;font-weight:600}
+  .jpbig{font-family:var(--mincho);font-weight:600}
+  .kanjihint{font-family:var(--mincho);font-size:1.1rem;color:var(--muted);margin-top:.2rem}
+  .rom{font-size:1.2rem;color:var(--shu);margin-top:.25rem;letter-spacing:.03em}
+  .de{font-size:1.25rem;margin-top:.5rem}
+  .details{margin:1rem auto 0;display:grid;grid-template-columns:auto auto;gap:.25rem 1rem;font-size:.9rem;text-align:left;width:max-content;max-width:100%;
+    border-top:1px solid var(--line);padding-top:.8rem}
+  .details dt{color:var(--muted)}
+  .details dd{margin:0}
+  .details .jp{font-family:var(--gothic)}
+  .speak{position:absolute;bottom:.9rem;right:1rem;border:1px solid var(--line);background:transparent;border-radius:4px;padding:.3rem .6rem;cursor:pointer}
+  .speak:hover{border-color:var(--muted)}
+  .tap{position:absolute;bottom:1rem;left:0;right:0;font-size:.8rem;color:var(--muted)}
+  .stamp{position:absolute;bottom:1rem;left:1.2rem;border:2px solid var(--shu);color:var(--shu);border-radius:4px;
+    padding:.25rem .5rem;font-family:var(--mincho);font-weight:700;font-size:1.3rem;line-height:1.1;transform:rotate(-4deg);text-align:center}
+  .stamp small{display:block;font-family:var(--sans);font-size:.65rem;font-weight:600;letter-spacing:.05em}
+  .swipehint{position:absolute;top:50%;transform:translateY(-50%);font-weight:700;font-size:1rem;padding:.35rem .7rem;border-radius:4px;opacity:0;pointer-events:none;z-index:4}
+  .swipehint.l{left:1rem;border:2px solid var(--sumi);color:var(--sumi);background:var(--card)}
+  .swipehint.r{right:1rem;border:2px solid var(--sumi);background:var(--sumi);color:var(--card)}
+
+  .answer{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center}
+  .answer button{padding:.8rem 1.4rem;font-size:1rem;font-weight:600;border-radius:4px;min-width:180px;cursor:pointer}
+  .answer .no{background:var(--card);border:1px solid var(--sumi);color:var(--sumi)}
+  .answer .no:hover{background:var(--card2)}
+  .answer .yes{background:var(--ai);border:1px solid var(--ai);color:#ece6d8}
+  .answer .yes:hover{background:#16233a}
+  .cheer{min-height:1.3rem;color:var(--muted);font-size:.92rem;text-align:center}
+  .cheer .jp{color:var(--sumi)}
+  .keys{font-size:.8rem;color:var(--muted);text-align:center}
+  .swipeinfo{display:none}
+  @media (hover:none) and (pointer:coarse){ .keyinfo{display:none} .swipeinfo{display:block} }
+
+  .done{text-align:center;padding:2rem 1.5rem;background:var(--card);border:1px solid var(--line);border-radius:4px;width:min(560px,100%)}
+  .done h2{margin:.6rem 0 .3rem;font-weight:600;font-family:var(--mincho)}
+  .done button,.gnav button,.gdone{padding:.65rem 1.1rem;border-radius:4px;border:1px solid var(--ai);background:var(--ai);color:#ece6d8;cursor:pointer}
+  .done button{margin-top:.6rem}
+
+  details.list{margin-top:2rem;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:.8rem 1.1rem}
+  details.list summary{cursor:pointer;font-weight:600}
+  table{width:100%;border-collapse:collapse;margin-top:.75rem;font-size:.93rem}
+  th,td{padding:.42rem .5rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+  td.jp{font-family:var(--gothic)}
+  .minibelt{display:inline-block;width:26px;height:7px;background:var(--c);border:1px solid rgba(0,0,0,.25);vertical-align:middle}
+
+  /* Grammatik */
+  .gwrap{display:grid;grid-template-columns:260px 1fr;gap:1.2rem;align-items:start}
+  .glist{background:var(--card2);border:1px solid var(--line);border-radius:4px;padding:.4rem;position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow:auto}
+  .glist .gprog{font-size:.8rem;color:var(--muted);padding:.4rem .5rem .6rem}
+  .gitem{display:flex;gap:.5rem;align-items:baseline;width:100%;text-align:left;background:none;border:none;border-radius:3px;padding:.45rem .5rem;cursor:pointer;font-size:.9rem}
+  .gitem:hover{background:var(--card)}
+  .gitem.on{background:var(--ai);color:#ece6d8}
+  .gitem .n{font-family:var(--mincho);min-width:1.6rem;color:var(--muted)}
+  .gitem.on .n{color:#b8bfcc}
+  .gitem .ok{margin-left:auto;color:var(--shu);font-weight:700}
+  .gitem.on .ok{color:#ece6d8}
+  .gsel{display:none;width:100%;padding:.55rem;border:1px solid var(--line);border-radius:4px;background:var(--card);margin-bottom:1rem}
+  article.lesson{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--ai);border-radius:4px;padding:1.5rem 1.6rem}
+  .lesson .lnum{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .lesson h2{margin:.2rem 0 .1rem;font-size:1.45rem;font-weight:600}
+  .lesson .ljp{font-family:var(--mincho);font-size:1.15rem;color:var(--shu);margin-bottom:1rem}
+  .lesson p,.lesson li{line-height:1.6}
+  .lesson b.jp,.lesson .jp{font-family:var(--gothic)}
+  .lesson table{background:var(--kinari);border-radius:3px}
+  .lesson table td{font-size:.92rem}
+  .ex{border-left:3px solid var(--line);padding:.35rem 0 .35rem .9rem;margin:.7rem 0}
+  .exjp{font-family:var(--mincho);font-size:1.25rem;cursor:pointer}
+  .exjp:hover{color:var(--ai2)}
+  .exjp::after{content:" 🔈";font-size:.75rem;opacity:.45}
+  .exrom{color:var(--shu);font-size:.92rem}
+  .exde{color:var(--muted);font-size:.92rem}
+  .merke{background:var(--kinari);border:1px solid var(--line);border-radius:4px;padding:.7rem .9rem;margin-top:1.1rem;font-size:.95rem;line-height:1.55}
+  .merke::before{content:"心得 Merke";display:block;font-family:var(--mincho);color:var(--shu);font-weight:600;margin-bottom:.2rem}
+  .gnav{display:flex;gap:.6rem;justify-content:space-between;align-items:center;margin-top:1.4rem;flex-wrap:wrap}
+  .gnav button[disabled]{opacity:.35;cursor:default}
+  .gdone.is{background:var(--card);color:var(--sumi);border-color:var(--line)}
+
+  footer{text-align:center;color:var(--muted);font-size:.8rem;padding:0 1.5rem 2rem}
+
+  /* Anmeldung */
+  .who{margin-left:auto;display:flex;align-items:center;gap:.6rem;font-size:.88rem;color:#d7d2c6}
+  .who button{font:inherit;background:transparent;color:#ece6d8;border:1px solid #4a5670;border-radius:4px;padding:.3rem .65rem;cursor:pointer}
+  .who button:hover{border-color:#8792a8}
+  .login{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:1rem;background:rgba(31,47,74,.92)}
+  .lbox{width:min(380px,100%);background:var(--card);border:1px solid var(--line);border-top:5px solid var(--shu);border-radius:4px;padding:1.6rem 1.5rem;text-align:center}
+  .lbox h2{margin:.4rem 0 .1rem;font-family:var(--mincho);font-weight:600;font-size:1.6rem}
+  .lbox p{margin:.2rem 0 1rem;color:var(--muted)}
+  .lbox button{width:100%;padding:.75rem;border-radius:4px;font-weight:600;cursor:pointer}
+  .lchoose{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:1rem}
+  .lchoose button{padding:1rem .5rem;font-size:1.05rem}
+  .lowner{background:var(--card);border:1px solid var(--sumi);color:var(--sumi)}
+  .lowner.on{background:var(--sumi);color:var(--card)}
+  .lguest{background:var(--ai);border:1px solid var(--ai);color:#ece6d8}
+  .lbox form{display:flex;flex-direction:column;gap:.5rem;text-align:left}
+  .lbox label{font-size:.9rem}
+  .lbox input{font:inherit;padding:.65rem .7rem;border:1px solid var(--line);border-radius:4px;background:#fff}
+  .lbox form button{background:var(--card);border:1px solid var(--sumi);color:var(--sumi)}
+  .pwmask{-webkit-text-security:disc;text-security:disc}
+  .lerr{min-height:1.2rem;color:var(--shu);font-size:.88rem}
+  .lnote{font-size:.8rem}
+  @media (max-width:640px){ .who span{display:none} }
+  [hidden]{display:none !important}
+  @media (max-width:760px){
+    .packs{grid-template-columns:repeat(5,1fr)}
+    .gwrap{grid-template-columns:1fr}
+    .glist{display:none}
+    .gsel{display:block}
+    article.lesson{padding:1.2rem 1.1rem}
+  }
+  @media (max-width:640px){
+    .big{font-size:2.1rem} .answer button{min-width:140px}
+    .box .cnt{font-size:1.3rem} .box .hint{display:none}
+    .head{padding-top:.9rem} .enso{width:42px;height:42px} h1{font-size:1.2rem}
+    nav.tabs button{padding:.55rem .8rem}
+  }
+</style>
+</head>
+<body>
+<div class="login" id="login" hidden>
+  <div class="lbox">
+    <svg width="56" height="56" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M58 12 C 30 8, 10 32, 14 58 C 18 82, 46 94, 68 84 C 88 75, 94 50, 84 32 C 79 23, 72 18, 66 16"
+            fill="none" stroke="#2a2622" stroke-width="7" stroke-linecap="round"/>
+    </svg>
+    <h2>ようこそ</h2>
+    <p>Willkommen beim Japanisch-Karteikasten.</p>
+    <div class="lchoose">
+      <button class="lowner" id="asOwner">👤 <span id="ownerName"></span></button>
+      <button class="lguest" id="asGuest">Gast</button>
+    </div>
+    <!-- Kein echtes Passwortfeld, damit Safari/iCloud-Schlüsselbund & Co. hier keine
+         gespeicherten Website-Passwörter anbieten oder dieses Passwort speichern. -->
+    <form id="ownerForm" hidden autocomplete="off">
+      <label for="pw">Passwort für <b id="ownerName2"></b></label>
+      <input type="text" id="pw" class="pwmask" placeholder="Passwort" autocomplete="off" autocapitalize="off"
+             autocorrect="off" spellcheck="false" inputmode="text" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+      <button type="submit">Anmelden</button>
+      <div class="lerr" id="lerr"></div>
+    </form>
+    <p class="lnote">Als Gast wird der Fortschritt getrennt gespeichert.</p>
+  </div>
+</div>
+<header>
+  <div class="head">
+    <svg class="enso" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M58 12 C 30 8, 10 32, 14 58 C 18 82, 46 94, 68 84 C 88 75, 94 50, 84 32 C 79 23, 72 18, 66 16"
+            fill="none" stroke="#ece6d8" stroke-width="7" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <h1>Japanisch lernen</h1>
+      <div class="sub"><span class="mincho">初心</span> shoshin – mit dem Geist des Anfängers üben</div>
+    </div>
+    <div class="who" id="who"></div>
+  </div>
+  <nav class="tabs">
+    <button data-view="vocab"><span class="mincho">単語</span>Vokabeln</button>
+    <button data-view="gram"><span class="mincho">文法</span>Grammatik</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ===== Vokabeln ===== -->
+  <section id="vocab">
+    <div class="sectitle">Pakete – nach Wichtigkeit geordnet</div>
+    <div class="packs" id="packs"></div>
+
+    <div class="toolbar">
+      <select id="dir" title="Abfragerichtung">
+        <option value="de-jp">Deutsch → Japanisch</option>
+        <option value="jp-de">Kana → Deutsch</option>
+        <option value="rom-de">Rōmaji → Deutsch</option>
+        <option value="mix">Gemischt</option>
+      </select>
+      <label><input type="checkbox" id="showRom" checked> Rōmaji-Hilfe</label>
+      <span class="grow"></span>
+      <button id="reset" title="Alle Karten dieses Pakets zurück zum Weißgurt">Paket neu beginnen</button>
+    </div>
+
+    <div class="progress">
+      <div class="track"><div class="fill" id="pfill"></div></div>
+      <div id="ptxt"></div>
+    </div>
+
+    <div class="boxes" id="boxes"></div>
+    <div class="stage" id="stage"></div>
+
+    <details class="list">
+      <summary id="listtitle">Wortliste</summary>
+      <table>
+        <thead><tr><th>Gürtel</th><th>Nr.</th><th>Deutsch</th><th>Kana</th><th>Rōmaji</th><th>Kanji</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </details>
+  </section>
+
+  <!-- ===== Grammatik ===== -->
+  <section id="gram" hidden>
+    <select class="gsel" id="gsel" title="Lektion wählen"></select>
+    <div class="gwrap">
+      <nav class="glist" id="glist"></nav>
+      <article class="lesson" id="lesson"></article>
+    </div>
+  </section>
+</main>
+<footer>Vokabeln: Gewusst → nächster Gürtel · Nicht gewusst → zurück zum Weißgurt. Der Fortschritt bleibt in diesem Browser gespeichert.</footer>
+
+<script>
+/* ================= Wortschatz =================
+   500 Wörter, nach Wichtigkeit geordnet. Je 50 Wörter = 1 Paket.
+   Format: Kana | Rōmaji | Deutsch | Kanji (falls üblich) */
+const RAW = `
+はい|hai|Ja|
+いいえ|iie|Nein|
+こんにちは|konnichiwa|Hallo / Guten Tag|今日は
+ありがとう|arigatō|Danke|
+すみません|sumimasen|Entschuldigung|
+おはよう|ohayō|Guten Morgen|
+こんばんは|konbanwa|Guten Abend|今晩は
+さようなら|sayōnara|Auf Wiedersehen|
+おやすみ|oyasumi|Gute Nacht|
+わたし|watashi|ich|私
+あなた|anata|du / Sie|
+これ|kore|dies (hier)|
+それ|sore|das (da)|
+あれ|are|das (dort drüben)|
+なに|nani|was|何
+だれ|dare|wer|誰
+どこ|doko|wo|
+いつ|itsu|wann|
+どう|dō|wie|
+ここ|koko|hier|
+ひと|hito|Mensch, Person|人
+いる|iru|da sein (Lebewesen)|
+ある|aru|da sein (Dinge); haben|
+する|suru|machen, tun|
+なる|naru|werden|
+いく|iku|gehen|行く
+くる|kuru|kommen|来る
+みる|miru|sehen|見る
+たべる|taberu|essen|食べる
+のむ|nomu|trinken|飲む
+いう|iu|sagen|言う
+わかる|wakaru|verstehen|分かる
+いい|ii|gut|
+おおきい|ōkii|groß|大きい
+ちいさい|chiisai|klein|小さい
+にほん|nihon|Japan|日本
+にほんご|nihongo|Japanisch (Sprache)|日本語
+なまえ|namae|Name|名前
+みず|mizu|Wasser|水
+ごはん|gohan|Reis / Mahlzeit|ご飯
+きょう|kyō|heute|今日
+あした|ashita|morgen|明日
+きのう|kinō|gestern|昨日
+いま|ima|jetzt|今
+ともだち|tomodachi|Freund/in|友達
+せんせい|sensei|Lehrer/in|先生
+がっこう|gakkō|Schule|学校
+いえ|ie|Haus, Zuhause|家
+とても|totemo|sehr|
+ちょっと|chotto|ein bisschen|
+ねる|neru|schlafen|寝る
+おきる|okiru|aufstehen, aufwachen|起きる
+かう|kau|kaufen|買う
+まつ|matsu|warten|待つ
+はなす|hanasu|sprechen|話す
+きく|kiku|hören; fragen|聞く
+よむ|yomu|lesen|読む
+かく|kaku|schreiben|書く
+かえる|kaeru|zurückkehren, heimgehen|帰る
+あう|au|treffen|会う
+すき|suki|mögen; Lieblings-|好き
+きらい|kirai|nicht mögen|嫌い
+たかい|takai|teuer; hoch|高い
+やすい|yasui|billig|安い
+あたらしい|atarashii|neu|新しい
+ふるい|furui|alt (Dinge)|古い
+おいしい|oishii|lecker|
+たのしい|tanoshii|macht Spaß, schön|楽しい
+むずかしい|muzukashii|schwierig|難しい
+かんたん|kantan|einfach|簡単
+じかん|jikan|Zeit|時間
+とき|toki|Zeitpunkt; wenn, als|時
+あさ|asa|Morgen (Tageszeit)|朝
+ひる|hiru|Mittag|昼
+よる|yoru|Abend, Nacht|夜
+まいにち|mainichi|jeden Tag|毎日
+しごと|shigoto|Arbeit|仕事
+おかね|okane|Geld|お金
+みせ|mise|Laden, Geschäft|店
+えき|eki|Bahnhof|駅
+でんしゃ|densha|(elektrischer) Zug|電車
+くるま|kuruma|Auto|車
+みち|michi|Weg, Straße|道
+ほん|hon|Buch|本
+かぞく|kazoku|Familie|家族
+おかあさん|okāsan|Mutter|お母さん
+おとうさん|otōsan|Vater|お父さん
+こども|kodomo|Kind|子供
+おとこ|otoko|Mann|男
+おんな|onna|Frau|女
+ねこ|neko|Katze|猫
+いぬ|inu|Hund|犬
+おちゃ|ocha|(grüner) Tee|お茶
+コーヒー|kōhī|Kaffee|
+トイレ|toire|Toilette|
+ホテル|hoteru|Hotel|
+もう|mō|schon; noch (ein)|
+まだ|mada|noch (nicht)|
+また|mata|wieder|
+いっしょに|issho ni|zusammen|一緒に
+いち|ichi|eins|一
+に|ni|zwei|二
+さん|san|drei|三
+よん|yon|vier|四
+ご|go|fünf|五
+ろく|roku|sechs|六
+なな|nana|sieben|七
+はち|hachi|acht|八
+きゅう|kyū|neun|九
+じゅう|jū|zehn|十
+ひゃく|hyaku|hundert|百
+せん|sen|tausend|千
+まん|man|zehntausend|万
+えん|en|Yen|円
+なんじ|nanji|wie viel Uhr|何時
+ふん|fun|Minute|分
+ひ|hi|Tag; Sonne|日
+しゅう|shū|Woche|週
+つき|tsuki|Mond; Monat|月
+とし|toshi|Jahr; Alter|年
+いくら|ikura|wie viel (Preis)|
+いくつ|ikutsu|wie viele; wie alt|
+ひとつ|hitotsu|eins (Stück)|一つ
+ふたつ|futatsu|zwei (Stück)|二つ
+みっつ|mittsu|drei (Stück)|三つ
+ぜんぶ|zenbu|alles|全部
+すこし|sukoshi|ein wenig|少し
+たくさん|takusan|viel|
+みんな|minna|alle|
+はやい|hayai|früh; schnell|早い
+おそい|osoi|spät; langsam|遅い
+ながい|nagai|lang|長い
+みじかい|mijikai|kurz|短い
+おおい|ōi|viele|多い
+すくない|sukunai|wenige|少ない
+ちかい|chikai|nah|近い
+とおい|tōi|weit, fern|遠い
+あつい|atsui|heiß|暑い
+さむい|samui|kalt (Wetter)|寒い
+わるい|warui|schlecht|悪い
+げんき|genki|gesund, munter|元気
+だいじょうぶ|daijōbu|in Ordnung|大丈夫
+きれい|kirei|schön; sauber|
+しずか|shizuka|ruhig, still|静か
+おもしろい|omoshiroi|interessant; lustig|面白い
+いそがしい|isogashii|beschäftigt|忙しい
+ひま|hima|freie Zeit; frei|暇
+ほしい|hoshii|haben wollen|欲しい
+できる|dekiru|können|
+つかう|tsukau|benutzen|使う
+つくる|tsukuru|machen, herstellen|作る
+おもう|omou|denken, meinen|思う
+しる|shiru|kennen, wissen|知る
+すむ|sumu|wohnen|住む
+はたらく|hataraku|arbeiten|働く
+やすむ|yasumu|sich ausruhen; frei nehmen|休む
+あそぶ|asobu|spielen|遊ぶ
+あるく|aruku|zu Fuß gehen|歩く
+のる|noru|einsteigen, fahren mit|乗る
+おりる|oriru|aussteigen|降りる
+はいる|hairu|hineingehen|入る
+でる|deru|hinausgehen|出る
+あける|akeru|öffnen|開ける
+しめる|shimeru|schließen|閉める
+もつ|motsu|halten, haben|持つ
+とる|toru|nehmen|取る
+あげる|ageru|geben|
+もらう|morau|bekommen|
+くれる|kureru|(mir) geben|
+おしえる|oshieru|lehren; mitteilen|教える
+ならう|narau|lernen (bei jemandem)|習う
+べんきょう|benkyō|Lernen, Studium|勉強
+わすれる|wasureru|vergessen|忘れる
+おぼえる|oboeru|sich merken|覚える
+はじまる|hajimaru|anfangen|始まる
+おわる|owaru|enden|終わる
+すわる|suwaru|sich setzen|座る
+たつ|tatsu|aufstehen, stehen|立つ
+へや|heya|Zimmer|部屋
+まち|machi|Stadt|町
+くに|kuni|Land|国
+ドイツ|doitsu|Deutschland|
+そと|soto|draußen|外
+なか|naka|innen, in|中
+うえ|ue|oben, auf|上
+した|shita|unten, unter|下
+まえ|mae|vorne, vor|前
+うしろ|ushiro|hinten|後ろ
+みぎ|migi|rechts|右
+ひだり|hidari|links|左
+となり|tonari|neben, Nachbar-|隣
+おねがいします|onegaishimasu|bitte (um etwas)|お願いします
+どうぞ|dōzo|bitte (anbietend)|
+どうも|dōmo|danke; sehr|
+ごめんなさい|gomennasai|Entschuldigung (persönlich)|
+はじめまして|hajimemashite|Freut mich (erstes Treffen)|初めまして
+よろしく|yoroshiku|Auf gute Zusammenarbeit|
+いただきます|itadakimasu|Guten Appetit|
+ごちそうさま|gochisōsama|Danke für das Essen|
+そう|sō|so|
+でも|demo|aber|
+だから|dakara|deshalb|
+それから|sorekara|und dann|
+そして|soshite|und, außerdem|
+じゃあ|jā|also, na dann|
+よく|yoku|oft; gut|
+ときどき|tokidoki|manchmal|時々
+いつも|itsumo|immer|
+あまり|amari|nicht besonders (mit Verneinung)|
+ぜんぜん|zenzen|überhaupt nicht|全然
+すぐ|sugu|sofort|
+もっと|motto|mehr|
+いちばん|ichiban|am meisten; Nummer eins|一番
+どれ|dore|welches|
+どちら|dochira|welche/r (von zwei); wo (höflich)|
+どの|dono|welche/r (+ Nomen)|
+この|kono|diese/r (+ Nomen)|
+その|sono|diese/r da (+ Nomen)|
+あの|ano|jene/r (+ Nomen)|
+そこ|soko|da (bei dir)|
+あそこ|asoko|dort drüben|
+どうして|dōshite|warum|
+どんな|donna|was für ein|
+たべもの|tabemono|Essen, Lebensmittel|食べ物
+のみもの|nomimono|Getränk|飲み物
+あさごはん|asagohan|Frühstück|朝ご飯
+ひるごはん|hirugohan|Mittagessen|昼ご飯
+ばんごはん|bangohan|Abendessen|晩ご飯
+さかな|sakana|Fisch|魚
+にく|niku|Fleisch|肉
+やさい|yasai|Gemüse|野菜
+くだもの|kudamono|Obst|果物
+たまご|tamago|Ei|卵
+パン|pan|Brot|
+おさけ|osake|Alkohol, Sake|お酒
+ビール|bīru|Bier|
+すし|sushi|Sushi|寿司
+りょうり|ryōri|Kochen; Gericht|料理
+レストラン|resutoran|Restaurant|
+あまい|amai|süß|甘い
+からい|karai|scharf|辛い
+かれ|kare|er|彼
+かのじょ|kanojo|sie; Freundin|彼女
+ぼく|boku|ich (männlich)|僕
+わたしたち|watashitachi|wir|私たち
+みなさん|minasan|alle (höflich)|皆さん
+がくせい|gakusei|Schüler/in, Student/in|学生
+にほんじん|nihonjin|Japaner/in|日本人
+ドイツじん|doitsujin|Deutsche/r|ドイツ人
+がいこくじん|gaikokujin|Ausländer/in|外国人
+もの|mono|Ding, Sache|物
+こと|koto|Sache (abstrakt)|事
+でんわ|denwa|Telefon|電話
+スマホ|sumaho|Smartphone|
+パソコン|pasokon|Computer (PC)|
+テレビ|terebi|Fernseher|
+しゃしん|shashin|Foto|写真
+えいが|eiga|Film|映画
+おんがく|ongaku|Musik|音楽
+てんき|tenki|Wetter|天気
+あめ|ame|Regen|雨
+ことば|kotoba|Wort, Sprache|言葉
+えいご|eigo|Englisch|英語
+ドイツご|doitsugo|Deutsch (Sprache)|ドイツ語
+かんじ|kanji|Kanji (Schriftzeichen)|漢字
+いみ|imi|Bedeutung|意味
+もんだい|mondai|Problem; Aufgabe|問題
+しつもん|shitsumon|Frage|質問
+あと|ato|nachher, danach|後
+ごぜん|gozen|vormittags|午前
+ごご|gogo|nachmittags|午後
+はん|han|halb|半
+やすみ|yasumi|Pause, frei, Ferien|休み
+しゅうまつ|shūmatsu|Wochenende|週末
+らいしゅう|raishū|nächste Woche|来週
+せんしゅう|senshū|letzte Woche|先週
+ことし|kotoshi|dieses Jahr|今年
+らいねん|rainen|nächstes Jahr|来年
+きょねん|kyonen|letztes Jahr|去年
+けさ|kesa|heute Morgen|今朝
+こんばん|konban|heute Abend|今晩
+げつようび|getsuyōbi|Montag|月曜日
+かようび|kayōbi|Dienstag|火曜日
+すいようび|suiyōbi|Mittwoch|水曜日
+もくようび|mokuyōbi|Donnerstag|木曜日
+きんようび|kin'yōbi|Freitag|金曜日
+どようび|doyōbi|Samstag|土曜日
+にちようび|nichiyōbi|Sonntag|日曜日
+からだ|karada|Körper|体
+あたま|atama|Kopf|頭
+め|me|Auge|目
+みみ|mimi|Ohr|耳
+くち|kuchi|Mund|口
+て|te|Hand|手
+あし|ashi|Fuß, Bein|足
+かお|kao|Gesicht|顔
+おなか|onaka|Bauch|お腹
+びょうき|byōki|Krankheit; krank|病気
+くすり|kusuri|Medizin|薬
+いたい|itai|tut weh|痛い
+つかれる|tsukareru|müde werden|疲れる
+びょういん|byōin|Krankenhaus|病院
+いしゃ|isha|Arzt/Ärztin|医者
+にぎやか|nigiyaka|belebt, lebhaft|賑やか
+ゆうめい|yūmei|berühmt|有名
+しんせつ|shinsetsu|freundlich, hilfsbereit|親切
+だいすき|daisuki|sehr mögen|大好き
+じょうず|jōzu|geschickt, gut in|上手
+へた|heta|ungeschickt, schlecht in|下手
+べんり|benri|praktisch|便利
+たいへん|taihen|anstrengend, schlimm|大変
+ほんとう|hontō|wahr, wirklich|本当
+いろいろ|iroiro|verschiedene|
+おなじ|onaji|gleich|同じ
+ちがう|chigau|anders sein; falsch sein|違う
+すごい|sugoi|toll, unglaublich|
+だめ|dame|nicht gut, nicht erlaubt|
+かわいい|kawaii|süß, niedlich|
+こわい|kowai|unheimlich; Angst haben|怖い
+うれしい|ureshii|froh|嬉しい
+かなしい|kanashii|traurig|悲しい
+つまらない|tsumaranai|langweilig|
+はずかしい|hazukashii|peinlich; sich schämen|恥ずかしい
+あかるい|akarui|hell|明るい
+くらい|kurai|dunkel|暗い
+おもい|omoi|schwer (Gewicht)|重い
+かるい|karui|leicht (Gewicht)|軽い
+ひろい|hiroi|weit, geräumig|広い
+せまい|semai|eng|狭い
+ひくい|hikui|niedrig|低い
+つめたい|tsumetai|kalt (beim Anfassen)|冷たい
+あたたかい|atatakai|warm|暖かい
+すずしい|suzushii|kühl|涼しい
+いろ|iro|Farbe|色
+あか|aka|Rot|赤
+あお|ao|Blau|青
+しろ|shiro|Weiß|白
+くろ|kuro|Schwarz|黒
+きいろ|kiiro|Gelb|黄色
+みどり|midori|Grün|緑
+かばん|kaban|Tasche|
+かさ|kasa|Regenschirm|傘
+くつ|kutsu|Schuh|靴
+ふく|fuku|Kleidung|服
+めがね|megane|Brille|眼鏡
+とけい|tokei|Uhr|時計
+かぎ|kagi|Schlüssel|鍵
+きっぷ|kippu|Fahrkarte|切符
+てがみ|tegami|Brief|手紙
+かみ|kami|Papier|紙
+ペン|pen|Stift|
+つくえ|tsukue|Tisch, Schreibtisch|机
+いす|isu|Stuhl|椅子
+まど|mado|Fenster|窓
+ドア|doa|Tür|
+ベッド|beddo|Bett|
+バス|basu|Bus|
+タクシー|takushī|Taxi|
+ひこうき|hikōki|Flugzeug|飛行機
+じてんしゃ|jitensha|Fahrrad|自転車
+しんかんせん|shinkansen|Shinkansen (Schnellzug)|新幹線
+りょこう|ryokō|Reise|旅行
+にもつ|nimotsu|Gepäck|荷物
+くうこう|kūkō|Flughafen|空港
+ぎんこう|ginkō|Bank|銀行
+ゆうびんきょく|yūbinkyoku|Post|郵便局
+としょかん|toshokan|Bibliothek|図書館
+だいがく|daigaku|Universität|大学
+かいしゃ|kaisha|Firma|会社
+スーパー|sūpā|Supermarkt|
+こうえん|kōen|Park|公園
+いりぐち|iriguchi|Eingang|入口
+でぐち|deguchi|Ausgang|出口
+ばしょ|basho|Ort|場所
+きた|kita|Norden|北
+みなみ|minami|Süden|南
+ひがし|higashi|Osten|東
+にし|nishi|Westen|西
+あらう|arau|waschen|洗う
+きる|kiru|anziehen (Oberkörper)|着る
+ぬぐ|nugu|ausziehen|脱ぐ
+かす|kasu|verleihen|貸す
+かりる|kariru|ausleihen|借りる
+かえす|kaesu|zurückgeben|返す
+おくる|okuru|schicken|送る
+いそぐ|isogu|sich beeilen|急ぐ
+てつだう|tetsudau|helfen|手伝う
+さがす|sagasu|suchen|探す
+みつける|mitsukeru|finden|見つける
+みせる|miseru|zeigen|見せる
+よぶ|yobu|rufen|呼ぶ
+こたえる|kotaeru|antworten|答える
+きめる|kimeru|entscheiden|決める
+かんがえる|kangaeru|überlegen, nachdenken|考える
+はらう|harau|bezahlen|払う
+うる|uru|verkaufen|売る
+いれる|ireru|hineintun|入れる
+だす|dasu|herausnehmen; abschicken|出す
+つく|tsuku|ankommen|着く
+でかける|dekakeru|ausgehen, losgehen|出かける
+もどる|modoru|zurückkommen|戻る
+わらう|warau|lachen|笑う
+なく|naku|weinen|泣く
+おこる|okoru|sich ärgern|怒る
+こまる|komaru|in Schwierigkeiten sein|困る
+がんばる|ganbaru|sich anstrengen, durchhalten|頑張る
+うたう|utau|singen|歌う
+およぐ|oyogu|schwimmen|泳ぐ
+はしる|hashiru|rennen|走る
+まがる|magaru|abbiegen|曲がる
+わたる|wataru|überqueren|渡る
+とまる|tomaru|anhalten; übernachten|止まる
+うまれる|umareru|geboren werden|生まれる
+しぬ|shinu|sterben|死ぬ
+けっこん|kekkon|Heirat|結婚
+かいもの|kaimono|Einkaufen|買い物
+さんぽ|sanpo|Spaziergang|散歩
+そうじ|sōji|Putzen|掃除
+しゅくだい|shukudai|Hausaufgabe|宿題
+テスト|tesuto|Test, Prüfung|
+じゅぎょう|jugyō|Unterricht|授業
+しゅみ|shumi|Hobby|趣味
+スポーツ|supōtsu|Sport|
+からて|karate|Karate|空手
+けんどう|kendō|Kendō|剣道
+ぜん|zen|Zen|禅
+どうじょう|dōjō|Dōjō, Trainingshalle|道場
+れんしゅう|renshū|Übung, Training|練習
+しあい|shiai|Wettkampf|試合
+あに|ani|älterer Bruder (eigener)|兄
+あね|ane|ältere Schwester (eigene)|姉
+おとうと|otōto|jüngerer Bruder|弟
+いもうと|imōto|jüngere Schwester|妹
+りょうしん|ryōshin|Eltern|両親
+おっと|otto|(eigener) Ehemann|夫
+つま|tsuma|(eigene) Ehefrau|妻
+かいしゃいん|kaishain|Angestellte/r|会社員
+けいさつ|keisatsu|Polizei|警察
+おきゃくさん|okyakusan|Gast, Kunde|お客さん
+やま|yama|Berg|山
+ふる|furu|fallen (Regen, Schnee)|降る
+つける|tsukeru|einschalten|
+けす|kesu|ausschalten; löschen|消す
+うた|uta|Lied|歌
+せかい|sekai|Welt|世界
+とうきょう|tōkyō|Tokio|東京
+かわ|kawa|Fluss|川
+うみ|umi|Meer|海
+そら|sora|Himmel|空
+き|ki|Baum|木
+はな|hana|Blume|花
+ゆき|yuki|Schnee|雪
+かぜ|kaze|Wind|風
+はる|haru|Frühling|春
+なつ|natsu|Sommer|夏
+あき|aki|Herbst|秋
+ふゆ|fuyu|Winter|冬
+どうぶつ|dōbutsu|Tier|動物
+とり|tori|Vogel|鳥
+さくら|sakura|Kirschblüte|桜
+たんじょうび|tanjōbi|Geburtstag|誕生日
+なつやすみ|natsuyasumi|Sommerferien|夏休み
+こんしゅう|konshū|diese Woche|今週
+こんげつ|kongetsu|diesen Monat|今月
+ゆうがた|yūgata|früher Abend|夕方
+まいあさ|maiasa|jeden Morgen|毎朝
+まいばん|maiban|jeden Abend|毎晩
+さいご|saigo|zuletzt; Ende|最後
+はじめて|hajimete|zum ersten Mal|初めて
+つぎ|tsugi|nächste/r|次
+ほか|hoka|andere/s|他
+たぶん|tabun|wahrscheinlich|多分
+きっと|kitto|sicher, bestimmt|
+ぜひ|zehi|unbedingt|
+ゆっくり|yukkuri|langsam, gemütlich|
+ちょうど|chōdo|genau|
+ほとんど|hotondo|fast; kaum|
+だけ|dake|nur|
+まず|mazu|zuerst|
+やっと|yatto|endlich|
+ずっと|zutto|die ganze Zeit; viel (mehr)|
+もちろん|mochiron|natürlich|
+ええ|ē|ja (weich)|
+ただいま|tadaima|Ich bin wieder da|
+おかえり|okaeri|Willkommen zurück|お帰り
+いってきます|ittekimasu|Bis später (beim Gehen)|行ってきます
+もしもし|moshimoshi|Hallo (am Telefon)|
+こころ|kokoro|Herz, Seele|心
+ちから|chikara|Kraft|力
+こえ|koe|Stimme|声
+おと|oto|Geräusch, Ton|音
+はなし|hanashi|Gespräch, Geschichte|話
+ゆめ|yume|Traum|夢
+よてい|yotei|Plan|予定
+やくそく|yakusoku|Versprechen, Verabredung|約束
+こめ|kome|Reis (ungekocht)|米
+ぎゅうにゅう|gyūnyū|Milch|牛乳
+ラーメン|rāmen|Ramen|
+りんご|ringo|Apfel|
+しお|shio|Salz|塩`;
+
+const WORDS = RAW.trim().split("\n").map(l=>{
+  const [k,r,de,j] = l.split("|");
+  const hasK = /[ァ-ヺ]/.test(k), hasH = /[ぁ-ゖ]/.test(k);
+  return {k, r, de, j: j||"", s: hasK && hasH ? "M" : hasK ? "K" : "H"};
+});
+const PACK = 50, NPACK = Math.ceil(WORDS.length/PACK);
+const KANNUM = ["一","二","三","四","五","六","七","八","九","十"];
+
+/* ================= Grammatik ================= */
+const ex = (jp, rom, de) => `<div class="ex"><div class="exjp" title="Vorlesen">${jp}</div><div class="exrom">${rom}</div><div class="exde">${de}</div></div>`;
+const merke = h => `<div class="merke">${h}</div>`;
+
+const LESSONS = [
+{ t:"A ist B", j:"〜は〜です",
+  h:`<p>Der wichtigste Satz überhaupt. <b class="jp">は</b> markiert das Thema („was A betrifft …“) und wird als Partikel <b>wa</b> gelesen, nicht ha. <b class="jp">です</b> (desu) steht am Ende und macht den Satz höflich – wie „ist / bin / sind“.</p>
+  ${ex("わたしはがくせいです。","Watashi wa gakusei desu.","Ich bin Schüler/Student.")}
+  ${ex("これはほんです。","Kore wa hon desu.","Das ist ein Buch.")}
+  ${ex("きょうはにちようびです。","Kyō wa nichiyōbi desu.","Heute ist Sonntag.")}
+  <p>Verneinung: <b class="jp">〜じゃないです</b> (ja nai desu) oder förmlicher <b class="jp">〜ではありません</b>.</p>
+  ${ex("がくせいじゃないです。","Gakusei ja nai desu.","Ich bin kein Student.")}
+  ${merke("Japanisch hat keine Artikel (der, die, ein) und meist keinen Plural. Was klar ist, wird weggelassen – oft auch „ich“: <span class='jp'>がくせいです。</span> = (Ich) bin Student.")}`},
+
+{ t:"Fragen", j:"〜か",
+  h:`<p>Aus jedem Aussagesatz wird eine Frage, indem man <b class="jp">か</b> (ka) anhängt. Die Wortstellung bleibt gleich, ein Fragezeichen braucht man nicht.</p>
+  ${ex("がくせいですか。","Gakusei desu ka.","Bist du Student?")}
+  ${ex("これはなんですか。","Kore wa nan desu ka.","Was ist das?")}
+  ${ex("トイレはどこですか。","Toire wa doko desu ka.","Wo ist die Toilette?")}
+  <p>Antworten:</p>
+  ${ex("はい、そうです。","Hai, sō desu.","Ja, so ist es.")}
+  ${ex("いいえ、ちがいます。","Iie, chigaimasu.","Nein, das stimmt nicht.")}
+  ${merke("Fragewörter wie <span class='jp'>なに・だれ・どこ・いつ</span> stehen genau dort, wo später die Antwort steht.")}`},
+
+{ t:"Satzbau und Partikeln", j:"語順と助詞",
+  h:`<p>Die Grundordnung ist <b>Subjekt – Objekt – Verb</b>. Das Verb steht immer am Satzende. Welche Rolle ein Wort spielt, zeigen kleine <b>Partikeln</b>, die <i>hinter</i> dem Wort stehen.</p>
+  <table><tr><th>Partikel</th><th>Lesung</th><th>Aufgabe</th></tr>
+  <tr><td class="jp">は</td><td>wa</td><td>Thema des Satzes</td></tr>
+  <tr><td class="jp">が</td><td>ga</td><td>Subjekt (neu, betont)</td></tr>
+  <tr><td class="jp">を</td><td>o</td><td>direktes Objekt</td></tr>
+  <tr><td class="jp">に</td><td>ni</td><td>Ziel, Zeitpunkt</td></tr>
+  <tr><td class="jp">へ</td><td>e</td><td>Richtung</td></tr>
+  <tr><td class="jp">で</td><td>de</td><td>Ort einer Handlung, Mittel</td></tr>
+  <tr><td class="jp">と</td><td>to</td><td>und; mit</td></tr>
+  <tr><td class="jp">も</td><td>mo</td><td>auch</td></tr>
+  <tr><td class="jp">の</td><td>no</td><td>von (Besitz)</td></tr></table>
+  ${ex("わたしはパンをたべます。","Watashi wa pan o tabemasu.","Ich esse Brot.")}
+  ${ex("わたしもたべます。","Watashi mo tabemasu.","Ich esse auch.")}
+  ${merke("Vor dem Verb ist die Reihenfolge ziemlich frei – die Partikeln halten den Satz zusammen. Nur das Verb muss ans Ende.")}`},
+
+{ t:"Besitz und Verbindung", j:"〜の〜",
+  h:`<p><b class="jp">の</b> (no) verbindet zwei Nomen: <b>A の B</b> = „B von A“. Das Hauptwort steht hinten.</p>
+  ${ex("わたしのほん","watashi no hon","mein Buch")}
+  ${ex("にほんごのせんせい","nihongo no sensei","Japanischlehrer/in")}
+  ${ex("ともだちのいぬはおおきいです。","Tomodachi no inu wa ōkii desu.","Der Hund meines Freundes ist groß.")}
+  ${merke("<span class='jp'>だれの</span> = wessen: <span class='jp'>これはだれのかさですか。</span> Kore wa dare no kasa desu ka. – Wessen Schirm ist das?")}`},
+
+{ t:"Hier, da, dort, wo?", j:"こ・そ・あ・ど",
+  h:`<p>Japanisch unterscheidet drei Entfernungen plus die Frageform. Die Wörter sind wie ein Baukasten aufgebaut:</p>
+  <table><tr><th></th><th>Ding (allein)</th><th>+ Nomen</th><th>Ort</th></tr>
+  <tr><td>こ – bei mir</td><td class="jp">これ</td><td class="jp">この</td><td class="jp">ここ</td></tr>
+  <tr><td>そ – bei dir</td><td class="jp">それ</td><td class="jp">その</td><td class="jp">そこ</td></tr>
+  <tr><td>あ – weit weg</td><td class="jp">あれ</td><td class="jp">あの</td><td class="jp">あそこ</td></tr>
+  <tr><td>ど – Frage</td><td class="jp">どれ</td><td class="jp">どの</td><td class="jp">どこ</td></tr></table>
+  ${ex("このりんごはおいしいです。","Kono ringo wa oishii desu.","Dieser Apfel ist lecker.")}
+  ${ex("えきはあそこです。","Eki wa asoko desu.","Der Bahnhof ist dort drüben.")}
+  ${merke("<span class='jp'>これ</span> steht allein, <span class='jp'>この</span> braucht immer ein Nomen dahinter: <span class='jp'>これはほんです</span> / <span class='jp'>このほん</span>.")}`},
+
+{ t:"Verben höflich: die ます-Form", j:"〜ます",
+  h:`<p>Mit Fremden, Lehrern und im Dōjō spricht man höflich. Ein Verb braucht dafür nur vier Formen – es gibt keine Personalendungen (ich/du/er) und keine eigene Zukunft: die Gegenwart gilt auch für die Zukunft.</p>
+  <table><tr><th>Form</th><th>Japanisch</th><th>Bedeutung</th></tr>
+  <tr><td>Gegenwart / Zukunft</td><td class="jp">たべます</td><td>esse / werde essen</td></tr>
+  <tr><td>verneint</td><td class="jp">たべません</td><td>esse nicht</td></tr>
+  <tr><td>Vergangenheit</td><td class="jp">たべました</td><td>aß / habe gegessen</td></tr>
+  <tr><td>Vergangenheit verneint</td><td class="jp">たべませんでした</td><td>habe nicht gegessen</td></tr></table>
+  ${ex("まいにちコーヒーをのみます。","Mainichi kōhī o nomimasu.","Ich trinke jeden Tag Kaffee.")}
+  ${ex("あしたがっこうへいきません。","Ashita gakkō e ikimasen.","Morgen gehe ich nicht zur Schule.")}
+  ${ex("きのうえいがをみました。","Kinō eiga o mimashita.","Gestern habe ich einen Film gesehen.")}
+  ${merke("<span class='jp'>です</span> funktioniert genauso: <span class='jp'>でした</span> = war, <span class='jp'>じゃなかったです</span> = war nicht.")}`},
+
+{ t:"Zahlen, Uhrzeit, Preise", j:"数字と時間",
+  h:`<p>Die Zahlen sind sehr regelmäßig: 11 = <span class="jp">じゅういち</span> (10 + 1), 20 = <span class="jp">にじゅう</span> (2 × 10), 35 = <span class="jp">さんじゅうご</span>.</p>
+  <table><tr><td>1 いち</td><td>2 に</td><td>3 さん</td><td>4 よん / し</td><td>5 ご</td></tr>
+  <tr><td>6 ろく</td><td>7 なな / しち</td><td>8 はち</td><td>9 きゅう / く</td><td>10 じゅう</td></tr>
+  <tr><td>100 ひゃく</td><td>1000 せん</td><td colspan="3">10 000 いちまん</td></tr></table>
+  <p>Uhrzeit: Zahl + <b class="jp">じ</b> (Uhr) + <b class="jp">ふん / ぷん</b> (Minuten), halb = <b class="jp">はん</b>. Besonders: 4 Uhr <span class="jp">よじ</span>, 7 Uhr <span class="jp">しちじ</span>, 9 Uhr <span class="jp">くじ</span>.</p>
+  ${ex("いまなんじですか。","Ima nanji desu ka.","Wie spät ist es?")}
+  ${ex("しちじはんにおきます。","Shichiji han ni okimasu.","Ich stehe um halb acht auf.")}
+  ${ex("これはいくらですか。 ― ごひゃくえんです。","Kore wa ikura desu ka. – Gohyaku en desu.","Was kostet das? – 500 Yen.")}
+  ${merke("Große Zahlen zählt man in Zehntausendern (<span class='jp'>まん</span>): 10 000 = <span class='jp'>いちまん</span>, 100 000 = <span class='jp'>じゅうまん</span>.")}`},
+
+{ t:"Wohin, wo, womit?", j:"を・に・へ・で",
+  h:`<ul>
+  <li><b class="jp">を</b> (o) – Objekt: <span class="jp">パンをたべます。</span></li>
+  <li><b class="jp">に</b> (ni) – Ziel und Zeitpunkt: <span class="jp">がっこうにいきます。しちじにおきます。</span></li>
+  <li><b class="jp">へ</b> (e) – Richtung, fast wie に: <span class="jp">にほんへいきます。</span></li>
+  <li><b class="jp">で</b> (de) – Ort, an dem etwas geschieht, oder Mittel: <span class="jp">えきでまちます。バスでいきます。</span></li></ul>
+  ${ex("としょかんでほんをよみます。","Toshokan de hon o yomimasu.","Ich lese in der Bibliothek ein Buch.")}
+  ${ex("でんしゃでとうきょうにいきます。","Densha de Tōkyō ni ikimasu.","Ich fahre mit dem Zug nach Tokio.")}
+  ${ex("ともだちとレストランでたべました。","Tomodachi to resutoran de tabemashita.","Ich habe mit Freunden im Restaurant gegessen.")}
+  ${merke("<span class='jp'>に</span> = wohin / wann. <span class='jp'>で</span> = wo etwas getan wird / womit.")}`},
+
+{ t:"Es gibt: あります und います", j:"あります・います",
+  h:`<p>„Es gibt / sich befinden“ hat zwei Verben: <b class="jp">あります</b> für Dinge und Pflanzen, <b class="jp">います</b> für Menschen und Tiere. Muster: <b>Ort に Ding が あります</b>.</p>
+  ${ex("つくえのうえにほんがあります。","Tsukue no ue ni hon ga arimasu.","Auf dem Tisch liegt ein Buch.")}
+  ${ex("こうえんにいぬがいます。","Kōen ni inu ga imasu.","Im Park ist ein Hund.")}
+  ${ex("じかんがありません。","Jikan ga arimasen.","Ich habe keine Zeit.")}
+  ${merke("<span class='jp'>あります</span> heißt auch „haben“: <span class='jp'>おかねがあります。</span> = Ich habe Geld.")}`},
+
+{ t:"い-Adjektive", j:"い形容詞",
+  h:`<p>Die meisten Adjektive enden auf <b class="jp">い</b>. Sie werden selbst gebeugt – wie kleine Verben.</p>
+  <table><tr><th>Form</th><th>Japanisch</th><th>Bedeutung</th></tr>
+  <tr><td>Gegenwart</td><td class="jp">たかいです</td><td>ist teuer</td></tr>
+  <tr><td>verneint</td><td class="jp">たかくないです</td><td>ist nicht teuer</td></tr>
+  <tr><td>Vergangenheit</td><td class="jp">たかかったです</td><td>war teuer</td></tr>
+  <tr><td>Verg. verneint</td><td class="jp">たかくなかったです</td><td>war nicht teuer</td></tr>
+  <tr><td>vor Nomen</td><td class="jp">たかいくるま</td><td>ein teures Auto</td></tr></table>
+  ${ex("きょうはさむいです。","Kyō wa samui desu.","Heute ist es kalt.")}
+  ${ex("えいがはおもしろかったです。","Eiga wa omoshirokatta desu.","Der Film war interessant.")}
+  ${merke("Ausnahme <span class='jp'>いい</span> (gut): <span class='jp'>よくない・よかった・よくなかった</span>.")}`},
+
+{ t:"な-Adjektive", j:"な形容詞",
+  h:`<p>Eine zweite Gruppe von Adjektiven verhält sich wie Nomen. Vor einem Nomen bekommen sie <b class="jp">な</b>. Wichtige な-Adjektive: <span class="jp">しずか・きれい・げんき・ゆうめい・すき・きらい・べんり・ひま</span>.</p>
+  <table><tr><th>Form</th><th>Japanisch</th><th>Bedeutung</th></tr>
+  <tr><td>Gegenwart</td><td class="jp">しずかです</td><td>ist ruhig</td></tr>
+  <tr><td>verneint</td><td class="jp">しずかじゃないです</td><td>ist nicht ruhig</td></tr>
+  <tr><td>Vergangenheit</td><td class="jp">しずかでした</td><td>war ruhig</td></tr>
+  <tr><td>vor Nomen</td><td class="jp">しずかなまち</td><td>eine ruhige Stadt</td></tr></table>
+  ${ex("きょうとはきれいなまちです。","Kyōto wa kirei na machi desu.","Kyōto ist eine schöne Stadt.")}
+  ${ex("すしがすきです。","Sushi ga suki desu.","Ich mag Sushi.")}
+  ${merke("<span class='jp'>きれい</span> und <span class='jp'>きらい</span> enden auf い, sind aber な-Adjektive!")}`},
+
+{ t:"Etwas wollen", j:"〜たい・ほしい",
+  h:`<p><b>Verb + たい</b> = etwas tun wollen: Man nimmt die ます-Form und ersetzt <span class="jp">ます</span> durch <span class="jp">たいです</span>. <b class="jp">ほしい</b> = etwas haben wollen.</p>
+  ${ex("すしがたべたいです。","Sushi ga tabetai desu.","Ich möchte Sushi essen.")}
+  ${ex("にほんへいきたいです。","Nihon e ikitai desu.","Ich möchte nach Japan reisen.")}
+  ${ex("あたらしいくるまがほしいです。","Atarashii kuruma ga hoshii desu.","Ich möchte ein neues Auto.")}
+  ${merke("<span class='jp'>たい</span> wird wie ein い-Adjektiv gebeugt: <span class='jp'>たべたくないです</span> = möchte nicht essen.")}`},
+
+{ t:"Vorschläge machen", j:"〜ましょう・〜ませんか",
+  h:`<p><b class="jp">〜ましょう</b> = Lass uns … . <b class="jp">〜ませんか</b> = Wollen wir nicht …? (höfliche Einladung).</p>
+  ${ex("いっしょにいきましょう。","Issho ni ikimashō.","Lass uns zusammen gehen.")}
+  ${ex("コーヒーをのみませんか。","Kōhī o nomimasen ka.","Wollen wir einen Kaffee trinken?")}
+  ${ex("ええ、のみましょう。","Ē, nomimashō.","Ja, gern.")}
+  ${merke("<span class='jp'>〜ましょうか</span> = Soll ich …? – <span class='jp'>てつだいましょうか。</span> Soll ich helfen?")}`},
+
+{ t:"Verbgruppen und Grundform", j:"辞書形",
+  h:`<p>Im Wörterbuch steht die Grundform (z. B. <span class="jp">たべる</span>). Unter Freunden und in der Familie benutzt man sie statt der ます-Form. So kommt man von der Grundform zur ます-Form:</p>
+  <table><tr><th>Gruppe</th><th>Regel</th><th>Beispiele</th></tr>
+  <tr><td>1 (u-Verben)</td><td>-u → -i + ます</td><td class="jp">かく→かきます<br>のむ→のみます<br>はなす→はなします</td></tr>
+  <tr><td>2 (ru-Verben)</td><td>る weg + ます</td><td class="jp">たべる→たべます<br>みる→みます</td></tr>
+  <tr><td>3 (unregelmäßig)</td><td>auswendig</td><td class="jp">する→します<br>くる→きます</td></tr></table>
+  ${ex("にほんごをはなす。","Nihongo o hanasu.","(Ich) spreche Japanisch. – locker")}
+  ${merke("Gruppe 2 sind fast nur Verben auf -iru / -eru. Aber Achtung, diese gehören trotzdem zu Gruppe 1: <span class='jp'>かえる・はいる・はしる・しる</span> → <span class='jp'>かえります・はいります・はしります・しります</span>.")}`},
+
+{ t:"Die て-Form", j:"て形",
+  h:`<p>Die て-Form ist der Schlüssel zu vielen Mustern: bitten, gerade tun, erlauben, Handlungen verbinden.</p>
+  <table><tr><th>Endung</th><th>て-Form</th><th>Beispiel</th></tr>
+  <tr><td>Gruppe 2: る</td><td>て</td><td class="jp">たべる→たべて</td></tr>
+  <tr><td>う・つ・る</td><td>って</td><td class="jp">かう→かって・まつ→まって</td></tr>
+  <tr><td>む・ぶ・ぬ</td><td>んで</td><td class="jp">のむ→のんで・あそぶ→あそんで</td></tr>
+  <tr><td>く</td><td>いて</td><td class="jp">かく→かいて</td></tr>
+  <tr><td>ぐ</td><td>いで</td><td class="jp">およぐ→およいで</td></tr>
+  <tr><td>す</td><td>して</td><td class="jp">はなす→はなして</td></tr>
+  <tr><td>unregelmäßig</td><td></td><td class="jp">する→して・くる→きて・いく→いって</td></tr></table>
+  ${ex("あさおきて、コーヒーをのみます。","Asa okite, kōhī o nomimasu.","Morgens stehe ich auf und trinke Kaffee.")}
+  ${merke("Mit der て-Form reiht man Handlungen aneinander: „… und dann …“. Das Tempo bestimmt das letzte Verb.")}`},
+
+{ t:"Bitten", j:"〜てください",
+  h:`<p><b>て-Form + ください</b> = Bitte tun Sie … .</p>
+  ${ex("ちょっとまってください。","Chotto matte kudasai.","Bitte warten Sie einen Moment.")}
+  ${ex("もういちどいってください。","Mō ichido itte kudasai.","Bitte sagen Sie es noch einmal.")}
+  ${ex("ゆっくりはなしてください。","Yukkuri hanashite kudasai.","Bitte sprechen Sie langsam.")}
+  ${ex("くつをぬいでください。","Kutsu o nuide kudasai.","Bitte die Schuhe ausziehen. – hört man im Dōjō")}
+  ${merke("Für Dinge: Nomen + <span class='jp'>をください</span>: <span class='jp'>みずをください。</span> Mizu o kudasai. – Wasser, bitte.")}`},
+
+{ t:"Gerade tun, Zustand", j:"〜ています",
+  h:`<p><b>て-Form + います</b> beschreibt eine laufende Handlung („gerade“) oder einen andauernden Zustand.</p>
+  ${ex("いまテレビをみています。","Ima terebi o mite imasu.","Ich sehe gerade fern.")}
+  ${ex("とうきょうにすんでいます。","Tōkyō ni sunde imasu.","Ich wohne in Tokio.")}
+  ${ex("からてをならっています。","Karate o naratte imasu.","Ich lerne Karate.")}
+  ${merke("<span class='jp'>しっています</span> = ich weiß / kenne. Verneint aber: <span class='jp'>しりません</span> = ich weiß nicht.")}`},
+
+{ t:"Dürfen und nicht dürfen", j:"〜てもいい・〜てはいけません",
+  h:`<p><b>て-Form + もいいですか</b> = Darf ich …? &nbsp; <b>て-Form + はいけません</b> = Man darf nicht … .</p>
+  ${ex("しゃしんをとってもいいですか。","Shashin o totte mo ii desu ka.","Darf ich ein Foto machen?")}
+  ${ex("はい、いいですよ。","Hai, ii desu yo.","Ja, gern.")}
+  ${ex("ここでたべてはいけません。","Koko de tabete wa ikemasen.","Hier darf man nicht essen.")}
+  ${merke("Höfliche Absage: <span class='jp'>すみません、ちょっと…</span> – Japaner sagen selten direkt „nein“.")}`},
+
+{ t:"Weil und aber", j:"〜から・〜けど",
+  h:`<p><b>Satz + から</b> = weil (der Grund steht vorne). <b>Satz + けど</b> = aber.</p>
+  ${ex("あついですから、まどをあけます。","Atsui desu kara, mado o akemasu.","Weil es heiß ist, mache ich das Fenster auf.")}
+  ${ex("にほんごはむずかしいですけど、おもしろいです。","Nihongo wa muzukashii desu kedo, omoshiroi desu.","Japanisch ist schwer, aber interessant.")}
+  ${ex("どうしてですか。 ― じかんがありませんから。","Dōshite desu ka. – Jikan ga arimasen kara.","Warum? – Weil ich keine Zeit habe.")}
+  ${merke("Die Reihenfolge ist umgekehrt wie im Deutschen: erst der Grund, dann die Folge.")}`},
+
+{ t:"Vergleichen", j:"〜より・〜のほうが・いちばん",
+  h:`<p><b>A は B より 〜</b> = A ist …er als B. <b>〜のほうが</b> = lieber / mehr. <b>〜でいちばん</b> = am …sten.</p>
+  ${ex("しんかんせんはバスよりはやいです。","Shinkansen wa basu yori hayai desu.","Der Shinkansen ist schneller als der Bus.")}
+  ${ex("すしとラーメンとどちらがすきですか。","Sushi to rāmen to dochira ga suki desu ka.","Was magst du lieber, Sushi oder Ramen?")}
+  ${ex("ラーメンのほうがすきです。","Rāmen no hō ga suki desu.","Ich mag Ramen lieber.")}
+  ${ex("ふじさんはにほんでいちばんたかいやまです。","Fujisan wa Nihon de ichiban takai yama desu.","Der Fuji ist der höchste Berg Japans.")}
+  ${merke("Das Adjektiv selbst ändert sich beim Vergleichen nicht – <span class='jp'>はやい</span> bleibt <span class='jp'>はやい</span>.")}`},
+
+{ t:"Meinung sagen", j:"〜とおもいます",
+  h:`<p><b>Grundform + とおもいます</b> = Ich denke / glaube, dass … . Nach Nomen und な-Adjektiven steht <span class="jp">だ</span>.</p>
+  ${ex("あしたはあめだとおもいます。","Ashita wa ame da to omoimasu.","Ich glaube, morgen regnet es.")}
+  ${ex("にほんごはおもしろいとおもいます。","Nihongo wa omoshiroi to omoimasu.","Ich finde Japanisch interessant.")}
+  ${ex("かれはこないとおもいます。","Kare wa konai to omoimasu.","Ich glaube, er kommt nicht.")}
+  ${merke("<span class='jp'>こない</span> ist die lockere Verneinung von <span class='jp'>くる</span> (= <span class='jp'>きません</span>).")}`},
+];
+
+/* ================= Zustand ================= */
+const BOXCOL = ["var(--b1)","var(--b2)","var(--b3)","var(--b4)","var(--b5)"];
+const BELT   = ["Weißgurt","Gelbgurt","Grüngurt","Braungurt","Schwarzgurt"];
+const BELTJP = ["白帯","黄帯","緑帯","茶帯","黒帯"];
+const STAMPS = [["一本","Ippon"],["押忍","Osu"],["良し","Yoshi"]];
+const CALM   = [
+  `<span class="jp">初心</span> – Anfängergeist. Die Karte kommt wieder.`,
+  `<span class="jp">七転び八起き</span> – Siebenmal fallen, achtmal aufstehen.`,
+  `<span class="jp">もう一度</span> (mō ichido) – Noch einmal.`,
+  `Ruhig atmen. Die Karte geht zurück zum Weißgurt.`
+];
+/* ===== Anmeldung =====
+   Hier Name und Passwort für dein eigenes Profil eintragen.
+   Hinweis: Das Passwort steht lesbar in dieser Datei – es schützt nur vor versehentlichem Verstellen. */
+const BESITZER_NAME     = "Thomas";
+const BESITZER_PASSWORT = "sumimasen";
+const AUTH = "jp-karteikasten-login";
+let profile = null;
+let STORE = "jp-karteikasten-v2";
+const OLDSTORE = "jp-karteikasten-v1";
+const OLDKANA = "こんにちは,おはよう,こんばんは,ありがとう,すみません,はい,いいえ,さようなら,おやすみ,わたし,あなた,なまえ,みず,ごはん,おちゃ,コーヒー,パン,ビール,すし,いえ,がっこう,せんせい,がくせい,ともだち,かぞく,おかあさん,おとうさん,いぬ,ねこ,ほん,くるま,でんしゃ,にほん,ドイツ,きょう,あした,きのう,じかん,おかね,おおきい,ちいさい,いい,おいしい,たべる,のむ,いく,みる,パソコン,トイレ,ホテル".split(",");
+
+const toKata = s => s.replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0)+0x60));
+const toHira = s => s.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0)-0x60));
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const $ = id => document.getElementById(id);
+
+let state = null;
+let currentBox = 0, queue = [], cur = null, curDir = "de-jp", flipped = false;
+let sessionRight = 0, sessionWrong = 0, busy = false;
+
+function fresh(){ return {box: WORDS.map(()=>0), pack:0, dir:"de-jp", rom:true, sessions:{}, view:"vocab", gram:{cur:0, done:[]}}; }
+function load(){
+  try{
+    const s = JSON.parse(localStorage.getItem(STORE));
+    if(s && Array.isArray(s.box) && s.box.length === WORDS.length){
+      const f = fresh(); return Object.assign(f, s, {gram: Object.assign(f.gram, s.gram||{}), sessions: s.sessions||{}});
+    }
+  }catch(e){}
+  const st = fresh();
+  // Fortschritt aus der alten 50-Wörter-Version übernehmen
+  if(profile==="owner") try{
+    const o = JSON.parse(localStorage.getItem(OLDSTORE));
+    if(o && Array.isArray(o.box)){
+      o.box.forEach((b,i)=>{ const idx = WORDS.findIndex(w=>w.k===OLDKANA[i]); if(idx>=0) st.box[idx] = b; });
+      if(o.dir) st.dir = o.dir; if(typeof o.rom === "boolean") st.rom = o.rom;
+    }
+  }catch(e){}
+  return st;
+}
+function save(){
+  state.sessions[state.pack] = {box: currentBox, queue: queue.slice(), right: sessionRight, wrong: sessionWrong};
+  try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){}
+}
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+const packIdx = p => { const a=[]; for(let i=p*PACK;i<Math.min(WORDS.length,(p+1)*PACK);i++) a.push(i); return a; };
+function counts(p=state.pack){ const c=[0,0,0,0,0]; packIdx(p).forEach(i=>c[state.box[i]]++); return c; }
+const packPct = p => { const ix = packIdx(p); return ix.reduce((s,i)=>s+state.box[i],0)/(ix.length*4); };
+
+/* ================= Ansicht wechseln ================= */
+function setView(v){
+  state.view = v; save();
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on", b.dataset.view===v));
+  $("vocab").hidden = v!=="vocab";
+  $("gram").hidden  = v!=="gram";
+  if(v==="gram") renderGram();
+}
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>setView(b.dataset.view));
+
+/* ================= Vokabeln ================= */
+function renderPacks(){
+  $("packs").innerHTML = Array.from({length:NPACK},(_,p)=>`
+    <div class="pack ${p===state.pack?'on':''}" data-p="${p}" title="Paket ${p+1}: Wörter ${p*PACK+1}–${Math.min(WORDS.length,(p+1)*PACK)}">
+      <div class="kan">${KANNUM[p]||p+1}</div>
+      <div class="rng">${p*PACK+1}–${Math.min(WORDS.length,(p+1)*PACK)}</div>
+      <div class="pbar"><i style="width:${Math.round(packPct(p)*100)}%"></i></div>
+    </div>`).join("");
+  document.querySelectorAll(".pack").forEach(el=>el.onclick=()=>switchPack(+el.dataset.p));
+}
+function switchPack(p){
+  if(busy || p===state.pack) return;
+  state.pack = p;
+  renderPacks(); renderList(); pickStart();
+}
+
+function renderProgress(){
+  const c = counts();
+  const all = state.box.filter(b=>b===4).length;
+  const pct = Math.round(packPct(state.pack)*100);
+  $("pfill").style.width = pct+"%";
+  $("ptxt").textContent = `Paket ${state.pack+1}: ${c[4]}/50 Schwarzgurt · ${pct} % · Gesamt: ${all}/${WORDS.length}`;
+}
+
+function renderBoxes(){
+  const c = counts();
+  $("boxes").innerHTML = c.map((n,i)=>`
+    <div class="box ${i===currentBox?'active':''}" data-i="${i}" style="--c:${BOXCOL[i]}" title="${BELT[i]} üben">
+      <div class="belt"></div>
+      <div class="num">Fach ${i+1}</div>
+      <div class="cnt">${n}</div>
+      <div class="hint">${BELT[i]} <span class="jp">${BELTJP[i]}</span></div>
+    </div>`).join("");
+  document.querySelectorAll(".box").forEach(el=>el.onclick=()=>{ if(!busy) startBox(+el.dataset.i); });
+  renderProgress();
+}
+
+function renderList(){
+  $("listtitle").textContent = `Wortliste Paket ${state.pack+1} (Wörter ${state.pack*PACK+1}–${Math.min(WORDS.length,(state.pack+1)*PACK)})`;
+  $("tbody").innerHTML = packIdx(state.pack).map(i=>{
+    const w = WORDS[i], b = state.box[i];
+    return `<tr><td><span class="minibelt" style="--c:${BOXCOL[b]}" title="${BELT[b]}"></span></td><td>${i+1}</td>
+      <td>${w.de}</td><td class="jp">${w.k}</td><td>${w.r}</td><td class="jp">${w.j||"–"}</td></tr>`;
+  }).join("");
+}
+
+function startBox(i){
+  currentBox = i;
+  queue = shuffle(packIdx(state.pack).filter(idx=>state.box[idx]===i));
+  sessionRight = sessionWrong = 0;
+  save(); renderBoxes(); next();
+}
+function pickStart(){
+  const se = state.sessions[state.pack];
+  if(se && Number.isInteger(se.box) && se.box>=0 && se.box<=4 && Array.isArray(se.queue) && se.queue.length &&
+     se.queue.every(i=>Number.isInteger(i) && Math.floor(i/PACK)===state.pack && state.box[i]===se.box)){
+    currentBox = se.box; queue = se.queue.slice();
+    sessionRight = se.right|0; sessionWrong = se.wrong|0;
+    renderBoxes(); next(); return;
+  }
+  const i = counts().findIndex(n=>n>0); startBox(i<0?0:i);
+}
+
+function next(){
+  flipped = false;
+  if(queue.length === 0){ renderDone(); return; }
+  cur = queue[0];
+  curDir = state.dir === "mix" ? pick(["de-jp","jp-de","rom-de"]) : state.dir;
+  renderCard();
+}
+
+const scriptName = s => s==="H" ? "Hiragana" : s==="K" ? "Katakana" : "Katakana + Hiragana";
+function frontHTML(w){
+  if(curDir === "de-jp") return `<div class="tag">Deutsch</div><div class="big">${w.de}</div>`;
+  if(curDir === "rom-de") return `<div class="tag">Rōmaji</div><div class="big">${w.r}</div>`;
+  return `<div class="tag">${scriptName(w.s)}</div><div class="big jpbig">${w.k}</div>
+          ${state.rom?`<div class="rom">${w.r}</div>`:""}`;
+}
+function backHTML(w){
+  let other = "";
+  if(w.s==="H") other = `<dt>in Katakana</dt><dd class="jp">${toKata(w.k)}</dd>`;
+  if(w.s==="K") other = `<dt>in Hiragana</dt><dd class="jp">${toHira(w.k)}</dd>`;
+  return `<div class="tag">Lösung</div>
+    <div class="big jpbig">${w.k}</div>
+    ${w.j?`<div class="kanjihint">${w.j}</div>`:""}
+    <div class="rom">${w.r}</div>
+    <div class="de">${w.de}</div>
+    <dl class="details">
+      <dt>Schrift</dt><dd>${scriptName(w.s)}${w.s==="K"?" (Lehnwort)":""}</dd>
+      ${other}
+      <dt>Kanji</dt><dd class="jp">${w.j||"– (meist in Kana)"}</dd>
+    </dl>
+    <button class="speak" title="Vorlesen">🔊</button>`;
+}
+
+function renderCard(){
+  const w = WORDS[cur], total = queue.length;
+  $("stage").innerHTML = `
+    <div class="meta">Paket ${state.pack+1} · ${BELT[currentBox]} · noch ${total} Karte${total===1?"":"n"} · gewusst ${sessionRight} · nicht gewusst ${sessionWrong}</div>
+    <div class="card" id="card" style="--c:${BOXCOL[currentBox]}">
+      <span class="beltag" title="${BELT[currentBox]}"></span>
+      <span class="swipehint l" id="hl">Nicht gewusst</span>
+      <span class="swipehint r" id="hr">Gewusst</span>
+      <div class="rule"></div>
+      <div class="front">${frontHTML(w)}<div class="tap">Tippen oder Leertaste zum Umdrehen</div></div>
+      <div class="back">${backHTML(w)}</div>
+    </div>
+    <div class="cheer" id="cheer"></div>
+    <div class="answer">
+      <button class="no" id="no">Nicht gewusst</button>
+      <button class="yes" id="yes">Gewusst</button>
+    </div>
+    <div class="keys keyinfo">Tastatur: Leertaste = umdrehen · ← nicht gewusst · → gewusst</div>
+    <div class="keys swipeinfo">Tippen = umdrehen · nach links wischen = nicht gewusst · nach rechts wischen = gewusst</div>`;
+  const card = $("card");
+  card.onclick = e=>{
+    if(swiped){ swiped = false; return; }
+    if(e.target.classList.contains("speak")){ e.stopPropagation(); speak(w.k); return; }
+    if(!busy) flip();
+  };
+  addSwipe(card);
+  $("no").onclick = ()=>answer(false);
+  $("yes").onclick = ()=>answer(true);
+}
+
+// Wischen: links = nicht gewusst, rechts = gewusst
+let swiped = false;
+function addSwipe(card){
+  let x0 = null, y0 = 0, dx = 0, horizontal = null;
+  const hl = $("hl"), hr = $("hr");
+  const resetPos = ()=>{ card.style.transform = ""; hl.style.opacity = 0; hr.style.opacity = 0; };
+  card.addEventListener("touchstart", e=>{
+    if(busy || e.touches.length !== 1) return;
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; horizontal = null;
+  }, {passive:true});
+  card.addEventListener("touchmove", e=>{
+    if(x0 === null) return;
+    const t = e.touches[0];
+    dx = t.clientX - x0;
+    const dy = t.clientY - y0;
+    if(horizontal === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) horizontal = Math.abs(dx) > Math.abs(dy);
+    if(!horizontal) return;
+    card.style.transform = `translateX(${dx}px) rotate(${dx/40}deg)`;
+    const a = Math.min(1, Math.abs(dx)/90);
+    hl.style.opacity = dx < 0 ? a : 0;
+    hr.style.opacity = dx > 0 ? a : 0;
+  }, {passive:true});
+  card.addEventListener("touchend", ()=>{
+    if(x0 === null) return;
+    x0 = null;
+    if(horizontal){
+      swiped = true; setTimeout(()=>{ swiped = false; }, 400);
+      resetPos();
+      if(Math.abs(dx) > 70) answer(dx > 0);
+    }
+  });
+  card.addEventListener("touchcancel", ()=>{ x0 = null; resetPos(); });
+}
+
+function flip(){
+  const card = $("card");
+  if(!card) return;
+  flipped = !flipped;
+  card.classList.toggle("flipped", flipped);
+}
+
+function answer(ok){
+  if(cur===null || busy) return;
+  busy = true;
+  const wasFlipped = flipped;
+  if(!flipped) flip();
+  if(ok){
+    const [jp,rom] = pick(STAMPS);
+    const st = document.createElement("div");
+    st.className = "stamp";
+    st.innerHTML = `${jp}<small>${rom}</small>`;
+    $("card").appendChild(st);
+  } else {
+    $("cheer").innerHTML = pick(CALM);
+  }
+  // Ergebnis sofort speichern
+  queue.shift();
+  if(ok){ state.box[cur] = Math.min(4, state.box[cur]+1); sessionRight++; }
+  else  { state.box[cur] = 0; sessionWrong++; }
+  save();
+  setTimeout(()=>{
+    busy = false;
+    renderBoxes(); renderList(); renderPacks();
+    next();
+  }, wasFlipped ? 700 : 1600);
+}
+
+function renderDone(){
+  cur = null;
+  const c = counts();
+  const nextBox = c.findIndex(n=>n>0);
+  const packDone = c[4] === packIdx(state.pack).length;
+  const total = sessionRight + sessionWrong;
+  const nextPack = state.pack+1 < NPACK ? state.pack+1 : -1;
+  let btn = "";
+  if(packDone && nextPack>=0) btn = `<button id="go" data-pack="${nextPack}">Weiter mit Paket ${nextPack+1}</button>`;
+  else if(!packDone && nextBox>=0 && nextBox!==4) btn = `<button id="go" data-box="${nextBox}">Weiter: ${BELT[nextBox]}</button>`;
+  else if(!packDone && nextBox===4) btn = `<button id="go" data-box="${c.findIndex((n,i)=>i<4&&n>0)}">Weiter</button>`;
+  $("stage").innerHTML = `
+    <div class="done">
+      <svg width="64" height="64" viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M58 12 C 30 8, 10 32, 14 58 C 18 82, 46 94, 68 84 C 88 75, 94 50, 84 32 C 79 23, 72 18, 66 16"
+              fill="none" stroke="#2a2622" stroke-width="7" stroke-linecap="round"/>
+      </svg>
+      <h2>${packDone ? `黒帯 – Paket ${state.pack+1} sitzt. 押忍!` : total ? `お疲れ様 – Fach abgeschlossen.` : "Dieses Fach ist leer."}</h2>
+      ${total ? `<p>Diese Runde: gewusst ${sessionRight} · nicht gewusst ${sessionWrong}</p>` : ""}
+      ${btn}
+      <p style="color:var(--muted);font-size:.88rem">Ein Klick auf einen Gürtel oben übt genau dieses Fach.</p>
+    </div>`;
+  const go = $("go");
+  if(go) go.onclick = ()=>{
+    if(go.dataset.pack) switchPack(+go.dataset.pack);
+    else startBox(+go.dataset.box);
+  };
+}
+
+/* ================= Grammatik ================= */
+function renderGram(){
+  const g = state.gram, L = LESSONS[g.cur];
+  const done = new Set(g.done);
+  $("glist").innerHTML = `<div class="gprog">${done.size} von ${LESSONS.length} Lektionen gelernt</div>` +
+    LESSONS.map((l,i)=>`<button class="gitem ${i===g.cur?'on':''}" data-i="${i}">
+      <span class="n">${i+1}</span><span>${l.t}</span>${done.has(i)?'<span class="ok">✓</span>':''}</button>`).join("");
+  document.querySelectorAll(".gitem").forEach(b=>b.onclick=()=>openLesson(+b.dataset.i));
+  $("gsel").innerHTML = LESSONS.map((l,i)=>`<option value="${i}" ${i===g.cur?'selected':''}>${i+1}. ${l.t}${done.has(i)?' ✓':''}</option>`).join("");
+  $("gsel").onchange = e=>openLesson(+e.target.value);
+  const isDone = done.has(g.cur);
+  $("lesson").innerHTML = `
+    <div class="lnum">Lektion ${g.cur+1} von ${LESSONS.length}</div>
+    <h2>${L.t}</h2>
+    <div class="ljp">${L.j}</div>
+    ${L.h}
+    <div class="gnav">
+      <button id="gprev" ${g.cur===0?'disabled':''}>← Zurück</button>
+      <button class="gdone ${isDone?'is':''}" id="gdone">${isDone?'✓ Gelernt':'Als gelernt markieren'}</button>
+      <button id="gnext" ${g.cur===LESSONS.length-1?'disabled':''}>Weiter →</button>
+    </div>`;
+  $("gprev").onclick = ()=>openLesson(g.cur-1);
+  $("gnext").onclick = ()=>openLesson(g.cur+1);
+  $("gdone").onclick = ()=>{
+    const s = new Set(g.done);
+    s.has(g.cur) ? s.delete(g.cur) : s.add(g.cur);
+    g.done = [...s].sort((a,b)=>a-b); save(); renderGram();
+  };
+  document.querySelectorAll(".exjp").forEach(el=>el.onclick=()=>speak(el.textContent.replace(/―.*/,"")));
+}
+function openLesson(i){
+  if(i<0 || i>=LESSONS.length) return;
+  state.gram.cur = i; save(); renderGram();
+  $("lesson").scrollIntoView({block:"start"});
+}
+
+/* ================= Vorlesen ================= */
+let jaVoice = null;
+function loadVoice(){
+  if(!("speechSynthesis" in window)) return;
+  const vs = speechSynthesis.getVoices().filter(v=>v.lang && v.lang.toLowerCase().startsWith("ja"));
+  jaVoice = vs.find(v=>v.localService) || vs[0] || null;
+}
+if("speechSynthesis" in window){ loadVoice(); speechSynthesis.onvoiceschanged = loadVoice; }
+let lastSpeak = 0;
+function speak(text){
+  if(!("speechSynthesis" in window)) return;
+  const now = Date.now();
+  if(now - lastSpeak < 400) return;
+  lastSpeak = now;
+  const go = ()=>{
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ja-JP"; u.rate = .85; u.volume = .9;
+    if(jaVoice) u.voice = jaVoice;
+    speechSynthesis.speak(u);
+  };
+  // Sofortiges cancel()+speak() erzeugt auf dem Mac oft ein Knacken.
+  if(speechSynthesis.speaking || speechSynthesis.pending){ speechSynthesis.cancel(); setTimeout(go, 150); }
+  else go();
+}
+
+/* ================= Bedienung ================= */
+document.addEventListener("keydown", e=>{
+  if(!state || state.view!=="vocab") return;
+  if(e.target.tagName==="SELECT" || e.target.tagName==="INPUT") return;
+  if(e.code==="Space"){ e.preventDefault(); if(!busy) flip(); }
+  else if(e.key==="ArrowLeft") answer(false);
+  else if(e.key==="ArrowRight") answer(true);
+});
+
+const dirSel = $("dir"), romChk = $("showRom");
+dirSel.onchange = ()=>{ state.dir = dirSel.value; save(); if(cur!==null && !busy) next(); };
+romChk.onchange = ()=>{ state.rom = romChk.checked; save(); if(cur!==null && !flipped && !busy) renderCard(); };
+$("reset").onclick = ()=>{
+  if(busy) return;
+  if(confirm(`Alle Karten von Paket ${state.pack+1} zurück zum Weißgurt legen?`)){
+    packIdx(state.pack).forEach(i=>state.box[i]=0);
+    renderPacks(); renderList(); startBox(0);
+  }
+};
+
+function startApp(p){
+  profile = p;
+  STORE = p==="owner" ? "jp-karteikasten-v2" : "jp-karteikasten-v2-gast";
+  try{ localStorage.setItem(AUTH, p); }catch(e){}
+  state = load();
+  currentBox = 0; queue = []; cur = null; busy = false;
+  dirSel.value = state.dir; romChk.checked = state.rom;
+  $("who").innerHTML = `<span>${p==="owner" ? BESITZER_NAME : "Gast"}</span><button id="logout">Abmelden</button>`;
+  $("logout").onclick = ()=>{
+    try{ localStorage.removeItem(AUTH); }catch(e){}
+    location.reload();
+  };
+  $("login").hidden = true;
+  renderPacks(); renderList(); pickStart();
+  setView(state.view==="gram" ? "gram" : "vocab");
+}
+
+function showLogin(){
+  $("ownerName").textContent = BESITZER_NAME;
+  $("ownerName2").textContent = BESITZER_NAME;
+  $("login").hidden = false;
+  $("asGuest").onclick = ()=>startApp("guest");
+  $("asOwner").onclick = ()=>{
+    $("asOwner").classList.add("on");
+    $("ownerForm").hidden = false;
+    $("pw").focus();
+  };
+  $("ownerForm").onsubmit = e=>{
+    e.preventDefault();
+    if($("pw").value === BESITZER_PASSWORT){ $("pw").value = ""; startApp("owner"); }
+    else { $("lerr").textContent = "Falsches Passwort."; $("pw").select(); }
+  };
+}
+
+let saved = null;
+try{ saved = localStorage.getItem(AUTH); }catch(e){}
+if(saved==="owner" || saved==="guest") startApp(saved); else showLogin();
+</script>
+</body>
+</html>

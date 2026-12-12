@@ -1,0 +1,2198 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blockprogrammierung – Blöcke & Python</title>
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; font-family: "Segoe UI", Arial, sans-serif; color: #1f2937; }
+  body { display: grid; grid-template-rows: auto 1fr; grid-template-columns: 280px 8px minmax(200px, 1fr) 8px 40%; height: 100vh; overflow: hidden; }
+  #palette, #wsCell, #side { min-height: 0; }
+  #wsCell { position: relative; overflow: hidden; }
+  #palette { grid-column: 1; grid-row: 2; } #gutPal { grid-column: 2; grid-row: 2; } #wsCell { grid-column: 3; grid-row: 2; } #gutSide { grid-column: 4; grid-row: 2; } #side { grid-column: 5; grid-row: 2; }
+  header { grid-column: 1 / 6; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; background: #f3f4f6; border-bottom: 1px solid #d1d5db; }
+  header h1 { font-size: 16px; margin: 0 10px 0 4px; white-space: nowrap; }
+  header input[type=text] { padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; width: 160px; }
+  button, header select { font: inherit; font-size: 13px; padding: 5px 10px; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; cursor: pointer; }
+  button:hover { background: #e0e7ff; border-color: #93a4f5; }
+  button.run { background: #16a34a; color: #fff; border-color: #15803d; font-weight: 600; }
+  button.run:hover { background: #15803d; }
+  button.stop { background: #dc2626; color: #fff; border-color: #b91c1c; font-weight: 600; }
+  button.stop:hover { background: #b91c1c; }
+  .lbl { font-size: 13px; display: flex; align-items: center; gap: 4px; }
+  header .grow { flex: 1; }
+  .menu { position: relative; }
+  #menuList { display: none; position: absolute; right: 0; top: calc(100% + 4px); z-index: 80; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 8px 22px rgba(0,0,0,.18); padding: 4px; min-width: 220px; }
+  #menuList.open { display: block; }
+  #menuList button { display: block; width: 100%; text-align: left; border: 0; padding: 7px 10px; }
+  #menuList hr { border: 0; border-top: 1px solid #e5e7eb; margin: 4px 0; }
+  .cattabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 10px; position: sticky; top: -8px; background: #fafafa; padding: 8px 0 6px; z-index: 2; }
+  .cattabs button { font-size: 12px; padding: 5px 4px; border: 2px solid var(--c); color: var(--c); background: #fff; font-weight: 700; }
+  .cattabs button.active { background: var(--c); color: #fff; }
+  .help summary { cursor: pointer; font-weight: 700; color: #374151; margin-bottom: 6px; }
+  button.tasks { background: #fef3c7; border-color: #f59e0b; font-weight: 700; }
+  button.tasks:hover, button.tasks.on { background: #f59e0b; color: #fff; }
+  #taskPanel { position: absolute; top: 10px; right: 10px; width: 350px; max-height: calc(100% - 20px); overflow-y: auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.18); padding: 12px 14px 14px; display: none; z-index: 20; font-size: 13.5px; line-height: 1.45; }
+  #taskPanel.open { display: block; }
+  #taskPanel h3 { margin: 6px 0 6px; font-size: 16px; }
+  #taskPanel p { margin: 0 0 8px; }
+  .tp-head { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .tp-head .grow { flex: 1; font-weight: 700; font-size: 15px; }
+  .tp-head button { padding: 3px 8px; }
+  .tp-x { border: 0 !important; font-size: 18px !important; line-height: 1; }
+  .tp-lvl { margin: 12px 0 4px; font-size: 12px; font-weight: 700; color: #92400e; text-transform: uppercase; letter-spacing: .04em; }
+  .tp-item { display: flex; gap: 8px; align-items: center; width: 100%; text-align: left; border: 1px solid #e5e7eb; margin-bottom: 4px; padding: 6px 8px; }
+  .tp-item .ck { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #cbd5e1; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; flex: 0 0 auto; color: #fff; }
+  .tp-item.done .ck { background: #16a34a; border-color: #16a34a; }
+  .tp-badge { display: inline-block; background: #fef3c7; color: #92400e; border-radius: 10px; padding: 1px 8px; font-size: 12px; font-weight: 700; }
+  .tp-goal { border: 1px dashed #cbd5e1; border-radius: 8px; padding: 6px; margin: 8px 0; background: #f8fafc; }
+  .tp-goal img { max-width: 100%; max-height: 220px; margin: 0 auto; display: block; background: #fff; border-radius: 4px; }
+  .tp-goal pre { margin: 4px 0 0; font: 12.5px/1.4 Consolas, Menlo, monospace; white-space: pre-wrap; }
+  .tp-goal .cap { font-size: 12px; color: #64748b; font-weight: 600; }
+  .tp-btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .tp-btns .run { background: #16a34a; color: #fff; border-color: #15803d; font-weight: 700; }
+  #tpHints div { background: #fffbeb; border-left: 3px solid #f59e0b; padding: 5px 8px; margin-bottom: 5px; border-radius: 4px; }
+  #tpFeedback div { padding: 8px 10px; border-radius: 8px; margin: 6px 0; }
+  #tpFeedback .ok { background: #dcfce7; color: #166534; font-weight: 700; }
+  #tpFeedback .bad { background: #fee2e2; color: #991b1b; }
+  #tpFeedback .warn { background: #fef3c7; color: #92400e; }
+  .tp-foot { display: flex; justify-content: space-between; gap: 6px; margin-top: 10px; border-top: 1px solid #e5e7eb; padding-top: 8px; }
+  .tp-foot button { font-size: 12px; }
+  .tp-progress { height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; margin: 4px 0 2px; }
+  .tp-progress div { height: 100%; background: #16a34a; }
+  .sep { width: 1px; height: 24px; background: #cbd5e1; margin: 0 4px; }
+
+  /* Palette */
+  #palette { background: #fafafa; border-right: 1px solid #d1d5db; padding: 8px 10px 20px; overflow-y: auto; font-size: 13px; transition: background .15s; }
+  #palette.trash { background: #fee2e2; position: relative; }
+  #palette.trash::after { content: '🗑  Loslassen zum Löschen'; position: sticky; bottom: 0; display: block; margin: 10px -10px -20px; padding: 18px 10px; text-align: center; font-weight: 700; font-size: 14px; color: #fff; background: #dc2626; }
+  #palette h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #6b7280; margin: 14px 0 6px; display: flex; align-items: center; gap: 6px; }
+  #palette h2:first-child { margin-top: 4px; }
+  #palette .blk { margin-bottom: 6px; font-size: 12.5px; }
+  #palette .blk .row { gap: 4px; padding: 6px 8px; }
+  #palette .blk.hat .row { padding-top: 11px; }
+  #palette .blk input, #palette .blk select { pointer-events: none; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+  .chip { background: #db2777; color: #fff; border-radius: 12px; padding: 2px 4px 2px 10px; font-weight: 600; cursor: grab; display: inline-flex; align-items: center; gap: 4px; }
+  .psec { font-size: 11.5px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: .05em; margin: 12px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #e5e7eb; }
+  .chips .addvar { margin: 0; padding: 2px 10px; border-radius: 12px; font-size: 12px; border-style: dashed; }
+  details.calc { margin-top: 14px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; padding: 6px 10px 8px; }
+  details.calc summary { cursor: pointer; font-weight: 700; color: #334155; font-size: 13px; }
+  .calchint { font-size: 11.5px; color: #64748b; margin: 4px 0 6px; line-height: 1.35; }
+  .cgroup { margin-top: 8px; }
+  .cghead { font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
+  .fxlist { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-items: center; }
+  .fxlist .chip { justify-self: start; }
+  .fxdesc { font-size: 12px; color: #475569; }
+  .opsrow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .opsrow .chip { justify-content: center; padding: 3px 0; font-size: 15px; font-weight: 700; }
+  .chip.fx { background: #475569; padding: 2px 9px; font-family: Consolas, Menlo, monospace; font-size: 12.5px; white-space: pre; }
+  .chip b { cursor: pointer; background: rgba(255,255,255,.25); border-radius: 50%; width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; }
+  .chip b:hover { background: rgba(255,255,255,.5); }
+  .smallbtn { font-size: 12px; padding: 3px 8px; margin-bottom: 8px; }
+  .help { margin-top: 18px; line-height: 1.45; color: #4b5563; font-size: 12.5px; }
+  .help p { margin: 0 0 7px; }
+  .help b { color: #111827; }
+  code { background: #eef2ff; padding: 0 3px; border-radius: 3px; font-size: 12px; }
+
+  /* Arbeitsfläche */
+  #ws { position: absolute; inset: 0; overflow: auto; background-color: #f8fafc; background-image: radial-gradient(circle, #cbd5e1 1px, transparent 1.2px); background-size: 22px 22px; }
+  #wsInner { position: relative; min-width: 100%; min-height: 100%; }
+  #wsHint { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); color: #94a3b8; font-size: 18px; pointer-events: none; text-align: center; }
+  .script { position: absolute; }
+
+  /* Blöcke */
+  .seq { display: flex; flex-direction: column; align-items: flex-start; }
+  .blk { --c: #2563eb; background: var(--c); color: #fff; border-radius: 7px; margin: 0 0 2px 0; min-width: 110px; font-size: 13.5px; font-weight: 600; box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); user-select: none; -webkit-user-select: none; cursor: grab; touch-action: none; }
+  .blk .row { display: flex; align-items: center; gap: 6px; padding: 7px 10px; white-space: nowrap; }
+  .blk.hat { border-radius: 22px 22px 7px 7px; }
+  .blk.hat .row { padding-top: 12px; }
+  .blk .body { margin-left: 16px; background: #f8fafc; border-radius: 6px 0 0 6px; min-height: 24px; min-width: 90px; padding: 3px 0 1px; box-shadow: inset 2px 2px 3px rgba(0,0,0,.08); }
+  #palette .blk .body { background: #fafafa; }
+  .blk .foot { height: 12px; }
+  .blk input[type=text] { font: inherit; font-weight: 600; color: #111827; background: #fff; border: none; border-radius: 11px; padding: 2px 8px; outline: none; min-width: 34px; text-align: center; }
+  .blk input[type=text]:focus { box-shadow: 0 0 0 2px #facc15; }
+  .blk input[type=text].bad { background: #fee2e2; box-shadow: 0 0 0 3px #dc2626; color: #991b1b; }
+  .blk input[type=text].warn { background: #ffedd5; box-shadow: 0 0 0 3px #f97316; }
+  .blk select { font: inherit; font-weight: 600; color: #111827; background: #fff; border: none; border-radius: 6px; padding: 1px 2px; cursor: pointer; }
+  .blk input[type=color] { width: 32px; height: 22px; padding: 0; border: 2px solid #fff; border-radius: 5px; background: #fff; cursor: pointer; }
+  .blk.sel { outline: 3px solid #0ea5e9; outline-offset: 1px; }
+  .blk.running { outline: 3px solid #facc15; outline-offset: 1px; }
+  .blk.err { outline: 3px solid #dc2626; outline-offset: 1px; }
+  body.dragging, body.dragging * { cursor: grabbing !important; }
+  #dragLayer { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0,0,0,.25)); }
+  #dropInd { position: fixed; z-index: 49; height: 5px; width: 110px; background: #facc15; border-radius: 3px; display: none; pointer-events: none; box-shadow: 0 0 0 1px #a16207; }
+
+  /* Rechte Spalte */
+  #side { display: flex; flex-direction: column; border-left: 1px solid #d1d5db; min-height: 0; background: #fff; }
+  .panelHead { display: flex; align-items: center; gap: 8px; padding: 5px 10px; background: #1e293b; color: #e2e8f0; font-size: 13px; font-weight: 600; }
+  .panelHead .grow { flex: 1; }
+  .panelHead button { font-size: 12px; padding: 2px 8px; background: #334155; color: #e2e8f0; border-color: #475569; }
+  .panelHead button:hover { background: #475569; }
+  .vtoggle { display: inline-flex; background: #0f172a; border-radius: 7px; padding: 2px; gap: 2px; }
+  .vtoggle .vt { border: 0; background: transparent; color: #94a3b8; font-weight: 700; padding: 3px 10px; border-radius: 5px; }
+  .vtoggle .vt.on { background: #e2e8f0; color: #0f172a; }
+  .vtoggle .vt:hover:not(.on) { background: #334155; color: #e2e8f0; }
+  #papView { flex: 1 1 0; min-height: 160px; overflow: auto; background-color: #fff; background-image: radial-gradient(circle, #e2e8f0 1px, transparent 1.2px); background-size: 20px 20px; position: relative; }
+  #papView svg { display: block; margin: 0 auto; }
+  #papView .pnode.cur > :first-child { stroke: #eab308; stroke-width: 4; }
+  #papView .pnode.err > :first-child { stroke: #dc2626; stroke-width: 4; }
+  #papView .empty { color: #94a3b8; text-align: center; padding: 40px 20px; font-size: 14px; }
+  #papView .note { position: sticky; top: 0; left: 0; z-index: 2; display: flex; align-items: center; gap: 4px; font-size: 11.5px; color: #64748b; background: rgba(255,255,255,.95); padding: 4px 8px; border-bottom: 1px solid #e5e7eb; }
+  #papView .note .grow { flex: 1; }
+  #papView .note button { font-size: 12px; padding: 2px 8px; }
+  #papView .note button.on { background: #2563eb; color: #fff; border-color: #2563eb; }
+  #papPct { min-width: 44px; text-align: center; font-weight: 700; color: #334155; font-size: 12px; }
+  #papView svg { margin: 8px auto; }
+  #pyWrap { position: relative; flex: 1 1 0; min-height: 160px; background: #0f172a; overflow: hidden; }
+  #pyHl, #pyEd { position: absolute; inset: 0; margin: 0; padding: 8px 10px 8px 44px; font: 13.5px/1.55 Consolas, "Cascadia Mono", Menlo, monospace; white-space: pre; tab-size: 4; overflow: auto; border: 0; }
+  #pyHl { color: #e2e8f0; pointer-events: none; counter-reset: ln; overflow: hidden; }
+  #pyHl .ln { position: relative; min-height: 1.55em; }
+  #pyHl .ln::before { counter-increment: ln; content: counter(ln); position: absolute; left: -40px; width: 30px; text-align: right; color: #475569; }
+  #pyHl .ln.cur { background: rgba(250, 204, 21, .25); box-shadow: -44px 0 0 rgba(250, 204, 21, .25); }
+  #pyHl .ln.bad { background: rgba(220, 38, 38, .3); box-shadow: -44px 0 0 rgba(220, 38, 38, .3); }
+  #pyEd { background: transparent; color: transparent; caret-color: #fff; resize: none; outline: none; }
+  #pyEd::selection { background: rgba(147, 197, 253, .35); }
+  .kw { color: #f472b6; } .st { color: #a3e635; } .nu { color: #fbbf24; } .cm { color: #64748b; font-style: italic; } .fn { color: #60a5fa; } .bi { color: #22d3ee; }
+  #pyStatus { font-size: 12.5px; padding: 4px 10px; background: #dcfce7; color: #166534; border-top: 1px solid #bbf7d0; min-height: 24px; }
+  #pyStatus.bad { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+  #pyStatus.info { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+
+  #stageRow { display: flex; gap: 0; flex: 0 0 auto; height: 260px; }
+  #stageWrap { position: relative; flex: 0 0 auto; height: 100%; aspect-ratio: 4 / 3; background: #fff; border-right: 1px solid #d1d5db; }
+  #stageWrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #askBar { position: absolute; left: 8px; right: 8px; bottom: 22px; display: flex; gap: 6px; padding: 6px; background: #fff; border: 2px solid #7c3aed; border-radius: 10px; box-shadow: 0 6px 16px rgba(0,0,0,.18); z-index: 3; }
+  #askBar input { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 7px; outline: none; }
+  #askBar input:focus { border-color: #7c3aed; box-shadow: 0 0 0 2px rgba(124,58,237,.25); }
+  #askBar button { background: #7c3aed; color: #fff; border-color: #6d28d9; font-weight: 700; font-size: 16px; padding: 4px 14px; }
+  #coords { position: absolute; left: 4px; bottom: 3px; font-size: 11px; color: #64748b; background: rgba(255,255,255,.85); padding: 0 4px; border-radius: 3px; pointer-events: none; }
+  #infoCol { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .gut { position: relative; background: #e5e7eb; cursor: col-resize; touch-action: none; z-index: 5; }
+  .gut:hover, .gut.active { background: #93c5fd; }
+  .gut.h { cursor: row-resize; height: 8px; flex: 0 0 auto; }
+  .gut button { position: absolute; padding: 0; font-size: 10px; line-height: 1; border: 1px solid #94a3b8; background: #fff; color: #334155; border-radius: 4px; cursor: pointer; z-index: 6; }
+  .gut:not(.h) button { top: 50%; left: 50%; width: 16px; height: 44px; transform: translate(-50%, -50%); }
+  .gut.h button { left: 50%; top: 50%; width: 44px; height: 16px; transform: translate(-50%, -50%); }
+  .gut button:hover { background: #2563eb; color: #fff; border-color: #2563eb; }
+  body.resizing, body.resizing * { user-select: none !important; }
+  body.resizing.col, body.resizing.col * { cursor: col-resize !important; }
+  body.resizing.row, body.resizing.row * { cursor: row-resize !important; }
+  .tabs { display: flex; border-bottom: 1px solid #e5e7eb; }
+  .tabs button { flex: 1; border: 0; border-radius: 0; background: #f3f4f6; font-size: 12px; padding: 5px 4px; }
+  .tabs button.active { background: #fff; font-weight: 700; box-shadow: inset 0 -2px 0 #2563eb; }
+  .tab { display: none; flex: 1; overflow: auto; padding: 6px 8px; font-size: 12.5px; min-height: 0; }
+  .tab.active { display: block; }
+  #out div { padding: 1px 0; border-bottom: 1px dotted #e5e7eb; word-break: break-word; }
+  #out .err { color: #b91c1c; font-weight: 600; }
+  #out .sys { color: #6b7280; font-style: italic; }
+  #out .in { color: #7c3aed; }
+  #varList table { border-collapse: collapse; width: 100%; }
+  #varList td { padding: 3px 4px; border-bottom: 1px solid #f1f5f9; }
+  #varList td:first-child { font-weight: 700; color: #db2777; }
+
+  #ctx { position: fixed; z-index: 60; display: none; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.18); padding: 4px; }
+  #ctx button { display: block; width: 100%; text-align: left; border: 0; }
+  #toast { position: fixed; left: 50%; top: 56px; transform: translateX(-50%); background: #111827; color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 70; }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🧩 Blockprogrammierung</h1>
+  <input type="text" id="title" value="Mein Programm" title="Name des Programms">
+  <span class="sep"></span>
+  <button id="btnRun" class="run" title="Programm starten">▶ Start</button>
+  <button id="btnStop" class="stop" title="Programm anhalten">■ Stopp</button>
+  <label class="lbl">Tempo
+    <select id="speed">
+      <option value="500">langsam</option>
+      <option value="150" selected>normal</option>
+      <option value="25">schnell</option>
+      <option value="0">sofort</option>
+    </select>
+  </label>
+  <span class="grow"></span>
+  <button id="btnTasks" class="tasks" title="Übungsaufgaben mit Überprüfung">🎯 Aufgaben</button>
+  <select id="examples" title="Fertiges Beispiel laden"><option value="">📚 Beispiele …</option></select>
+  <button id="btnUndo" title="Rückgängig (Strg+Z)">↶</button>
+  <div class="menu">
+    <button id="btnMenu" title="Datei">☰ Datei</button>
+    <div id="menuList">
+      <button id="btnNew">🆕 Neues Programm</button>
+      <button id="btnOpen">📂 Öffnen …</button>
+      <button id="btnSave">💾 Speichern</button>
+      <hr>
+      <button id="btnPy">🐍 Als Python-Datei (.py)</button>
+      <button id="btnPapGo">↗ Im PAP-Editor öffnen</button>
+      <button id="btnPap">📐 Als PAP-Datei speichern</button>
+      <button id="btnPng">🖼 Zeichnung als Bild</button>
+      <hr>
+      <button id="btnTidy">🧹 Blöcke aufräumen</button>
+    </div>
+  </div>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+</header>
+
+<aside id="palette"></aside>
+<div class="gut" id="gutPal" title="Ziehen: Breite ändern · Doppelklick: Standard"><button id="tglPal" title="Blockleiste ein-/ausklappen">◀</button></div>
+
+<main id="wsCell"><div id="ws"><div id="wsInner"></div><div id="wsHint">Ziehe Blöcke von links hierher …<br><small>Beginne mit „Wenn ▶ Start geklickt“</small></div></div><div id="taskPanel"></div></main>
+
+<div class="gut" id="gutSide" title="Ziehen: Breite ändern · Doppelklick: Standard"><button id="tglSide" title="Rechte Spalte ein-/ausklappen">▶</button></div>
+<section id="side">
+  <div class="panelHead"><div class="vtoggle"><button class="vt on" data-view="py">🐍 Python</button><button class="vt" data-view="pap">📐 PAP</button></div><span class="grow"></span><button id="btnCopy" title="Python-Code kopieren">Kopieren</button><button id="btnPapOpen" title="Plan im PAP-Editor öffnen und dort bearbeiten (PAP-Editor.html muss im selben Ordner liegen)" hidden>↗ Im PAP-Editor öffnen</button><button id="btnPapSave" title="Plan als Datei für den PAP-Editor speichern" hidden>💾</button></div>
+  <div id="pyWrap">
+    <pre id="pyHl" aria-hidden="true"></pre>
+    <textarea id="pyEd" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off" aria-label="Python-Code"></textarea>
+  </div>
+  <div id="papView" hidden></div>
+  <div id="pyStatus" class="info">Du kannst den Python-Code direkt ändern – die Blöcke passen sich an.</div>
+  <div class="gut h" id="gutStage" title="Ziehen: Höhe ändern · Doppelklick: Standard"><button id="tglStage" title="Bühne ein-/ausklappen">▼</button></div>
+  <div id="stageRow">
+    <div id="stageWrap"><canvas id="goal" width="960" height="720"></canvas><canvas id="draw" width="960" height="720"></canvas><canvas id="sprite" width="960" height="720"></canvas><div id="coords"></div><form id="askBar" hidden autocomplete="off"><input id="askIn" type="text" placeholder="Antwort eingeben …" spellcheck="false"><button type="submit" title="Antwort abschicken (Enter)">✓</button></form></div>
+    <div id="infoCol">
+      <div class="tabs"><button data-tab="out" class="active">Ausgabe</button><button data-tab="vars">Variablen</button></div>
+      <div id="tab-out" class="tab active"><div id="out"></div></div>
+      <div id="tab-vars" class="tab"><div id="varList"></div></div>
+    </div>
+  </div>
+</section>
+
+<div id="dragLayer"></div><div id="dropInd"></div><div id="ctx"></div><div id="toast"></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const div = (cls) => { const d = document.createElement('div'); if (cls) d.className = cls; return d; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ================= Block-Definitionen ================= */
+const CATS = {
+  ereignis:  { name: 'Ereignisse',     color: '#ca8a04' },
+  bewegung:  { name: 'Bewegung',       color: '#2563eb' },
+  stift:     { name: 'Stift',          color: '#0d9488' },
+  steuerung: { name: 'Steuerung',      color: '#ea580c' },
+  variablen: { name: 'Variablen',      color: '#db2777' },
+  ausgabe:   { name: 'Ein- & Ausgabe', color: '#7c3aed' },
+};
+const DEF = {
+  start:       { cat: 'ereignis', shape: 'hat', t: 'Wenn ▶ Start geklickt' },
+  gehe:        { cat: 'bewegung', t: 'gehe {n} Schritte', d: { n: '100' } },
+  rechts:      { cat: 'bewegung', t: 'drehe rechts um {n} Grad', d: { n: '90' } },
+  links:       { cat: 'bewegung', t: 'drehe links um {n} Grad', d: { n: '90' } },
+  gehezu:      { cat: 'bewegung', t: 'gehe zu x: {x} y: {y}', d: { x: '0', y: '0' } },
+  richtung:    { cat: 'bewegung', t: 'setze Richtung auf {n} Grad', d: { n: '90' } },
+  stiftrunter: { cat: 'stift', t: 'Stift runter' },
+  stifthoch:   { cat: 'stift', t: 'Stift hoch' },
+  farbe:       { cat: 'stift', t: 'setze Stiftfarbe auf {c}', d: { c: '#e11d48' } },
+  dicke:       { cat: 'stift', t: 'setze Stiftdicke auf {n}', d: { n: '3' } },
+  loeschen:    { cat: 'stift', t: 'lösche alles Gezeichnete' },
+  wiederhole:  { cat: 'steuerung', shape: 'c', t: 'wiederhole {n} mal', d: { n: '4' } },
+  fortlaufend: { cat: 'steuerung', shape: 'c', t: 'wiederhole fortlaufend' },
+  bis:         { cat: 'steuerung', shape: 'c', t: 'wiederhole bis {a} {op} {b}', d: { a: 'zahl', op: '>', b: '10' } },
+  falls:       { cat: 'steuerung', shape: 'c', t: 'falls {a} {op} {b} dann', d: { a: 'zahl', op: '=', b: '0' } },
+  fallssonst:  { cat: 'steuerung', shape: 'ce', t: 'falls {a} {op} {b} dann', d: { a: 'zahl', op: '=', b: '0' } },
+  warte:       { cat: 'steuerung', t: 'warte {n} Sekunden', d: { n: '1' } },
+  setze:       { cat: 'variablen', t: 'setze {v} auf {n}', d: { n: '0' } },
+  zufallvar:   { cat: 'variablen', t: 'setze {v} auf Zufall {a} bis {b}', d: { a: '1', b: '10' } },
+  aendere:     { cat: 'variablen', t: '{m} {v} um {n}', d: { m: 'erhöhe', n: '1' } },
+  sage:        { cat: 'ausgabe', t: 'sage {s}', d: { s: '"Hallo!"' } },
+  sagevar:     { cat: 'ausgabe', t: 'sage Wert von {v}' },
+  frage:       { cat: 'ausgabe', t: 'frage {s} und speichere in {v}', d: { s: '"Wie heißt du?"' } },
+};
+const OPS = ['=', '≠', '<', '>', '≤', '≥'];
+const OP_PY = { '=': '==', '≠': '!=', '<': '<', '>': '>', '≤': '<=', '≥': '>=' };
+const PY_OP = { '==': '=', '!=': '≠', '<': '<', '>': '>', '<=': '≤', '>=': '≥' };
+const OP_NEG = { '=': '≠', '≠': '=', '<': '≥', '>': '≤', '≤': '>', '≥': '<' };
+const BUILTIN_VARS = ['x', 'y', 'richtung'];
+const FUNCS = {
+  zufall: { n: 2, f: (a, b) => { a = Math.ceil(Math.min(a, b)); b = Math.floor(Math.max(a, b)); return a + Math.floor(Math.random() * (b - a + 1)); }, py: 'random.randint' },
+  wurzel: { n: 1, f: a => { if (a < 0) throw new Error('Wurzel aus negativer Zahl'); return Math.sqrt(a); }, py: 'math.sqrt' },
+  runde:  { n: 1, f: a => Math.round(a), py: 'round' },
+  abs:    { n: 1, f: a => Math.abs(a), py: 'abs' },
+};
+const RESERVED = new Set([...BUILTIN_VARS, ...Object.keys(FUNCS), 't', 'turtle', 'random', 'math', 'time', 'frage', 'print', 'input',
+  'for', 'in', 'while', 'if', 'elif', 'else', 'not', 'and', 'or', 'def', 'return', 'pass', 'True', 'False', 'None', 'import', 'range', 'str', 'int', 'float', 'round']);
+const IDENT_RE = /^[A-Za-zÄÖÜäöüß_][A-Za-z0-9ÄÖÜäöüß_]*$/;
+
+let uid = 1;
+const nid = () => 'b' + (uid++).toString(36) + Math.random().toString(36).slice(2, 5);
+
+let project = null;
+
+function newBlock(type, f, body, body2) {
+  const d = DEF[type];
+  const b = { id: nid(), type, f: { ...(d.d || {}), ...(f || {}) } };
+  if (d.t.includes('{v}') && b.f.v === undefined) b.f.v = project ? (project.vars[0] || '') : '';
+  if (d.t.includes('{op}') && !b.f.op) b.f.op = '=';
+  if (d.shape === 'c' || d.shape === 'ce') b.body = body || [];
+  if (d.shape === 'ce') b.body2 = body2 || [];
+  return b;
+}
+const B = newBlock;
+function S(x, y, blocks) { return { id: nid(), x, y, blocks }; }
+function reid(arr) { for (const b of arr) { b.id = nid(); if (b.body) reid(b.body); if (b.body2) reid(b.body2); } }
+function walkAll(arr, fn) { for (const b of arr) { fn(b); if (b.body) walkAll(b.body, fn); if (b.body2) walkAll(b.body2, fn); } }
+
+/* ================= Beispiele ================= */
+const EXAMPLES = {
+  'Quadrat': () => ({ vars: ['zahl'], scripts: [S(40, 30, [B('start'), B('wiederhole', { n: '4' }, [B('gehe', { n: '100' }), B('rechts', { n: '90' })])])] }),
+  'Stern': () => ({ vars: ['zahl'], scripts: [S(40, 30, [B('start'), B('stifthoch'), B('gehezu', { x: '-80', y: '30' }), B('stiftrunter'),
+    B('farbe', { c: '#ca8a04' }), B('dicke', { n: '3' }),
+    B('wiederhole', { n: '5' }, [B('gehe', { n: '160' }), B('rechts', { n: '144' })])])] }),
+  'Vieleck mit Eingabe': () => ({ vars: ['ecken'], scripts: [S(40, 30, [B('start'),
+    B('frage', { s: '"Wie viele Ecken?"', v: 'ecken' }),
+    B('wiederhole', { n: 'ecken' }, [B('gehe', { n: '400 / ecken' }), B('rechts', { n: '360 / ecken' })]),
+    B('sage', { s: '"Fertig: " + ecken + "-Eck"' })])] }),
+  'Bunte Spirale': () => ({ vars: ['länge'], scripts: [S(40, 30, [B('start'), B('setze', { v: 'länge', n: '2' }), B('farbe', { c: '#e11d48' }), B('dicke', { n: '2' }),
+    B('wiederhole', { n: '90' }, [
+      B('falls', { a: 'länge', op: '>', b: '90' }, [B('farbe', { c: '#2563eb' })]),
+      B('gehe', { n: 'länge' }), B('rechts', { n: '91' }), B('aendere', { v: 'länge', n: '2' })])])] }),
+  'Zählen von 1 bis 10': () => ({ vars: ['i'], scripts: [S(40, 30, [B('start'), B('setze', { v: 'i', n: '1' }),
+    B('bis', { a: 'i', op: '>', b: '10' }, [B('sage', { s: 'i' }), B('warte', { n: '0.3' }), B('aendere', { v: 'i', n: '1' })]),
+    B('sage', { s: '"Fertig!"' })])] }),
+  'Zahlenraten': () => ({ vars: ['geheim', 'tipp'], scripts: [S(40, 30, [B('start'),
+    B('zufallvar', { v: 'geheim', a: '1', b: '100' }), B('setze', { v: 'tipp', n: '0' }),
+    B('bis', { a: 'tipp', op: '=', b: 'geheim' }, [
+      B('frage', { s: '"Rate eine Zahl von 1 bis 100"', v: 'tipp' }),
+      B('fallssonst', { a: 'tipp', op: '<', b: 'geheim' }, [B('sage', { s: '"Zu klein!"' })],
+        [B('falls', { a: 'tipp', op: '>', b: 'geheim' }, [B('sage', { s: '"Zu groß!"' })])])]),
+    B('sage', { s: '"Richtig! Die Zahl war " + geheim' })])] }),
+};
+
+/* ================= Ausdrücke (Tokenizer, Parser, Auswertung) ================= */
+function tokenize(src) {
+  const toks = []; let i = 0; src = String(src);
+  while (i < src.length) {
+    const c = src[i];
+    if (/\s/.test(c)) { i++; continue; }
+    let m;
+    if ((m = src.slice(i).match(/^(\d+(\.\d+)?|\.\d+)/))) { toks.push({ t: 'num', v: parseFloat(m[0]) }); i += m[0].length; continue; }
+    if (c === '"' || c === "'" || c === '„' || c === '“') {
+      const close = c === '„' ? '“' : c; const j = src.indexOf(close, i + 1);
+      if (j < 0) throw new Error('Anführungszeichen nicht geschlossen');
+      toks.push({ t: 'str', v: src.slice(i + 1, j) }); i = j + 1; continue;
+    }
+    if ((m = src.slice(i).match(/^[A-Za-zÄÖÜäöüß_][A-Za-z0-9ÄÖÜäöüß_]*/))) { toks.push({ t: 'id', v: m[0] }); i += m[0].length; continue; }
+    if ('+-*/%(),'.includes(c)) { toks.push({ t: 'op', v: c }); i++; continue; }
+    if (c === '×' || c === '·') { toks.push({ t: 'op', v: '*' }); i++; continue; }
+    if (c === '÷' || c === ':') { toks.push({ t: 'op', v: '/' }); i++; continue; }
+    throw new Error(`Unerwartetes Zeichen „${c}“`);
+  }
+  return toks;
+}
+const parseCache = new Map();
+function parse(src) {
+  src = String(src);
+  if (parseCache.has(src)) { const r = parseCache.get(src); if (r instanceof Error) throw r; return r; }
+  let res;
+  try { res = parseRaw(src); } catch (e) { res = e; }
+  parseCache.set(src, res);
+  if (res instanceof Error) throw res;
+  return res;
+}
+function parseRaw(src) {
+  const toks = tokenize(src); let p = 0;
+  if (!toks.length) throw new Error('Feld ist leer');
+  const peek = () => toks[p], isOp = v => toks[p] && toks[p].t === 'op' && toks[p].v === v;
+  function expr() { let l = term(); while (isOp('+') || isOp('-')) { const op = toks[p++].v; l = { k: 'bin', op, l, r: term() }; } return l; }
+  function term() { let l = unary(); while (isOp('*') || isOp('/') || isOp('%')) { const op = toks[p++].v; l = { k: 'bin', op, l, r: unary() }; } return l; }
+  function unary() { if (isOp('-')) { p++; const e = unary(); return e.k === 'num' ? { k: 'num', v: -e.v } : { k: 'neg', e }; } if (isOp('+')) { p++; return unary(); } return primary(); }
+  function primary() {
+    const t = peek(); if (!t) throw new Error('Ausdruck endet zu früh');
+    if (t.t === 'num') { p++; return { k: 'num', v: t.v }; }
+    if (t.t === 'str') { p++; return { k: 'str', v: t.v }; }
+    if (t.t === 'id') {
+      p++;
+      if (isOp('(')) {
+        p++; const args = [];
+        if (!isOp(')')) { args.push(expr()); while (isOp(',')) { p++; args.push(expr()); } }
+        if (!isOp(')')) throw new Error('Klammer „)“ fehlt'); p++;
+        if (!FUNCS[t.v]) throw new Error(`Unbekannte Funktion „${t.v}“`);
+        if (FUNCS[t.v].n !== args.length) throw new Error(`${t.v} braucht ${FUNCS[t.v].n} Wert(e)`);
+        return { k: 'call', n: t.v, args };
+      }
+      return { k: 'var', n: t.v };
+    }
+    if (isOp('(')) { p++; const e = expr(); if (!isOp(')')) throw new Error('Klammer „)“ fehlt'); p++; return e; }
+    throw new Error(`Unerwartetes „${t.v}“`);
+  }
+  const e = expr();
+  if (p < toks.length) throw new Error(`Unerwartetes „${toks[p].v}“`);
+  return e;
+}
+const isNumStr = s => typeof s === 'string' && /^\s*-?(\d+([.,]\d+)?|[.,]\d+)\s*$/.test(s);
+function numable(v) { return typeof v === 'number' || isNumStr(v); }
+function num(v) {
+  if (typeof v === 'number') return v;
+  if (isNumStr(v)) return parseFloat(v.replace(',', '.'));
+  throw new Error(`„${v}“ ist keine Zahl`);
+}
+function evalAst(n) {
+  switch (n.k) {
+    case 'num': case 'str': return n.v;
+    case 'var':
+      if (n.n in vals) return vals[n.n];
+      if (n.n === 'x') return round2(T.x);
+      if (n.n === 'y') return round2(T.y);
+      if (n.n === 'richtung') return round2(T.dir);
+      throw new Error(`Unbekannte Variable „${n.n}“`);
+    case 'neg': return -num(evalAst(n.e));
+    case 'call': return FUNCS[n.n].f(...n.args.map(a => num(evalAst(a))));
+    case 'bin': {
+      const a = evalAst(n.l), b = evalAst(n.r);
+      if (n.op === '+') return numable(a) && numable(b) ? num(a) + num(b) : String(a) + String(b);
+      const x = num(a), y = num(b);
+      if (n.op === '-') return x - y;
+      if (n.op === '*') return x * y;
+      if ((n.op === '/' || n.op === '%') && y === 0) throw new Error('Teilen durch 0 geht nicht');
+      if (n.op === '/') return x / y;
+      return ((x % y) + y) % y;
+    }
+  }
+}
+const round2 = v => Math.round(v * 100) / 100;
+function evalField(src) { if (isNumStr(src)) return num(src); return evalAst(parse(src)); }
+function usedVars(n, out = []) {
+  if (n.k === 'var') out.push(n.n);
+  if (n.k === 'bin') { usedVars(n.l, out); usedVars(n.r, out); }
+  if (n.k === 'neg') usedVars(n.e, out);
+  if (n.k === 'call') n.args.forEach(a => usedVars(a, out));
+  return out;
+}
+// Für „sage“/„frage“: ist das Feld ein gültiger Ausdruck? Sonst wird der Text wörtlich genommen.
+function exprOk(src) {
+  if (isNumStr(src)) return true;
+  try { return usedVars(parse(src)).every(v => project.vars.includes(v) || BUILTIN_VARS.includes(v)); } catch { return false; }
+}
+function evalText(src) { return exprOk(src) ? evalField(src) : src; }
+function compare(a, op, b) {
+  if (numable(a) && numable(b)) { a = num(a); b = num(b); } else { a = String(a); b = String(b); }
+  switch (op) { case '=': return a === b; case '≠': return a !== b; case '<': return a < b; case '>': return a > b; case '≤': return a <= b; case '≥': return a >= b; }
+  return false;
+}
+
+const PREC = { '+': 1, '-': 1, '*': 2, '/': 2, '%': 2 };
+const isStrNode = n => n.k === 'str' || (n.k === 'bin' && n.op === '+' && (isStrNode(n.l) || isStrNode(n.r)));
+function printAst(n, py) {
+  switch (n.k) {
+    case 'num': return String(n.v);
+    case 'str': return JSON.stringify(n.v);
+    case 'var':
+      if (py && n.n === 'x') return 't.xcor()';
+      if (py && n.n === 'y') return 't.ycor()';
+      if (py && n.n === 'richtung') return '((90 - t.heading()) % 360)';
+      return n.n;
+    case 'neg': { const s = printAst(n.e, py); return '-' + (n.e.k === 'bin' ? '(' + s + ')' : s); }
+    case 'call': return (py ? FUNCS[n.n].py : n.n) + '(' + n.args.map(a => printAst(a, py)).join(', ') + ')';
+    case 'bin': {
+      let l = printAst(n.l, py), r = printAst(n.r, py); const p = PREC[n.op];
+      if (n.l.k === 'bin' && PREC[n.l.op] < p) l = '(' + l + ')';
+      if (n.r.k === 'bin' && PREC[n.r.op] <= p) r = '(' + r + ')';
+      if (py && n.op === '+' && (isStrNode(n.l) || isStrNode(n.r))) {
+        if (!isStrNode(n.l)) l = `str(${l})`;
+        if (!isStrNode(n.r)) r = `str(${r})`;
+      }
+      return `${l} ${n.op} ${r}`;
+    }
+  }
+}
+
+/* ================= Python erzeugen ================= */
+let pyLineOf = new Map();   // Block-ID -> Zeilennummer (0-basiert)
+let pyInSync = true;        // Entspricht der Editor-Text dem erzeugten Code?
+
+function pyE(src) {
+  if (isNumStr(src)) return String(num(src));
+  try { return stripParens(printAst(parse(src), true)); } catch { return JSON.stringify(String(src)); }
+}
+function pyText(src) { return exprOk(src) ? pyE(src) : JSON.stringify(String(src)); }
+const paren = s => /^[\w.()]+$/.test(s) && !/[+\-*/%]/.test(s) ? s : '(' + s + ')';
+function pyCond(b) { return `${pyE(b.f.a)} ${OP_PY[b.f.op] || '=='} ${pyE(b.f.b)}`; }
+
+function genPython() {
+  const L = [], map = new Map();
+  const starts = project.scripts.filter(s => s.blocks[0] && s.blocks[0].type === 'start');
+  const add = (ind, text, b) => { if (b) map.set(b.id, L.length); L.push('    '.repeat(ind) + text); };
+  function seq(arr, ind) { if (!arr.length) { add(ind, 'pass'); return; } for (const b of arr) stmt(b, ind); }
+  function stmt(b, ind) {
+    const f = b.f;
+    switch (b.type) {
+      case 'gehe': add(ind, `t.forward(${pyE(f.n)})`, b); break;
+      case 'rechts': add(ind, `t.right(${pyE(f.n)})`, b); break;
+      case 'links': add(ind, `t.left(${pyE(f.n)})`, b); break;
+      case 'gehezu': add(ind, `t.goto(${pyE(f.x)}, ${pyE(f.y)})`, b); break;
+      case 'richtung': add(ind, `t.setheading(90 - ${paren(pyE(f.n))})`, b); break;
+      case 'stiftrunter': add(ind, 't.pendown()', b); break;
+      case 'stifthoch': add(ind, 't.penup()', b); break;
+      case 'farbe': add(ind, `t.pencolor("${f.c}")`, b); break;
+      case 'dicke': add(ind, `t.pensize(${pyE(f.n)})`, b); break;
+      case 'loeschen': add(ind, 't.clear()', b); break;
+      case 'wiederhole': { const e = pyE(f.n); add(ind, `for _ in range(${/^\d+$/.test(e) ? e : 'int(' + e + ')'}):`, b); seq(b.body, ind + 1); break; }
+      case 'fortlaufend': add(ind, 'while True:', b); seq(b.body, ind + 1); break;
+      case 'bis': add(ind, `while not (${pyCond(b)}):`, b); seq(b.body, ind + 1); break;
+      case 'falls': add(ind, `if ${pyCond(b)}:`, b); seq(b.body, ind + 1); break;
+      case 'fallssonst': add(ind, `if ${pyCond(b)}:`, b); seq(b.body, ind + 1); add(ind, 'else:'); seq(b.body2, ind + 1); break;
+      case 'warte': add(ind, `time.sleep(${pyE(f.n)})`, b); break;
+      case 'setze': add(ind, `${f.v || '_'} = ${pyE(f.n)}`, b); break;
+      case 'zufallvar': add(ind, `${f.v || '_'} = random.randint(${pyE(f.a)}, ${pyE(f.b)})`, b); break;
+      case 'aendere': add(ind, `${f.v || '_'} ${f.m === 'verringere' ? '-=' : '+='} ${pyE(f.n)}`, b); break;
+      case 'sage': add(ind, `print(${pyText(f.s)})`, b); break;
+      case 'sagevar': add(ind, `print(${f.v || '_'})`, b); break;
+      case 'frage': add(ind, `${f.v || '_'} = frage(${pyText(f.s)})`, b); break;
+    }
+  }
+  const startComment = i => starts.length > 1 ? `# Wenn ▶ Start geklickt (Skript ${i + 1})` : '# Wenn ▶ Start geklickt';
+  starts.forEach((s, i) => { if (i > 0) add(0, startComment(i)); seq(s.blocks.slice(1), 0); if (i < starts.length - 1) L.push(''); });
+
+  const body = L.join('\n');
+  const H = [`# ${project.title || 'Mein Programm'}`, 'import turtle'];
+  if (body.includes('random.')) H.push('import random');
+  if (body.includes('math.')) H.push('import math');
+  if (body.includes('time.')) H.push('import time');
+  const usesFrage = /\bfrage\(/.test(body);
+  if (usesFrage) H.push('', 'def frage(text):', '    antwort = input(text + " ")', '    try:', '        return float(antwort) if "." in antwort else int(antwort)', '    except ValueError:', '        return antwort');
+  H.push('', 't = turtle.Turtle()', 't.shape("turtle")');
+  H.push('');
+  if (starts.length) H.push(startComment(0));
+  else H.push('# Es gibt noch keinen Block „Wenn ▶ Start geklickt“.');
+  for (const v of project.vars) H.push(`${v} = 0  # Variable`);
+  const off = H.length;
+  pyLineOf = new Map([...map].map(([k, v]) => [k, v + off]));
+  return [...H, ...L, '', 'turtle.done()'].join('\n');
+}
+
+/* ================= Python -> Blöcke ================= */
+class PyErr extends Error { constructor(line, msg) { super(msg); this.line = line; } }
+function stripComment(s) {
+  let q = null;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q) { if (c === '\\') { i++; continue; } if (c === q) q = null; }
+    else if (c === '"' || c === "'") q = c;
+    else if (c === '#') return s.slice(0, i);
+  }
+  return s;
+}
+function splitTop(s, sep) {
+  const parts = []; let depth = 0, q = null, last = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q) { if (c === '\\') { i++; continue; } if (c === q) q = null; continue; }
+    if (c === '"' || c === "'") q = c;
+    else if (c === '(') depth++;
+    else if (c === ')') depth--;
+    else if (depth === 0 && c === sep) { parts.push(s.slice(last, i)); last = i + 1; }
+  }
+  parts.push(s.slice(last));
+  return parts.map(x => x.trim());
+}
+function stripParens(s) {
+  s = s.trim();
+  while (s.startsWith('(') && s.endsWith(')')) {
+    let depth = 0, ok = true;
+    for (let i = 0; i < s.length; i++) { if (s[i] === '(') depth++; else if (s[i] === ')') { depth--; if (depth === 0 && i < s.length - 1) { ok = false; break; } } }
+    if (!ok) break; s = s.slice(1, -1).trim();
+  }
+  return s;
+}
+function pyToExpr(s, line) {
+  let x = s.trim();
+  if (!x) throw new PyErr(line, 'Hier fehlt ein Wert.');
+  if (/\*\*|\/\//.test(x)) throw new PyErr(line, '„**“ und „//“ gibt es bei den Blöcken nicht.');
+  if (/^f["']/.test(x)) throw new PyErr(line, 'f-Strings gibt es bei den Blöcken nicht – verbinde Texte mit +.');
+  x = x.replace(/\(\(90\s*-\s*t\.heading\(\)\)\s*%\s*360\)/g, 'richtung').replace(/\(90\s*-\s*t\.heading\(\)\)\s*%\s*360/g, 'richtung')
+       .replace(/t\.xcor\(\)/g, 'x').replace(/t\.ycor\(\)/g, 'y')
+       .replace(/random\.randint\(/g, 'zufall(').replace(/math\.sqrt\(/g, 'wurzel(')
+       .replace(/(^|[^\w.])round\(/g, '$1runde(').replace(/(^|[^\w.])(str|int|float)\(/g, '$1(');
+  let ast;
+  try { ast = parse(x); } catch (e) { throw new PyErr(line, `„${s.trim()}“ verstehe ich nicht (${e.message}).`); }
+  return printAst(ast, false);
+}
+function pyToCond(s, line) {
+  s = stripParens(s); let neg = false;
+  if (/^not\s/.test(s)) { neg = true; s = stripParens(s.slice(4)); }
+  if (/\s(and|or)\s/.test(' ' + s + ' ')) throw new PyErr(line, '„and“/„or“ gibt es bei den Blöcken nicht – nutze verschachtelte falls-Blöcke.');
+  let depth = 0, q = null;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q) { if (c === '\\') { i++; continue; } if (c === q) q = null; continue; }
+    if (c === '"' || c === "'") { q = c; continue; }
+    if (c === '(') depth++; else if (c === ')') depth--;
+    if (depth) continue;
+    const two = s.slice(i, i + 2);
+    let op = null;
+    if (['==', '!=', '<=', '>='].includes(two)) op = two; else if (c === '<' || c === '>') op = c;
+    if (op) {
+      let bop = PY_OP[op]; if (neg) bop = OP_NEG[bop];
+      return { a: pyToExpr(s.slice(0, i), line), op: bop, b: pyToExpr(s.slice(i + op.length), line) };
+    }
+  }
+  throw new PyErr(line, 'Eine Bedingung braucht einen Vergleich, z. B. zahl > 5 oder name == "Tom".');
+}
+const COLOR_CTX = document.createElement('canvas').getContext('2d');
+function toHex(c) {
+  COLOR_CTX.fillStyle = '#000001'; COLOR_CTX.fillStyle = c;
+  const v = COLOR_CTX.fillStyle;
+  return v === '#000001' && c.toLowerCase() !== '#000001' ? null : v;
+}
+const SETUP_RE = [/^t\s*=\s*turtle\.(Turtle|Pen)\(\)$/, /^t\.(shape|speed|hideturtle|showturtle|ht|st)\(.*\)$/, /^turtle\.(done|mainloop|exitonclick|bye)\(\)$/,
+  /^(s|screen|fenster)\s*=\s*turtle\.Screen\(\)$/, /^(s|screen|fenster)\./];
+
+function pyToProject(src) {
+  const raw = src.replace(/\t/g, '    ').split('\n');
+  const lines = [], vars = [];
+  const addVar = (v, line) => {
+    if (!IDENT_RE.test(v)) throw new PyErr(line, `„${v}“ ist kein gültiger Variablenname.`);
+    if (RESERVED.has(v)) throw new PyErr(line, `„${v}“ ist ein reserviertes Wort und kann keine Variable sein.`);
+    if (!vars.includes(v)) vars.push(v);
+  };
+  let skipInd = -1;
+  raw.forEach((text, i) => {
+    const n = i + 1, ind = text.match(/^ */)[0].length, code = stripComment(text).trim();
+    if (skipInd >= 0) { if (!code || ind > skipInd) return; skipInd = -1; }
+    if (!code) { if (ind === 0 && /^#\s*Wenn\b/.test(text.trim())) lines.push({ marker: true, n }); return; }
+    if (ind === 0 && /^(import|from)\s/.test(code)) return;
+    if (/^def\s/.test(code)) {
+      if (!/^def\s+frage\s*\(/.test(code)) throw new PyErr(n, 'Eigene Funktionen (def) kann der Block-Editor nicht darstellen.');
+      skipInd = ind; return;
+    }
+    if (SETUP_RE.some(r => r.test(code))) return;
+    const vm = text.match(/^([A-Za-zÄÖÜäöüß_][A-Za-z0-9ÄÖÜäöüß_]*)\s*=\s*0\s*#\s*Variable/);
+    if (vm) { addVar(vm[1], n); return; }
+    lines.push({ ind, code, n });
+  });
+
+  let p = 0;
+  function body(L) {
+    const nx = lines[p];
+    if (!nx || nx.marker || nx.ind <= L.ind) throw new PyErr(L.n, 'Nach dem Doppelpunkt muss eingerückter Code folgen (z. B. 4 Leerzeichen).');
+    return seq(nx.ind);
+  }
+  function seq(ind) {
+    const out = [];
+    while (p < lines.length) {
+      const L = lines[p];
+      if (L.marker || L.ind < ind) break;
+      if (L.ind > ind) throw new PyErr(L.n, 'Diese Zeile ist zu weit eingerückt.');
+      p++;
+      out.push(...stmt(L));
+    }
+    return out;
+  }
+  function call(code, name) { const m = code.match(new RegExp('^' + name.replace('.', '\\.') + '\\((.*)\\)$')); return m ? m[1] : null; }
+  function stmt(L) {
+    const c = L.code, n = L.n; let m, a;
+    if (c === 'pass') return [];
+    if (/^else\s*:$/.test(c) || /^elif\s/.test(c)) throw new PyErr(n, '„' + c + '“ ohne passendes „if“ darüber.');
+    if ((m = c.match(/^for\s+([A-Za-zÄÖÜäöüß_][A-Za-z0-9ÄÖÜäöüß_]*)\s+in\s+range\((.*)\)\s*:$/))) {
+      if (m[1] !== '_') throw new PyErr(n, `Zählvariablen gibt es bei „wiederhole“ nicht – schreibe „for _ in range(…)“ und nutze eine eigene Variable.`);
+      const args = splitTop(m[2], ',');
+      let cnt;
+      if (args.length === 1) cnt = pyToExpr(args[0], n);
+      else if (args.length === 2) cnt = pyToExpr(`(${args[1]}) - (${args[0]})`, n);
+      else throw new PyErr(n, 'range mit drei Werten gibt es bei den Blöcken nicht.');
+      return [B('wiederhole', { n: cnt }, body(L))];
+    }
+    if (/^for\s/.test(c)) throw new PyErr(n, 'Bei den Blöcken gibt es nur „for _ in range(…):“.');
+    if (/^while\s+True\s*:$/.test(c)) return [B('fortlaufend', {}, body(L))];
+    if ((m = c.match(/^while\s+(.+):$/))) {
+      let s = stripParens(m[1]); let cond;
+      if (/^not\s/.test(s)) cond = pyToCond(stripParens(s.slice(4)), n);
+      else { cond = pyToCond(s, n); cond.op = OP_NEG[cond.op]; }
+      return [B('bis', cond, body(L))];
+    }
+    if ((m = c.match(/^if\s+(.+):$/))) {
+      const cond = pyToCond(m[1], n), b1 = body(L);
+      const nx = lines[p];
+      if (nx && !nx.marker && nx.ind === L.ind) {
+        if (/^else\s*:$/.test(nx.code)) { p++; return [B('fallssonst', cond, b1, body(nx))]; }
+        if (/^elif\s/.test(nx.code)) { p++; return [B('fallssonst', cond, b1, stmt({ ...nx, code: 'if' + nx.code.slice(4) }))]; }
+      }
+      return [B('falls', cond, b1)];
+    }
+    if ((a = call(c, 't.forward') ?? call(c, 't.fd')) !== null) return [B('gehe', { n: pyToExpr(a, n) })];
+    if ((a = call(c, 't.backward') ?? call(c, 't.back') ?? call(c, 't.bk')) !== null) return [B('gehe', { n: pyToExpr(`-(${a})`, n) })];
+    if ((a = call(c, 't.right') ?? call(c, 't.rt')) !== null) return [B('rechts', { n: pyToExpr(a, n) })];
+    if ((a = call(c, 't.left') ?? call(c, 't.lt')) !== null) return [B('links', { n: pyToExpr(a, n) })];
+    if ((a = call(c, 't.goto') ?? call(c, 't.setpos') ?? call(c, 't.setposition')) !== null) {
+      const xy = splitTop(a, ','); if (xy.length !== 2) throw new PyErr(n, 't.goto braucht zwei Werte: x und y.');
+      return [B('gehezu', { x: pyToExpr(xy[0], n), y: pyToExpr(xy[1], n) })];
+    }
+    if ((a = call(c, 't.home')) !== null) return [B('gehezu', { x: '0', y: '0' }), B('richtung', { n: '90' })];
+    if ((a = call(c, 't.setheading') ?? call(c, 't.seth')) !== null) {
+      const mm = stripParens(a).match(/^90\s*-\s*(.+)$/);
+      return [B('richtung', { n: mm ? pyToExpr(mm[1], n) : pyToExpr(`90 - (${a})`, n) })];
+    }
+    if (/^t\.(pendown|pd|down)\(\)$/.test(c)) return [B('stiftrunter')];
+    if (/^t\.(penup|pu|up)\(\)$/.test(c)) return [B('stifthoch')];
+    if ((a = call(c, 't.pencolor') ?? call(c, 't.color')) !== null) {
+      const sm = a.trim().match(/^["']([^"']+)["']$/); const hex = sm && toHex(sm[1]);
+      if (!hex) throw new PyErr(n, 'Die Stiftfarbe muss als Text angegeben werden, z. B. "red" oder "#ff0000".');
+      return [B('farbe', { c: hex })];
+    }
+    if ((a = call(c, 't.pensize') ?? call(c, 't.width')) !== null) return [B('dicke', { n: pyToExpr(a, n) })];
+    if (/^t\.(clear|reset)\(\)$/.test(c)) return [B('loeschen')];
+    if ((a = call(c, 'time.sleep')) !== null) return [B('warte', { n: pyToExpr(a, n) })];
+    if ((a = call(c, 'print')) !== null) {
+      const parts = splitTop(a, ',').filter(Boolean).map(x => pyToExpr(x, n));
+      if (!parts.length) return [B('sage', { s: '""' })];
+      if (parts.length === 1 && IDENT_RE.test(parts[0]) && !BUILTIN_VARS.includes(parts[0])) { addVar(parts[0], n); return [B('sagevar', { v: parts[0] })]; }
+      return [B('sage', { s: parts.join(' + " " + ') })];
+    }
+    if ((m = c.match(/^([A-Za-zÄÖÜäöüß_][A-Za-z0-9ÄÖÜäöüß_]*)\s*=\s*(frage|input)\((.*)\)$/))) {
+      addVar(m[1], n); return [B('frage', { v: m[1], s: m[3].trim() ? pyToExpr(m[3], n) : '""' })];
+    }
+    if ((m = c.match(/^([A-Za-zÄÖÜäöüß_][A-Za-z0-9ÄÖÜäöüß_]*)\s*\+=\s*(.+)$/))) { addVar(m[1], n); return [B('aendere', { v: m[1], n: pyToExpr(m[2], n) })]; }
+    if ((m = c.match(/^([A-Za-zÄÖÜäöüß_][A-Za-z0-9ÄÖÜäöüß_]*)\s*-=\s*(.+)$/))) { addVar(m[1], n); return [B('aendere', { v: m[1], m: 'verringere', n: pyToExpr(m[2], n) })]; }
+    if ((m = c.match(/^([A-Za-zÄÖÜäöüß_][A-Za-z0-9ÄÖÜäöüß_]*)\s*=\s*random\.randint\((.*)\)$/))) {
+      const ab = splitTop(m[2], ',');
+      if (ab.length === 2) { addVar(m[1], n); return [B('zufallvar', { v: m[1], a: pyToExpr(ab[0], n), b: pyToExpr(ab[1], n) })]; }
+    }
+    if ((m = c.match(/^([A-Za-zÄÖÜäöüß_][A-Za-z0-9ÄÖÜäöüß_]*)\s*=(?!=)\s*(.+)$/))) { addVar(m[1], n); return [B('setze', { v: m[1], n: pyToExpr(m[2], n) })]; }
+    if (/^t\.circle\(/.test(c)) throw new PyErr(n, 't.circle gibt es als Block nicht – baue den Kreis mit wiederhole, gehe und drehe.');
+    throw new PyErr(n, `Diese Zeile kann der Block-Editor nicht darstellen: „${c}“`);
+  }
+
+  const scripts = []; let cur = [];
+  while (p < lines.length) {
+    if (lines[p].marker) { p++; if (cur.length) { scripts.push(cur); cur = []; } continue; }
+    const before = p;
+    cur.push(...seq(0));
+    if (p === before) throw new PyErr(lines[p].n, 'Die oberste Ebene darf nicht eingerückt sein.');
+  }
+  if (cur.length) scripts.push(cur);
+  // Variablen, die nur gelesen werden, aber im alten Projekt existieren, behalten
+  return { scripts, vars };
+}
+
+/* ================= Rendering ================= */
+let blockEls = new Map(), seqEls = new Map();
+
+function fitInput(w) { w.style.width = `calc(${Math.max(2, [...w.value].length) + 1}ch + 14px)`; }
+
+function renderRow(b, t, pal) {
+  const row = div('row');
+  t.split(/(\{\w+\})/).forEach(part => {
+    const m = part.match(/^\{(\w+)\}$/);
+    if (!m) { if (part.trim()) { const s = document.createElement('span'); s.textContent = part.trim(); row.append(s); } return; }
+    const k = m[1]; let w;
+    if (k === 'v') {
+      w = document.createElement('select');
+      const names = [...project.vars]; if (b.f.v && !names.includes(b.f.v)) names.push(b.f.v);
+      if (!names.length) names.push('');
+      for (const nm of names) w.add(new Option(nm || '(keine Variable)', nm));
+      w.value = b.f.v || '';
+      w.onchange = () => { b.f.v = w.value; changed(true); };
+    } else if (k === 'm') {
+      w = document.createElement('select');
+      for (const o of ['erhöhe', 'verringere']) w.add(new Option(o, o));
+      w.value = b.f.m || 'erhöhe';
+      w.onchange = () => { b.f.m = w.value; changed(true); };
+    } else if (k === 'op') {
+      w = document.createElement('select');
+      for (const o of OPS) w.add(new Option(o, o));
+      w.value = b.f.op;
+      w.onchange = () => { b.f.op = w.value; changed(true); };
+    } else if (k === 'c') {
+      w = document.createElement('input'); w.type = 'color'; w.value = b.f.c;
+      w.oninput = () => { b.f.c = w.value; changed(false); };
+      w.onchange = () => changed(true);
+    } else {
+      w = document.createElement('input'); w.type = 'text'; w.value = b.f[k] ?? ''; w.spellcheck = false;
+      fitInput(w);
+      w.oninput = () => { b.f[k] = w.value; fitInput(w); if (!pal) markField(w, k); changed(false); };
+      w.onchange = () => changed(true);
+      if (!pal) markField(w, k);
+    }
+    if (pal) w.tabIndex = -1;
+    row.append(w);
+  });
+  return row;
+}
+function renderSeq(arr, pal) {
+  const el = div('seq');
+  if (!pal) seqEls.set(arr, el);
+  for (const b of arr) el.append(renderBlock(b, pal));
+  return el;
+}
+function renderBlock(b, pal) {
+  const d = DEF[b.type];
+  const el = div('blk' + (d.shape ? ' ' + d.shape : ''));
+  el.style.setProperty('--c', CATS[d.cat].color);
+  el.dataset.id = b.id; el.dataset.type = b.type;
+  if (!pal) { blockEls.set(b.id, el); if (b.id === selId) el.classList.add('sel'); }
+  el.append(renderRow(b, d.t, pal));
+  if (d.shape === 'c' || d.shape === 'ce') {
+    const bd = renderSeq(b.body, pal); bd.classList.add('body'); el.append(bd);
+    if (d.shape === 'ce') {
+      const r = div('row'); r.textContent = 'sonst'; el.append(r);
+      const b2 = renderSeq(b.body2, pal); b2.classList.add('body'); el.append(b2);
+    }
+    el.append(div('foot'));
+  }
+  return el;
+}
+
+let palCat = 'bewegung';
+let calcOpen = true;
+const HELPER_GROUPS = [
+  ['Funktionen', [['zufall(1, 6)', 'Zufallszahl von 1 bis 6'], ['wurzel(16)', 'Quadratwurzel'], ['runde(2.7)', 'auf ganze Zahl runden'], ['abs(-5)', 'Betrag (ohne Minus)']]],
+  ['Schildkröte', [['x', 'Position waagerecht'], ['y', 'Position senkrecht'], ['richtung', 'Blickrichtung in Grad']]],
+  ['Rechenzeichen', [[' + ', 'plus (bei Text: aneinanderhängen)', '+'], [' - ', 'minus', '−'], [' * ', 'mal', '×'], [' / ', 'geteilt', '÷'], [' % ', 'Rest beim Teilen (7 % 2 = 1)', '%']], 'ops'],
+];
+let lastField = null;
+document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches('#ws .blk input[type=text]')) lastField = e.target; });
+// Feld prüfen: rot = ungültig, orange = unbekannte Variable
+function fieldProblem(src, k) {
+  const textField = k === 's';
+  if (String(src).trim() === '') return textField ? null : ['bad', 'Das Feld ist leer.'];
+  if (isNumStr(src)) return null;
+  let ast;
+  try { ast = parse(src); }
+  catch (e) {
+    if (textField && !/["'„“]/.test(src)) return null;  // einfacher Text ohne Anführungszeichen ist erlaubt
+    let msg = e.message;
+    if (/^Unerwartetes „/.test(msg) || /^Unerwartetes Zeichen/.test(msg)) msg += ' – fehlt ein Rechenzeichen wie + oder *?';
+    return ['bad', 'Ungültig: ' + msg];
+  }
+  const unknown = usedVars(ast).filter(v => !project.vars.includes(v) && !BUILTIN_VARS.includes(v));
+  if (unknown.length) {
+    if (textField) return null;  // wird dann als Text ausgegeben
+    return ['warn', `Unbekannte Variable „${unknown[0]}“ – lege sie im Reiter „Variablen“ an.`];
+  }
+  return null;
+}
+function markField(w, k) {
+  const pr = fieldProblem(w.value, k);
+  w.classList.toggle('bad', !!pr && pr[0] === 'bad');
+  w.classList.toggle('warn', !!pr && pr[0] === 'warn');
+  w.title = pr ? pr[1] : (k === 's' ? 'Text in Anführungszeichen, eine Variable oder z. B. "Ergebnis: " + zahl' : 'Zahl, Variable oder Rechnung, z. B. 360 / ecken');
+}
+function insertIntoField(text) {
+  const f = lastField;
+  if (!f || !document.body.contains(f)) return toast('Klicke zuerst in ein weißes Feld eines Blocks.');
+  let v = f.value, a = f.selectionStart ?? v.length, b = f.selectionEnd ?? v.length;
+  const isValue = !/^\s*[+\-*/%]\s*$/.test(text);
+  // Nur eine Zahl (oder leer) im Feld → ersetzen statt anhängen
+  if (isValue && a === b && (v.trim() === '' || isNumStr(v))) { v = ''; a = b = 0; }
+  let ins = text;
+  const before = v.slice(0, a).trimEnd(), after = v.slice(b).trimStart();
+  if (isValue && before && /[A-Za-z0-9ÄÖÜäöüß_"'“)]$/.test(before)) { ins = ' + ' + text; toast('„+“ wurde ergänzt – ändere das Rechenzeichen bei Bedarf.'); }
+  else if (isValue && after && /^[A-Za-z0-9ÄÖÜäöüß_"'„(]/.test(after)) ins = text + ' + ';
+  f.value = v.slice(0, a) + ins + v.slice(b);
+  f.focus(); f.selectionStart = f.selectionEnd = a + ins.length;
+  f.dispatchEvent(new Event('input')); f.dispatchEvent(new Event('change'));
+}
+function renderPalette() {
+  const p = $('palette'); const st = p.scrollTop; p.innerHTML = '';
+  const tabs = div('cattabs');
+  for (const [cat, info] of Object.entries(CATS)) {
+    const t = document.createElement('button'); t.textContent = info.name;
+    t.style.setProperty('--c', info.color);
+    if (cat === palCat) t.classList.add('active');
+    t.onclick = () => { palCat = cat; renderPalette(); $('palette').scrollTop = 0; };
+    tabs.append(t);
+  }
+  p.append(tabs);
+  const cat = palCat, info = CATS[cat];
+  const sec = t => { const h = div('psec'); h.textContent = t; p.append(h); };
+  if (cat === 'variablen') {
+    sec('Deine Variablen');
+    const chips = div('chips');
+    for (const v of project.vars) {
+      const c = document.createElement('span'); c.className = 'chip'; c.draggable = true;
+      c.title = 'In ein weißes Feld ziehen oder anklicken'; c.textContent = v;
+      c.ondragstart = e => e.dataTransfer.setData('text/plain', v);
+      const x = document.createElement('b'); x.textContent = '×'; x.title = 'Variable löschen';
+      x.onclick = () => deleteVariable(v);
+      c.onclick = e => { if (!e.target.closest('b')) insertIntoField(v); };
+      c.append(x); chips.append(c);
+    }
+    const btn = document.createElement('button'); btn.className = 'smallbtn addvar'; btn.textContent = '+ Neue Variable';
+    btn.onclick = newVariable; chips.append(btn);
+    p.append(chips);
+    sec('Blöcke');
+  }
+  for (const [type, d] of Object.entries(DEF)) if (d.cat === cat) p.append(renderBlock(newBlock(type), true));
+  if (cat === 'variablen') {
+    const det = document.createElement('details'); det.className = 'calc'; det.open = calcOpen;
+    det.ontoggle = () => { calcOpen = det.open; };
+    det.innerHTML = '<summary>🧮 Zum Rechnen</summary><div class="calchint">Klicke in ein weißes Feld eines Blocks und dann auf einen Baustein – oder ziehe ihn hinein.</div>';
+    const mk = (t, tip, label) => {
+      const c = document.createElement('span'); c.className = 'chip fx'; c.draggable = true; c.textContent = label || t; c.title = tip;
+      c.ondragstart = e => e.dataTransfer.setData('text/plain', t);
+      c.onclick = () => insertIntoField(t);
+      return c;
+    };
+    for (const [title, items, mode] of HELPER_GROUPS) {
+      const g = div('cgroup'); const h = div('cghead'); h.textContent = title; g.append(h);
+      if (mode === 'ops') {
+        const row = div('opsrow');
+        for (const [t, tip, label] of items) row.append(mk(t, tip, label));
+        g.append(row);
+      } else {
+        const list = div('fxlist');
+        for (const [t, tip] of items) { list.append(mk(t, tip)); const d = div('fxdesc'); d.textContent = tip; list.append(d); }
+        g.append(list);
+      }
+      det.append(g);
+    }
+    p.append(det);
+  }
+  const help = document.createElement('details'); help.className = 'help';
+  help.innerHTML = `
+    <summary>❓ Hilfe</summary>
+    <p><b>Ziehen</b>: Blöcke auf die Fläche ziehen und untereinander einrasten lassen.</p>
+    <p><b>Löschen</b>: Block anklicken und <kbd>Entf</kbd> drücken, in diese Leiste zurückziehen oder Rechtsklick → Löschen.</p>
+    <p><b>Felder</b>: Zahlen, Variablen oder Rechnungen wie <code>360 / ecken</code>. Text in Anführungszeichen: <code>"Hallo " + name</code>.</p>
+    <p><b>Variablen ausgeben</b>: „sage Wert von …“ – oder Text und Variable verbinden: <code>"Ergebnis: " + zahl</code>.</p>
+    <p><b>Rechnen</b>: Im Reiter „Variablen“ gibt es Bausteine wie <code>zufall(1, 6)</code>, <code>wurzel(16)</code>, <code>runde(2.7)</code>, <code>x</code>, <code>y</code>, <code>richtung</code> – einfach in ein weißes Feld ziehen oder anklicken.</p>
+    <p><b>Python</b>: Der Code rechts entsteht automatisch. Du kannst ihn auch ändern – die Blöcke passen sich an.</p>
+    <p><b>Bühne</b>: Mitte ist x = 0, y = 0. Richtung 0 = oben, 90 = rechts.</p>`;
+  help.open = helpOpen; help.ontoggle = () => { helpOpen = help.open; };
+  p.append(help);
+  p.scrollTop = st;
+}
+let helpOpen = false;
+
+function renderWorkspace() {
+  blockEls = new Map(); seqEls = new Map();
+  const inner = $('wsInner'); inner.innerHTML = '';
+  const els = [];
+  for (const s of project.scripts) {
+    const el = renderSeq(s.blocks, false); el.classList.add('script');
+    el.style.left = s.x + 'px'; el.style.top = s.y + 'px';
+    inner.append(el); els.push([s, el]);
+  }
+  let mw = 0, mh = 0;
+  for (const [s, el] of els) { mw = Math.max(mw, s.x + el.offsetWidth); mh = Math.max(mh, s.y + el.offsetHeight); }
+  inner.style.width = (mw + 400) + 'px'; inner.style.height = (mh + 400) + 'px';
+  $('wsHint').style.display = project.scripts.length ? 'none' : '';
+  updatePython();
+  updatePap();
+  renderVarList();
+}
+function fullRender() {
+  $('title').value = project.title || 'Mein Programm';
+  renderPalette(); renderWorkspace();
+}
+
+/* ================= Python-Editor ================= */
+const PYKW = new Set(['for', 'in', 'while', 'if', 'elif', 'else', 'not', 'and', 'or', 'True', 'False', 'None', 'def', 'return', 'import', 'from', 'pass', 'try', 'except', 'as', 'break', 'continue']);
+const PYBI = new Set(['print', 'input', 'range', 'int', 'float', 'str', 'round', 'abs', 'frage']);
+function hlLine(s) {
+  let out = '', i = 0, prevDot = false;
+  const re = /(#.*$)|("(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?)|(\b\d+(?:\.\d+)?\b)|([A-Za-zÄÖÜäöüß_][A-Za-z0-9ÄÖÜäöüß_]*)|([\s\S])/g;
+  let m;
+  while ((m = re.exec(s))) {
+    if (m[1]) out += `<span class="cm">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="st">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="nu">${m[3]}</span>`;
+    else if (m[4]) {
+      const w = m[4];
+      if (PYKW.has(w)) out += `<span class="kw">${w}</span>`;
+      else if (prevDot) out += `<span class="fn">${esc(w)}</span>`;
+      else if (PYBI.has(w)) out += `<span class="bi">${esc(w)}</span>`;
+      else out += esc(w);
+    } else out += esc(m[5]);
+    prevDot = m[5] === '.';
+  }
+  return out;
+}
+let pyLines = [], curLine = -1, badLine = -1;
+function renderPyHl() {
+  const txt = $('pyEd').value.split('\n');
+  $('pyHl').innerHTML = txt.map((l, i) => `<div class="ln${i === curLine ? ' cur' : ''}${i === badLine ? ' bad' : ''}">${hlLine(l) || ''}</div>`).join('');
+  pyLines = [...$('pyHl').children];
+  syncScroll();
+}
+function syncScroll() { $('pyHl').scrollTop = $('pyEd').scrollTop; $('pyHl').scrollLeft = $('pyEd').scrollLeft; }
+function setCurLine(n) {
+  if (curLine === n) return;
+  if (pyLines[curLine]) pyLines[curLine].classList.remove('cur');
+  curLine = n;
+  if (pyLines[curLine]) {
+    pyLines[curLine].classList.add('cur');
+    const ed = $('pyEd'), lh = pyLines[curLine].offsetHeight, top = curLine * lh;
+    if (top < ed.scrollTop || top > ed.scrollTop + ed.clientHeight - 2 * lh) { ed.scrollTop = Math.max(0, top - ed.clientHeight / 3); syncScroll(); }
+  }
+}
+function setStatus(cls, text) { const s = $('pyStatus'); s.className = cls; s.textContent = text; }
+
+function updatePython(force) {
+  const ed = $('pyEd');
+  const code = genPython();
+  if (!force && document.activeElement === ed) return;  // nicht beim Tippen überschreiben
+  if (ed.value !== code) {
+    const st = ed.scrollTop; ed.value = code; ed.scrollTop = st;
+  }
+  pyInSync = true; badLine = -1;
+  if ($('pyStatus').classList.contains('bad')) setStatus('info', 'Du kannst den Python-Code direkt ändern – die Blöcke passen sich an.');
+  renderPyHl();
+}
+
+let pyTimer = null;
+function onPyInput() {
+  pyInSync = false; curLine = -1;
+  renderPyHl();
+  clearTimeout(pyTimer);
+  pyTimer = setTimeout(applyPython, 450);
+}
+function applyPython() {
+  const src = $('pyEd').value;
+  try {
+    const res = pyToProject(src);
+    // Positionen der bisherigen Start-Skripte übernehmen, lose Skripte (ohne Startblock) behalten
+    const oldStarts = project.scripts.filter(s => s.blocks[0] && s.blocks[0].type === 'start');
+    const loose = project.scripts.filter(s => !(s.blocks[0] && s.blocks[0].type === 'start'));
+    const vars = [...res.vars];
+    for (const s of loose) walkAll(s.blocks, b => { if (b.f.v && !vars.includes(b.f.v)) vars.push(b.f.v); });
+    let y = 30;
+    const scripts = res.scripts.map((blocks, i) => {
+      const old = oldStarts[i];
+      const s = S(old ? old.x : 40, old ? old.y : y, [B('start'), ...blocks]);
+      y += 60 + blocks.length * 40;
+      return s;
+    });
+    if (!res.scripts.length) scripts.push(S(oldStarts[0] ? oldStarts[0].x : 40, oldStarts[0] ? oldStarts[0].y : 30, [B('start')]));
+    const before = JSON.stringify(stripIds(project));
+    const varsChanged = JSON.stringify(vars) !== JSON.stringify(project.vars);
+    project.vars = vars;
+    project.scripts = [...scripts, ...loose];
+    badLine = -1; renderPyHl();
+    if (JSON.stringify(stripIds(project)) !== before) {
+      if (varsChanged) renderPalette();
+      renderWorkspace();  // erzeugt den Code neu, überschreibt aber nicht den Editor (hat Fokus)
+      commit();
+    }
+    pyInSync = $('pyEd').value === genPython();
+    setStatus('', '✓ Python verstanden – die Blöcke sind aktualisiert.');
+  } catch (e) {
+    if (!(e instanceof PyErr)) { console.error(e); setStatus('bad', '⚠ ' + e.message); return; }
+    badLine = e.line - 1; renderPyHl();
+    setStatus('bad', `⚠ Zeile ${e.line}: ${e.message}`);
+  }
+}
+function stripIds(p) { return JSON.parse(JSON.stringify(p, (k, v) => k === 'id' ? undefined : v)); }
+
+/* ================= Variablen ================= */
+function newVariable() {
+  const name = (prompt('Name der neuen Variable (ohne Leerzeichen):', '') || '').trim();
+  if (!name) return;
+  if (!IDENT_RE.test(name)) return alert('Der Name darf nur Buchstaben, Ziffern und _ enthalten und nicht mit einer Ziffer beginnen.');
+  if (RESERVED.has(name)) return alert(`„${name}“ ist schon vergeben (reserviertes Wort).`);
+  if (project.vars.includes(name)) return alert('Diese Variable gibt es schon.');
+  project.vars.push(name);
+  renderPalette(); renderWorkspace(); commit();
+}
+function deleteVariable(v) {
+  if (!confirm(`Variable „${v}“ löschen?`)) return;
+  project.vars = project.vars.filter(x => x !== v);
+  project.scripts.forEach(s => walkAll(s.blocks, b => { if (b.f.v === v) b.f.v = project.vars[0] || ''; }));
+  renderPalette(); renderWorkspace(); commit();
+}
+function renderVarList() {
+  const el = $('varList');
+  if (!project.vars.length) { el.innerHTML = '<i>Keine Variablen.</i>'; return; }
+  el.innerHTML = '<table>' + project.vars.map(v => `<tr><td>${esc(v)}</td><td>${v in vals ? esc(fmt(vals[v])) : '–'}</td></tr>`).join('') + '</table>';
+}
+const fmt = v => typeof v === 'number' ? String(round2(v)) : JSON.stringify(v);
+
+/* ================= Speichern / Rückgängig ================= */
+const LS_KEY = 'blockprogrammierung-v1';
+let history = [], lastSnap = null, commitTimer = null;
+function snapshot() { project.title = $('title').value; return JSON.stringify(project); }
+function commit() {
+  clearTimeout(commitTimer);
+  const s = snapshot(); if (s === lastSnap) return;
+  if (lastSnap !== null) { history.push(lastSnap); if (history.length > 100) history.shift(); }
+  lastSnap = s;
+  try { localStorage.setItem(LS_KEY, s); } catch {}
+}
+function changed(now) {
+  updatePython();
+  updatePap();
+  clearTimeout(commitTimer);
+  if (now) commit(); else commitTimer = setTimeout(commit, 500);
+}
+function undo() {
+  commit();
+  if (!history.length) { if (!pyInSync) { updatePython(true); toast('Python-Code zurückgesetzt'); } else toast('Nichts zum Rückgängigmachen'); return; }
+  lastSnap = history.pop(); project = JSON.parse(lastSnap);
+  fullRender(); updatePython(true);
+  try { localStorage.setItem(LS_KEY, lastSnap); } catch {}
+}
+function loadProject(p) {
+  if (!p || !Array.isArray(p.scripts)) throw new Error('Keine gültige Programm-Datei');
+  p.vars = Array.isArray(p.vars) ? p.vars.filter(v => typeof v === 'string') : [];
+  p.scripts.forEach(s => { reid(s.blocks); s.id = nid(); s.x = +s.x || 0; s.y = +s.y || 0; });
+  project = { title: p.title || 'Mein Programm', vars: p.vars, scripts: p.scripts };
+  fullRender(); updatePython(true); commit();
+}
+function download(name, data, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], { type }));
+  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const fileName = ext => (($('title').value || 'programm').trim().replace(/[^\wäöüÄÖÜß\- ]+/g, '').replace(/\s+/g, '_') || 'programm') + ext;
+
+/* ================= Drag & Drop ================= */
+let drag = null;
+function findLoc(id) {
+  for (const s of project.scripts) {
+    const r = (function walk(arr, top) {
+      for (let i = 0; i < arr.length; i++) {
+        if (arr[i].id === id) return { arr, idx: i, top };
+        for (const k of ['body', 'body2']) if (arr[i][k]) { const x = walk(arr[i][k], false); if (x) return x; }
+      }
+      return null;
+    })(s.blocks, true);
+    if (r) { r.script = s; return r; }
+  }
+  return null;
+}
+function collectCands(chunkH) {
+  const out = [];
+  for (const s of project.scripts) {
+    (function walk(arr, top) {
+      const el = seqEls.get(arr); if (!el) return;
+      for (let i = 0; i <= arr.length; i++) {
+        if (top && i === 0 && arr[0] && arr[0].type === 'start') continue;
+        let x, y;
+        if (i < arr.length) { const r = blockEls.get(arr[i].id).getBoundingClientRect(); x = r.left; y = r.top; if (top && i === 0) y -= chunkH; }
+        else if (arr.length) { const r = blockEls.get(arr[arr.length - 1].id).getBoundingClientRect(); x = r.left; y = r.bottom; }
+        else { const r = el.getBoundingClientRect(); x = r.left; y = r.top; }
+        out.push({ arr, idx: i, x, y, top, script: s, ind: i < arr.length && top && i === 0 ? y + chunkH : y });
+      }
+      for (const b of arr) { if (b.body) walk(b.body, false); if (b.body2) walk(b.body2, false); }
+    })(s.blocks, true);
+  }
+  return out;
+}
+document.addEventListener('pointerdown', e => {
+  if (!e.target.closest('#ctx')) hideCtx();
+  if (e.button !== 0) return;
+  const t = e.target;
+  if (t.closest('#ws') && !t.closest('.blk')) selectBlock(null);
+  if (t.closest('input,select,textarea,button,.chip')) return;
+  const el = t.closest('.blk'); if (!el) return;
+  const pal = !!el.closest('#palette');
+  if (!pal && !el.closest('#ws')) return;
+  drag = { pending: true, sx: e.clientX, sy: e.clientY, el, pal, id: el.dataset.id, type: el.dataset.type };
+  e.preventDefault();
+});
+document.addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (drag.pending) { if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 5) return; startDrag(); }
+  moveDrag(e);
+});
+document.addEventListener('pointerup', e => { if (!drag) return; if (!drag.pending) endDrag(e); else if (!drag.pal) selectBlock(drag.id); drag = null; });
+document.addEventListener('pointercancel', () => { if (drag && !drag.pending) { $('dragLayer').innerHTML = ''; $('dropInd').style.display = 'none'; document.body.classList.remove('dragging'); renderWorkspace(); } drag = null; });
+
+function startDrag() {
+  const r = drag.el.getBoundingClientRect();
+  drag.ox = drag.sx - r.left; drag.oy = drag.sy - r.top; drag.pending = false;
+  if (drag.pal) drag.chunk = [newBlock(drag.type)];
+  else {
+    const loc = findLoc(drag.id);
+    drag.chunk = loc.arr.splice(loc.idx);
+    if (loc.top && loc.idx === 0) project.scripts = project.scripts.filter(s => s !== loc.script);
+    renderWorkspace();
+  }
+  const layer = $('dragLayer'); layer.innerHTML = '';
+  layer.append(renderSeq(drag.chunk, true));
+  drag.h = layer.firstChild.offsetHeight;
+  drag.cands = drag.chunk[0].type === 'start' ? [] : collectCands(drag.h);
+  document.body.classList.add('dragging');
+}
+function moveDrag(e) {
+  const fx = e.clientX - drag.ox, fy = e.clientY - drag.oy;
+  $('dragLayer').style.transform = `translate(${fx}px, ${fy}px)`;
+  const pr = $('palette').getBoundingClientRect();
+  drag.overPal = e.clientX < pr.right && e.clientX >= pr.left && e.clientY > pr.top;
+  $('palette').classList.toggle('trash', drag.overPal && !drag.pal);
+  let best = null, bd = 45;
+  if (!drag.overPal) for (const c of drag.cands) { const d = Math.hypot(fx - c.x, fy - c.y); if (d < bd) { bd = d; best = c; } }
+  drag.best = best; drag.fx = fx; drag.fy = fy;
+  const ind = $('dropInd');
+  if (best) { ind.style.display = 'block'; ind.style.left = best.x + 'px'; ind.style.top = (best.ind - 3) + 'px'; }
+  else ind.style.display = 'none';
+}
+function endDrag() {
+  $('dragLayer').innerHTML = ''; $('dropInd').style.display = 'none';
+  $('palette').classList.remove('trash'); document.body.classList.remove('dragging');
+  if (drag.overPal) { renderWorkspace(); commit(); return; }
+  if (drag.best) {
+    const c = drag.best;
+    if (c.top && c.idx === 0) c.script.y = Math.max(0, c.script.y - drag.h);
+    c.arr.splice(c.idx, 0, ...drag.chunk);
+  } else {
+    const ws = $('ws'), wr = ws.getBoundingClientRect();
+    const x = Math.max(4, Math.round(drag.fx - wr.left + ws.scrollLeft)), y = Math.max(4, Math.round(drag.fy - wr.top + ws.scrollTop));
+    project.scripts.push(S(x, y, drag.chunk));
+  }
+  renderWorkspace(); commit();
+}
+
+/* Auswahl & Löschen */
+let selId = null;
+function selectBlock(id) {
+  document.querySelectorAll('.blk.sel').forEach(x => x.classList.remove('sel'));
+  selId = id;
+  const el = id && blockEls.get(id); if (el) el.classList.add('sel');
+}
+function deleteBlock(id) {
+  const loc = findLoc(id); if (!loc) return;
+  if (loc.top && loc.idx === 0 && loc.arr[0].type === 'start') {
+    if (loc.arr.length > 1 && !confirm('Den Startblock und alle Blöcke darunter löschen?')) return;
+    project.scripts = project.scripts.filter(s => s !== loc.script);
+  } else {
+    loc.arr.splice(loc.idx, 1);
+    if (!loc.script.blocks.length) project.scripts = project.scripts.filter(s => s !== loc.script);
+  }
+  selId = null; renderWorkspace(); commit();
+}
+
+/* Kontextmenü */
+function hideCtx() { $('ctx').style.display = 'none'; }
+$('ws').addEventListener('contextmenu', e => {
+  const el = e.target.closest('.blk'); if (!el) return;
+  e.preventDefault();
+  const id = el.dataset.id, m = $('ctx');
+  m.innerHTML = '';
+  const item = (t, fn) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { hideCtx(); fn(); }; m.append(b); };
+  item('Duplizieren', () => {
+    const loc = findLoc(id); const copy = JSON.parse(JSON.stringify(loc.arr[loc.idx])); reid([copy]);
+    if (copy.type === 'start') { const all = JSON.parse(JSON.stringify(loc.arr)); reid(all); project.scripts.push(S(loc.script.x + 30, loc.script.y + 30, all)); }
+    else { const r = el.getBoundingClientRect(), wr = $('ws').getBoundingClientRect(); project.scripts.push(S(r.left - wr.left + $('ws').scrollLeft + 30, r.top - wr.top + $('ws').scrollTop + 30, [copy])); }
+    renderWorkspace(); commit();
+  });
+  item('🗑 Löschen', () => deleteBlock(id));
+  m.style.left = e.clientX + 'px'; m.style.top = e.clientY + 'px'; m.style.display = 'block';
+});
+
+/* ================= Bühne ================= */
+const W = 480, H = 360;
+let dctx = $('draw').getContext('2d'), sctx = $('sprite').getContext('2d');
+dctx.scale(2, 2); sctx.scale(2, 2);
+let T = null, vals = {};
+function resetTurtle() {
+  T = { x: 0, y: 0, dir: 90, pen: true, color: '#000000', size: 1, say: '' };
+  dctx.clearRect(0, 0, W, H); drawSprite();
+}
+function moveTo(nx, ny) {
+  if (!isFinite(nx) || !isFinite(ny)) throw new Error('Ungültige Position');
+  if (T.pen) {
+    dctx.strokeStyle = T.color; dctx.lineWidth = T.size; dctx.lineCap = 'round';
+    dctx.beginPath(); dctx.moveTo(W / 2 + T.x, H / 2 - T.y); dctx.lineTo(W / 2 + nx, H / 2 - ny); dctx.stroke();
+  }
+  T.x = nx; T.y = ny;
+}
+const norm = d => ((d % 360) + 360) % 360;
+let mouseInfo = '';
+function drawSprite() {
+  sctx.clearRect(0, 0, W, H);
+  sctx.strokeStyle = 'rgba(148,163,184,.35)'; sctx.lineWidth = 1;
+  sctx.beginPath(); sctx.moveTo(W / 2, 0); sctx.lineTo(W / 2, H); sctx.moveTo(0, H / 2); sctx.lineTo(W, H / 2); sctx.stroke();
+  const px = W / 2 + T.x, py = H / 2 - T.y;
+  sctx.save(); sctx.translate(px, py); sctx.rotate(T.dir * Math.PI / 180);
+  // Schildkröte (zeigt nach oben bei Richtung 0)
+  sctx.fillStyle = '#16a34a'; sctx.strokeStyle = '#14532d'; sctx.lineWidth = 1;
+  for (const [lx, ly] of [[-7, -5], [7, -5], [-7, 6], [7, 6]]) { sctx.beginPath(); sctx.ellipse(lx, ly, 3, 2.2, 0, 0, 7); sctx.fill(); sctx.stroke(); }
+  sctx.beginPath(); sctx.ellipse(0, -11, 3.2, 3.8, 0, 0, 7); sctx.fill(); sctx.stroke();
+  sctx.fillStyle = '#22c55e'; sctx.beginPath(); sctx.ellipse(0, 0, 7, 9, 0, 0, 7); sctx.fill(); sctx.stroke();
+  sctx.fillStyle = T.color; sctx.beginPath(); sctx.arc(0, 0, 2.6, 0, 7); sctx.fill();
+  sctx.restore();
+  if (T.say) {
+    sctx.font = '600 12px Segoe UI, Arial, sans-serif';
+    const text = T.say.length > 60 ? T.say.slice(0, 57) + '…' : T.say;
+    const tw = sctx.measureText(text).width, bw = tw + 16, bh = 24;
+    let bx = Math.min(W - bw - 2, Math.max(2, px + 10)), by = Math.max(2, py - 22 - bh);
+    sctx.fillStyle = '#fff'; sctx.strokeStyle = '#94a3b8'; sctx.lineWidth = 1;
+    sctx.beginPath(); sctx.roundRect(bx, by, bw, bh, 9); sctx.fill(); sctx.stroke();
+    sctx.fillStyle = '#111827'; sctx.textBaseline = 'middle'; sctx.fillText(text, bx + 8, by + bh / 2);
+  }
+  $('coords').textContent = mouseInfo || `x: ${Math.round(T.x)}   y: ${Math.round(T.y)}   Richtung: ${Math.round(T.dir)}°`;
+}
+$('stageWrap').addEventListener('mousemove', e => {
+  const r = $('stageWrap').getBoundingClientRect();
+  mouseInfo = `Maus  x: ${Math.round((e.clientX - r.left) / r.width * W - W / 2)}   y: ${Math.round(H / 2 - (e.clientY - r.top) / r.height * H)}`;
+  $('coords').textContent = mouseInfo;
+});
+$('stageWrap').addEventListener('mouseleave', () => { mouseInfo = ''; drawSprite(); });
+
+/* ================= Ausführung ================= */
+const STOP = { stop: true };
+let runId = 0, ops = 0, hiEl = null, running = false;
+const speed = () => +$('speed').value;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const frame = () => new Promise(r => { let done = false; requestAnimationFrame(() => { done = true; r(); }); setTimeout(() => { if (!done) r(); }, 50); });
+
+function log(text, cls) { const d = div(cls); d.textContent = text; $('out').append(d); $('out').parentElement.scrollTop = 1e9; }
+function showTab(name) { document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name)); document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.id === 'tab-' + name)); }
+
+function highlight(id) {
+  if (hiEl) hiEl.classList.remove('running');
+  hiEl = null;
+  if (speed() > 0) { hiEl = blockEls.get(id) || null; if (hiEl) hiEl.classList.add('running'); }
+  if (pyInSync && speed() > 0) setCurLine(pyLineOf.has(id) ? pyLineOf.get(id) : -1);
+  if (view === 'pap') papMark(speed() > 0 ? id : null, 'cur');
+}
+async function tick(my) {
+  if (my !== runId) throw STOP;
+  ops++;
+  const ms = speed();
+  if (ms > 0) { drawSprite(); await sleep(ms); }
+  else if (ops % 250 === 0) { drawSprite(); await frame(); }
+  if (my !== runId) throw STOP;
+}
+// Eingabe direkt auf der Bühne (statt Popup)
+function askUser(q, my) {
+  if (!lay.side || !lay.stage) { lay.side = true; lay.stage = true; applyLayout(); }
+  const bar = $('askBar'), inp = $('askIn');
+  inp.value = ''; inp.placeholder = 'Antwort eingeben und Enter drücken …'; bar.hidden = false;
+  setTimeout(() => inp.focus(), 0);
+  return new Promise((resolve, reject) => {
+    const done = () => { clearInterval(watch); bar.onsubmit = null; bar.hidden = true; };
+    const watch = setInterval(() => { if (my !== runId) { done(); reject(STOP); } }, 100);
+    bar.onsubmit = e => { e.preventDefault(); const a = inp.value; done(); resolve(a); };
+  });
+}
+async function execSeq(arr, my) { for (const b of arr) await exec(b, my); }
+function setVar(name, v) {
+  if (!name) throw new Error('Wähle im Block eine Variable aus.');
+  vals[name] = v; renderVarList();
+}
+function cond(b) { return compare(evalField(b.f.a), b.f.op, evalField(b.f.b)); }
+async function exec(b, my) {
+  highlight(b.id);
+  await tick(my);
+  try {
+    const f = b.f;
+    switch (b.type) {
+      case 'gehe': { const n = num(evalField(f.n)), r = T.dir * Math.PI / 180; moveTo(T.x + n * Math.sin(r), T.y + n * Math.cos(r)); break; }
+      case 'rechts': T.dir = norm(T.dir + num(evalField(f.n))); break;
+      case 'links': T.dir = norm(T.dir - num(evalField(f.n))); break;
+      case 'gehezu': moveTo(num(evalField(f.x)), num(evalField(f.y))); break;
+      case 'richtung': T.dir = norm(num(evalField(f.n))); break;
+      case 'stiftrunter': T.pen = true; break;
+      case 'stifthoch': T.pen = false; break;
+      case 'farbe': T.color = f.c; break;
+      case 'dicke': T.size = Math.max(0.5, num(evalField(f.n))); break;
+      case 'loeschen': dctx.clearRect(0, 0, W, H); break;
+      case 'warte': {
+        const end = performance.now() + Math.max(0, num(evalField(f.n))) * 1000; drawSprite();
+        while (performance.now() < end) { await sleep(Math.min(50, end - performance.now())); if (my !== runId) throw STOP; }
+        break;
+      }
+      case 'setze': setVar(f.v, evalField(f.n)); break;
+      case 'zufallvar': setVar(f.v, FUNCS.zufall.f(num(evalField(f.a)), num(evalField(f.b)))); break;
+      case 'aendere': {
+        if (!f.v) throw new Error('Wähle im Block eine Variable aus.');
+        const old = f.v in vals ? vals[f.v] : 0;
+        setVar(f.v, num(old) + (f.m === 'verringere' ? -1 : 1) * num(evalField(f.n))); break;
+      }
+      case 'sagevar': {
+        if (!f.v) throw new Error('Wähle im Block eine Variable aus.');
+        const v = f.v in vals ? vals[f.v] : 0; T.say = typeof v === 'number' ? String(round2(v)) : String(v); log(T.say); drawSprite(); break;
+      }
+      case 'sage': { const v = evalText(f.s); T.say = typeof v === 'number' ? String(round2(v)) : String(v); log(T.say); drawSprite(); break; }
+      case 'frage': {
+        const q = String(evalText(f.s)); T.say = q; drawSprite();
+        const a = await askUser(q, my);
+        const v = isNumStr(a) ? num(a) : a;
+        T.say = '';
+        log(`${q} → ${a ?? ''}`, 'in');
+        setVar(f.v, v); break;
+      }
+      case 'wiederhole': {
+        const n = Math.floor(num(evalField(f.n)));
+        if (n > 1e6) throw new Error('Das sind zu viele Wiederholungen.');
+        for (let i = 0; i < n; i++) { await execSeq(b.body, my); if (!b.body.length) await tick(my); }
+        break;
+      }
+      case 'fortlaufend': for (;;) { await execSeq(b.body, my); await tick(my); }
+      case 'bis': while (!cond(b)) { await execSeq(b.body, my); if (!b.body.length) await tick(my); highlight(b.id); } break;
+      case 'falls': if (cond(b)) await execSeq(b.body, my); break;
+      case 'fallssonst': await execSeq(cond(b) ? b.body : b.body2, my); break;
+    }
+  } catch (e) {
+    if (e === STOP || e.blockId) throw e;
+    throw { blockId: b.id, msg: e.message || String(e) };
+  }
+}
+let activeRun = 0;
+async function runAll() {
+  const my = ++runId; activeRun = my; ops = 0; running = true;
+  document.querySelectorAll('.blk.err').forEach(x => x.classList.remove('err'));
+  resetTurtle(); vals = {}; for (const v of project.vars) vals[v] = 0; renderVarList();
+  $('out').innerHTML = ''; log('▶ Programm gestartet', 'sys');
+  const starts = project.scripts.filter(s => s.blocks[0] && s.blocks[0].type === 'start');
+  if (!starts.length) { log('Es fehlt der Block „Wenn ▶ Start geklickt“ (Ereignisse).', 'err'); running = false; return; }
+  if (!pyInSync && $('pyStatus').classList.contains('bad')) toast('Achtung: Der Python-Code hat einen Fehler – es laufen die Blöcke.');
+  try {
+    await Promise.all(starts.map(s => execSeq(s.blocks.slice(1), my)));
+    if (activeRun === my) log('■ Programm beendet', 'sys');
+  } catch (e) {
+    if (activeRun !== my) return;
+    if (e === STOP) log('■ Programm gestoppt', 'sys');
+    else {
+      runId++;  // andere Skripte dieses Laufs anhalten
+      log('Fehler: ' + (e.msg || e.message || e), 'err'); showTab('out');
+      if (!e.blockId) console.error(e);
+      const el = blockEls.get(e.blockId); if (el) el.classList.add('err');
+      if (view === 'pap') papMark(e.blockId, 'err');
+      if (pyInSync && pyLineOf.has(e.blockId)) { badLine = pyLineOf.get(e.blockId); renderPyHl(); }
+    }
+  } finally {
+    if (activeRun === my) {
+      running = false;
+      if (hiEl) hiEl.classList.remove('running'); hiEl = null;
+      setCurLine(-1); if (view === 'pap') papMark(null, 'cur'); drawSprite();
+    }
+  }
+}
+function stopAll() { runId++; if (hiEl) hiEl.classList.remove('running'); hiEl = null; setCurLine(-1); if (typeof papMark === 'function') papMark(null, 'cur'); }
+
+/* ================= Export als Programmablaufplan (PAP-Editor) ================= */
+const PAP_CTX = document.createElement('canvas').getContext('2d');
+PAP_CTX.font = '14px Arial';
+function papSize(type, text) {   // gleiche Formeln wie im PAP-Editor
+  const lines = text.split('\n'), LH = 18;
+  const tw = Math.max(10, ...lines.map(l => PAP_CTX.measureText(l).width)), th = lines.length * LH;
+  let w, h;
+  switch (type) {
+    case 'terminal':  w = Math.max(110, tw + 44); h = Math.max(40, th + 16); break;
+    case 'process':   w = Math.max(120, tw + 30); h = Math.max(50, th + 22); break;
+    case 'decision':  w = Math.max(140, tw * 1.5 + 44); h = Math.max(70, th * 1.7 + 30); break;
+    case 'io':        w = Math.max(130, tw + 56); h = Math.max(50, th + 22); break;
+    case 'connector': w = h = Math.max(36, tw + 16, th + 12); break;
+  }
+  return { w: Math.round(w / 2) * 2, h: Math.round(h / 2) * 2 };
+}
+function papText(b) {
+  const f = b.f, c = () => `${f.a} ${f.op} ${f.b} ?`;
+  switch (b.type) {
+    case 'gehe': return ['process', `gehe ${f.n} Schritte`];
+    case 'rechts': return ['process', `drehe rechts um ${f.n}°`];
+    case 'links': return ['process', `drehe links um ${f.n}°`];
+    case 'gehezu': return ['process', `gehe zu x: ${f.x}, y: ${f.y}`];
+    case 'richtung': return ['process', `setze Richtung auf ${f.n}°`];
+    case 'stiftrunter': return ['process', 'Stift runter'];
+    case 'stifthoch': return ['process', 'Stift hoch'];
+    case 'farbe': return ['process', `setze Stiftfarbe auf ${f.c}`];
+    case 'dicke': return ['process', `setze Stiftdicke auf ${f.n}`];
+    case 'loeschen': return ['process', 'lösche Zeichnung'];
+    case 'warte': return ['process', `warte ${f.n} Sekunden`];
+    case 'setze': return ['process', `setze ${f.v} auf ${f.n}`];
+    case 'zufallvar': return ['process', `setze ${f.v} auf\nZufallszahl von ${f.a} bis ${f.b}`];
+    case 'aendere': return ['process', `${f.m || 'erhöhe'} ${f.v} um ${f.n}`];
+    case 'sagevar': return ['io', `Ausgabe: ${f.v}`];
+    case 'sage': return ['io', `Ausgabe: ${f.s}`];
+    case 'frage': return ['io', `Frage: ${f.s}\nEingabe: ${f.v}`];
+    case 'wiederhole': return ['decision', `schon ${f.n}-mal\nwiederholt?`];
+    case 'bis': case 'falls': case 'fallssonst': return ['decision', c()];
+  }
+  return ['process', b.type];
+}
+function buildPap() {
+  const nodes = [], edges = []; let next = 1;
+  const G = 30;
+  const snap = v => Math.round(v / 10) * 10;
+  function addNode(type, x, yTop, text) {
+    const sz = papSize(type, text);
+    const n = { id: 'n' + next++, type, x: snap(x), y: snap(yTop + sz.h / 2), text, w: sz.w, h: sz.h };
+    nodes.push(n); return n;
+  }
+  function link(from, fromPort, to, toPort, label = '') { edges.push({ id: 'e' + next++, from: from.id, fromPort, to: to.id, toPort, label }); }
+  function connect(exits, entry) { for (const ex of exits) link(ex.node, ex.port, entry.node, ex.toPort || 'top', ex.label || ''); }
+  function shift(from, dx) { for (let i = from; i < nodes.length; i++) nodes[i].x = snap(nodes[i].x + dx); }
+  const ext = n => ({ minX: n.x - n.w / 2, maxX: n.x + n.w / 2 });
+
+  // Gibt {entry, exits, bottom, minX, maxX} zurück oder null, wenn leer
+  function seq(blocks, x, y) {
+    let res = null;
+    for (const b of blocks) {
+      const r = el(b, x, y);
+      if (!r) continue;
+      if (res) { connect(res.exits, r.entry); res.exits = r.exits; res.bottom = r.bottom; res.minX = Math.min(res.minX, r.minX); res.maxX = Math.max(res.maxX, r.maxX); }
+      else res = r;
+      y = r.bottom + G;
+      if (!r.exits.length) break;   // nach „wiederhole fortlaufend“ geht es nicht weiter
+    }
+    return res;
+  }
+  function el(b, x, y) {
+    const [type, text] = papText(b);
+    if (b.type === 'fortlaufend') {
+      const body = seq(b.body, x, y);
+      if (!body) return null;
+      const J = addNode('connector', Math.min(body.minX) - 40, body.bottom + G, '');
+      connect(body.exits.map(e => ({ ...e, toPort: 'right' })), { node: J });
+      link(J, 'top', body.entry.node, 'left');
+      return { entry: body.entry, exits: [], bottom: J.y + J.h / 2, minX: J.x - J.w / 2, maxX: body.maxX };
+    }
+    const n = addNode(type, x, y, text), e = ext(n); n.b = b.id;
+    const entry = { node: n };
+    if (type !== 'decision') return { entry, exits: [{ node: n, port: 'bottom' }], bottom: n.y + n.h / 2, ...e };
+
+    const by = n.y + n.h / 2 + G;
+    if (b.type === 'wiederhole' || b.type === 'bis') {
+      const body = seq(b.body, x, by);
+      const left = Math.min(e.minX, body ? body.minX : e.minX);
+      const J = addNode('connector', left - 40, (body ? body.bottom : n.y + n.h / 2) + G, '');
+      if (body) { link(n, 'bottom', body.entry.node, 'top', 'nein'); connect(body.exits.map(ex => ({ ...ex, toPort: 'right' })), { node: J }); }
+      else link(n, 'bottom', J, 'right', 'nein');
+      link(J, 'top', n, 'left');
+      return { entry, exits: [{ node: n, port: 'right', toPort: 'right', label: 'ja' }], bottom: J.y + J.h / 2,
+               minX: J.x - J.w / 2, maxX: Math.max(e.maxX + 40, body ? body.maxX : 0) };
+    }
+    if (b.type === 'falls') {
+      const body = seq(b.body, x, by);
+      const exits = body ? body.exits : [{ node: n, port: 'bottom', label: 'ja' }];
+      if (body) link(n, 'bottom', body.entry.node, 'top', 'ja');
+      exits.push({ node: n, port: 'right', toPort: 'right', label: 'nein' });
+      return { entry, exits, bottom: body ? body.bottom : n.y + n.h / 2, minX: Math.min(e.minX, body ? body.minX : e.minX), maxX: Math.max(e.maxX + 40, body ? body.maxX : 0) };
+    }
+    // falls … sonst: ja links, nein rechts
+    const i1 = nodes.length, L = seq(b.body, 0, by);
+    if (L) shift(i1, Math.min(x - n.w / 2, x - 30 - L.maxX));
+    const Lr = L && (() => { const s = nodes.slice(i1); return { minX: Math.min(...s.map(q => q.x - q.w / 2)), maxX: Math.max(...s.map(q => q.x + q.w / 2)) }; })();
+    const i2 = nodes.length, R = seq(b.body2, 0, by);
+    if (R) shift(i2, Math.max(x + n.w / 2, x + 30 - R.minX));
+    const Rr = R && (() => { const s = nodes.slice(i2); return { minX: Math.min(...s.map(q => q.x - q.w / 2)), maxX: Math.max(...s.map(q => q.x + q.w / 2)) }; })();
+    const exits = [];
+    if (L) { link(n, 'left', L.entry.node, 'top', 'ja'); exits.push(...L.exits); } else exits.push({ node: n, port: 'left', toPort: 'left', label: 'ja' });
+    if (R) { link(n, 'right', R.entry.node, 'top', 'nein'); exits.push(...R.exits); } else exits.push({ node: n, port: 'right', toPort: 'right', label: 'nein' });
+    return { entry, exits, bottom: Math.max(n.y + n.h / 2, L ? L.bottom : 0, R ? R.bottom : 0),
+             minX: Math.min(e.minX - 40, Lr ? Lr.minX : Infinity), maxX: Math.max(e.maxX + 40, Rr ? Rr.maxX : -Infinity) };
+  }
+
+  const starts = project.scripts.filter(s => s.blocks[0] && s.blocks[0].type === 'start');
+  let offX = 0;
+  for (const s of starts) {
+    const i0 = nodes.length;
+    const st = addNode('terminal', 0, 40, 'Start');
+    let minX = st.x - st.w / 2, maxX = st.x + st.w / 2, exits = [{ node: st, port: 'bottom' }], y = st.y + st.h / 2 + G;
+    const body = seq(s.blocks.slice(1), 0, y);
+    if (body) { connect(exits, body.entry); exits = body.exits; y = body.bottom + G; minX = Math.min(minX, body.minX); maxX = Math.max(maxX, body.maxX); }
+    if (exits.length) { const en = addNode('terminal', 0, y, 'Ende'); connect(exits, { node: en }); }
+    shift(i0, offX - minX + 60);
+    offX += (maxX - minX) + 120;
+  }
+  return { format: 'pap-editor', version: 1, title: project.title || 'Programm',
+           nodes: nodes.map(({ w, h, b, ...n }) => n), edges, nextId: next + 1, _full: nodes };
+}
+function exportPap() {
+  if (!project.scripts.some(s => s.blocks[0] && s.blocks[0].type === 'start')) return toast('Es fehlt der Block „Wenn ▶ Start geklickt“.');
+  const pap = buildPap(); delete pap._full;
+  download(fileName('_PAP.json'), JSON.stringify(pap, null, 2), 'application/json');
+  toast('PAP gespeichert – im PAP-Editor über „Öffnen“ laden');
+}
+
+/* ================= Aufgaben ================= */
+const LEVELS = { 1: 'Erste Schritte', 2: 'Wiederholen', 3: 'Schleifen in Schleifen', 4: 'Variablen', 5: 'Verzweigungen' };
+const LOOP = { any: ['wiederhole', 'bis', 'fortlaufend'], msg: 'Das Ergebnis stimmt – aber benutze dafür eine Schleife (z. B. „wiederhole … mal“).' };
+const rep = (n, f) => Array.from({ length: n }, f).flat();
+const TASKS = [
+  // ---- Stufe 1
+  { id: 'hallo', level: 1, title: 'Hallo Welt', check: 'out',
+    text: 'Die Schildkröte soll <b>Hallo Welt!</b> sagen.',
+    hints: ['Jedes Programm beginnt mit „Wenn ▶ Start geklickt“ (Reiter „Ereignisse“).', 'Im Reiter „Ein- & Ausgabe“ findest du den Block „sage …“. Schreibe den Text in Anführungszeichen: "Hallo Welt!"'],
+    sol: () => [B('sage', { s: '"Hallo Welt!"' })] },
+  { id: 'linie', level: 1, title: 'Eine Linie', check: 'draw',
+    text: 'Zeichne eine Linie, die <b>150 Schritte</b> lang ist. Die Schildkröte startet in der Mitte und schaut nach rechts.',
+    hints: ['Du brauchst nur einen Block aus „Bewegung“.', '„gehe 150 Schritte“ unter den Startblock hängen.'],
+    sol: () => [B('gehe', { n: '150' })] },
+  { id: 'ecke', level: 1, title: 'Um die Ecke', check: 'draw',
+    text: 'Gehe <b>100 Schritte nach rechts</b> und dann <b>100 Schritte nach unten</b>.',
+    hints: ['Nach dem ersten Stück muss sich die Schildkröte drehen.', 'Aus „nach rechts“ wird „nach unten“ mit „drehe rechts um 90 Grad“.'],
+    sol: () => [B('gehe', { n: '100' }), B('rechts', { n: '90' }), B('gehe', { n: '100' })] },
+  { id: 'quadrat1', level: 1, title: 'Quadrat Schritt für Schritt', check: 'draw',
+    text: 'Zeichne ein <b>Quadrat</b> mit der Seitenlänge 100. Drehe dich dabei immer <b>nach rechts</b>. Benutze noch <b>keine</b> Schleife.',
+    hints: ['Ein Quadrat hat 4 gleich lange Seiten und 4 rechte Winkel (90°).', 'Du brauchst 8 Blöcke: immer abwechselnd „gehe 100“ und „drehe rechts um 90“.'],
+    sol: () => rep(4, () => [B('gehe', { n: '100' }), B('rechts', { n: '90' })]) },
+  // ---- Stufe 2
+  { id: 'quadrat2', level: 2, title: 'Quadrat mit Schleife', check: 'draw', req: [LOOP],
+    text: 'Zeichne dasselbe Quadrat noch einmal – diesmal mit nur <b>drei Blöcken</b> unter dem Start.',
+    hints: ['Was wiederholt sich beim Quadrat? Immer „gehe“ und „drehe“.', 'Nimm „wiederhole 4 mal“ (Reiter „Steuerung“) und lege „gehe 100“ und „drehe rechts um 90“ hinein.'],
+    sol: () => [B('wiederhole', { n: '4' }, [B('gehe', { n: '100' }), B('rechts', { n: '90' })])] },
+  { id: 'dreieck', level: 2, title: 'Dreieck', check: 'draw', req: [LOOP],
+    text: 'Zeichne ein <b>gleichseitiges Dreieck</b> mit der Seitenlänge 120. Drehe dich <b>nach links</b>, damit die Spitze nach oben zeigt.',
+    hints: ['Achtung: Die Schildkröte dreht sich an jeder Ecke nicht um 60°!', 'Insgesamt dreht sie sich einmal ganz herum: 360° : 3 = 120°.'],
+    sol: () => [B('wiederhole', { n: '3' }, [B('gehe', { n: '120' }), B('links', { n: '120' })])] },
+  { id: 'sechseck', level: 2, title: 'Sechseck', check: 'draw', req: [LOOP],
+    text: 'Zeichne ein <b>Sechseck</b> mit der Seitenlänge 70. Drehe dich <b>nach rechts</b>.',
+    hints: ['Ein Sechseck hat 6 Seiten.', 'Drehwinkel: 360° : 6 = 60°.'],
+    sol: () => [B('wiederhole', { n: '6' }, [B('gehe', { n: '70' }), B('rechts', { n: '60' })])] },
+  { id: 'stern', level: 2, title: 'Stern', check: 'draw', req: [LOOP],
+    text: 'Zeichne einen <b>Stern mit 5 Zacken</b>. Jede Linie ist 150 Schritte lang, die Schildkröte dreht sich <b>nach rechts</b>.',
+    hints: ['Beim Stern dreht sich die Schildkröte insgesamt zweimal ganz herum: 2 · 360° = 720°.', '720° : 5 = 144°. Also 5-mal: gehe 150, drehe rechts um 144.'],
+    sol: () => [B('wiederhole', { n: '5' }, [B('gehe', { n: '150' }), B('rechts', { n: '144' })])] },
+  { id: 'gestrichelt', level: 2, title: 'Gestrichelte Linie', check: 'draw', req: [LOOP, { any: ['stifthoch'], msg: 'Fast! Benutze „Stift hoch“ und „Stift runter“ für die Lücken.' }],
+    text: 'Zeichne eine <b>gestrichelte Linie</b> nach rechts: 8 Striche, jeder <b>15 Schritte</b> lang, dazwischen jeweils <b>15 Schritte Lücke</b>.',
+    hints: ['Für eine Lücke hebst du den Stift an („Stift hoch“), gehst weiter und senkst ihn wieder („Stift runter“).', 'In der Schleife: Stift runter, gehe 15, Stift hoch, gehe 15.'],
+    sol: () => [B('wiederhole', { n: '8' }, [B('stiftrunter'), B('gehe', { n: '15' }), B('stifthoch'), B('gehe', { n: '15' })])] },
+  { id: 'treppe', level: 2, title: 'Treppe', check: 'draw', req: [LOOP],
+    text: 'Zeichne eine <b>Treppe mit 5 Stufen</b> nach rechts oben. Jede Stufe ist 30 Schritte breit und 30 Schritte hoch. Beginne mit dem waagerechten Stück.',
+    hints: ['Eine Stufe: nach rechts gehen, nach oben gehen – und wieder nach rechts drehen.', 'In der Schleife: gehe 30, drehe links 90, gehe 30, drehe rechts 90.'],
+    sol: () => [B('wiederhole', { n: '5' }, [B('gehe', { n: '30' }), B('links', { n: '90' }), B('gehe', { n: '30' }), B('rechts', { n: '90' })])] },
+  // ---- Stufe 3
+  { id: 'dreiquadrate', level: 3, title: 'Drei Quadrate', check: 'draw', req: [LOOP],
+    text: 'Zeichne <b>drei Quadrate</b> (Seitenlänge 50) nebeneinander, mit <b>20 Schritten Abstand</b>. Drehe dich im Quadrat <b>nach links</b>, damit die Quadrate über der Startlinie liegen.',
+    hints: ['Baue zuerst ein Quadrat mit „wiederhole 4 mal“.', 'Danach: Stift hoch, 70 Schritte weiter (50 + 20), Stift runter.', 'Lege alles zusammen in ein „wiederhole 3 mal“ – eine Schleife in einer Schleife!'],
+    sol: () => [B('wiederhole', { n: '3' }, [B('wiederhole', { n: '4' }, [B('gehe', { n: '50' }), B('links', { n: '90' })]), B('stifthoch'), B('gehe', { n: '70' }), B('stiftrunter')])] },
+  { id: 'blume', level: 3, title: 'Quadrat-Blume', check: 'draw', req: [LOOP],
+    text: 'Zeichne <b>12 Quadrate</b> (Seitenlänge 80, Drehung nach rechts). Nach jedem Quadrat dreht sich die Schildkröte um <b>30° nach rechts</b>. So entsteht eine Blume.',
+    hints: ['Innen: ein Quadrat mit „wiederhole 4 mal“.', 'Außen: „wiederhole 12 mal“ mit dem Quadrat und „drehe rechts um 30 Grad“.', '12 · 30° = 360° – einmal rundherum.'],
+    sol: () => [B('wiederhole', { n: '12' }, [B('wiederhole', { n: '4' }, [B('gehe', { n: '80' }), B('rechts', { n: '90' })]), B('rechts', { n: '30' })])] },
+  { id: 'nikolaus', level: 3, title: 'Haus vom Nikolaus', check: 'draw',
+    text: 'Zeichne das <b>Haus vom Nikolaus</b> in einem Zug. Die Schildkröte steht <b>unten links</b> am Haus. Das Quadrat hat die Seitenlänge 100, das Dach ist 50 hoch.',
+    hints: ['Die Diagonalen sind 100 · wurzel(2) ≈ 141 Schritte lang, die Dachseiten ≈ 71 Schritte. Du darfst auch <code>100 * wurzel(2)</code> ins Feld schreiben.', 'Für die Diagonale drehst du dich um 135°, für das Dach um 45° bzw. 90°.', 'Eine mögliche Reihenfolge: unten → rechts hoch → Diagonale nach unten links → links hoch → Dach → oben zurück → Diagonale nach unten rechts.'],
+    sol: () => [B('gehe', { n: '100' }), B('links', { n: '90' }), B('gehe', { n: '100' }), B('links', { n: '135' }), B('gehe', { n: '100 * wurzel(2)' }),
+      B('rechts', { n: '135' }), B('gehe', { n: '100' }), B('rechts', { n: '45' }), B('gehe', { n: '50 * wurzel(2)' }), B('rechts', { n: '90' }), B('gehe', { n: '50 * wurzel(2)' }),
+      B('rechts', { n: '135' }), B('gehe', { n: '100' }), B('links', { n: '135' }), B('gehe', { n: '100 * wurzel(2)' })] },
+  // ---- Stufe 4
+  { id: 'zaehlen', level: 4, title: 'Zählen bis 10', check: 'out', req: [LOOP], vars: ['i'],
+    text: 'Die Schildkröte soll nacheinander die Zahlen <b>1 bis 10</b> sagen. Benutze eine Variable und eine Schleife.',
+    hints: ['Lege im Reiter „Variablen“ eine Variable an, z. B. <code>i</code>.', 'Setze i auf 1. Dann 10-mal: „sage Wert von i“ und „erhöhe i um 1“.'],
+    sol: () => [B('setze', { v: 'i', n: '1' }), B('wiederhole', { n: '10' }, [B('sagevar', { v: 'i' }), B('aendere', { v: 'i', n: '1' })])] },
+  { id: 'spirale', level: 4, title: 'Eckige Spirale', check: 'draw', req: [LOOP, { any: ['aendere', 'setze'], msg: 'Fast! Benutze eine Variable für die Länge, die immer größer wird.' }], vars: ['länge'],
+    text: 'Zeichne eine <b>eckige Spirale</b>: Die erste Linie ist 10 Schritte lang, jede weitere 10 Schritte länger. Insgesamt <b>20 Linien</b>, Drehung <b>nach rechts</b> um 90°.',
+    hints: ['Lege eine Variable <code>länge</code> an und setze sie auf 10.', '20-mal: gehe länge, drehe rechts um 90, erhöhe länge um 10.'],
+    sol: () => [B('setze', { v: 'länge', n: '10' }), B('wiederhole', { n: '20' }, [B('gehe', { n: 'länge' }), B('rechts', { n: '90' }), B('aendere', { v: 'länge', n: '10' })])] },
+  { id: 'einmaleins', level: 4, title: 'Einmaleins', check: 'out', req: [LOOP], vars: ['zahl', 'i'], tests: [[7], [3]],
+    text: 'Frage nach einer Zahl. Danach sagt die Schildkröte die <b>Einmaleins-Reihe</b> dieser Zahl – nur die Ergebnisse. Bei 7 also: 7, 14, 21, … 70.',
+    hints: ['„frage … und speichere in zahl“ holt die Eingabe.', 'Du brauchst noch eine zweite Variable <code>i</code>, die von 1 bis 10 zählt.', 'In der Schleife: sage zahl * i, erhöhe i um 1.'],
+    sol: () => [B('frage', { s: '"Welche Zahl?"', v: 'zahl' }), B('setze', { v: 'i', n: '1' }), B('wiederhole', { n: '10' }, [B('sage', { s: 'zahl * i' }), B('aendere', { v: 'i', n: '1' })])] },
+  { id: 'summe', level: 4, title: 'Summe bis n', check: 'out', req: [LOOP], vars: ['n', 'i', 'summe'], tests: [[10], [100], [1]],
+    text: 'Frage nach einer Zahl <b>n</b>. Berechne <b>1 + 2 + 3 + … + n</b> und sage nur das Ergebnis. Bei 10 kommt 55 heraus.',
+    hints: ['Du brauchst drei Variablen: n (Eingabe), i (Zähler) und summe (Ergebnis).', 'Starte mit summe = 0 und i = 1.', 'n-mal: erhöhe summe um i, erhöhe i um 1. Ganz am Ende: sage summe.'],
+    sol: () => [B('frage', { s: '"Bis zu welcher Zahl?"', v: 'n' }), B('setze', { v: 'summe', n: '0' }), B('setze', { v: 'i', n: '1' }),
+      B('wiederhole', { n: 'n' }, [B('aendere', { v: 'summe', n: 'i' }), B('aendere', { v: 'i', n: '1' })]), B('sage', { s: 'summe' })] },
+  // ---- Stufe 5
+  { id: 'gerade', level: 5, title: 'Gerade oder ungerade?', check: 'out', vars: ['zahl'], tests: [[7], [4], [0]],
+    text: 'Frage nach einer Zahl. Die Schildkröte sagt <b>gerade</b> oder <b>ungerade</b>.',
+    hints: ['Du brauchst „falls … dann … sonst“.', '<code>zahl % 2</code> ist der Rest beim Teilen durch 2. Bei geraden Zahlen ist er 0.'],
+    sol: () => [B('frage', { s: '"Gib eine Zahl ein"', v: 'zahl' }), B('fallssonst', { a: 'zahl % 2', op: '=', b: '0' }, [B('sage', { s: '"gerade"' })], [B('sage', { s: '"ungerade"' })])] },
+  { id: 'groesser', level: 5, title: 'Die größere Zahl', check: 'out', vars: ['a', 'b'], tests: [[3, 8], [9, 2], [5, 5]],
+    text: 'Frage nacheinander nach <b>zwei Zahlen</b>. Die Schildkröte sagt die <b>größere</b> der beiden. Sind beide gleich, sagt sie diese Zahl.',
+    hints: ['Zwei Variablen: a und b, zwei „frage“-Blöcke.', 'falls a > b dann sage a, sonst sage b.'],
+    sol: () => [B('frage', { s: '"Erste Zahl?"', v: 'a' }), B('frage', { s: '"Zweite Zahl?"', v: 'b' }), B('fallssonst', { a: 'a', op: '>', b: 'b' }, [B('sage', { s: 'a' })], [B('sage', { s: 'b' })])] },
+  { id: 'vieleck', level: 5, title: 'Vieleck nach Wunsch', check: 'draw', req: [LOOP], vars: ['ecken'], tests: [[5], [8]],
+    text: 'Frage, wie viele <b>Ecken</b> das Vieleck haben soll. Dann zeichnet die Schildkröte es mit der Seitenlänge <b>60</b> (Drehung nach rechts). Das Zielbild zeigt ein Fünfeck.',
+    hints: ['Die Anzahl der Wiederholungen ist die Variable: „wiederhole ecken mal“.', 'Der Drehwinkel ist eine Rechnung: <code>360 / ecken</code>.'],
+    sol: () => [B('frage', { s: '"Wie viele Ecken?"', v: 'ecken' }), B('wiederhole', { n: 'ecken' }, [B('gehe', { n: '60' }), B('rechts', { n: '360 / ecken' })])] },
+  { id: 'countdown', level: 5, title: 'Countdown', check: 'out', vars: ['zahl'], tests: [[5], [3]],
+    req: [{ any: ['bis'], msg: 'Das Ergebnis stimmt – versuche es aber mit „wiederhole bis …“.' }],
+    text: 'Frage nach einer Startzahl. Die Schildkröte zählt bis 1 herunter und sagt danach <b>Start!</b> Bei 3 also: 3, 2, 1, Start!',
+    hints: ['Benutze „wiederhole bis zahl &lt; 1“.', 'In der Schleife: „sage Wert von zahl“ und „verringere zahl um 1“.', 'Nach der Schleife: sage "Start!"'],
+    sol: () => [B('frage', { s: '"Startzahl?"', v: 'zahl' }), B('bis', { a: 'zahl', op: '<', b: '1' }, [B('sagevar', { v: 'zahl' }), B('aendere', { v: 'zahl', m: 'verringere', n: '1' })]), B('sage', { s: '"Start!"' })] },
+  { id: 'huepf', level: 5, title: 'Hüpf-Spiel', check: 'out', req: [LOOP], vars: ['i'],
+    text: 'Zähle von <b>1 bis 20</b>. Bei jeder Zahl, die durch 3 teilbar ist, sagt die Schildkröte statt der Zahl <b>Hüpf</b>. Also: 1, 2, Hüpf, 4, 5, Hüpf, …',
+    hints: ['Eine Zahl ist durch 3 teilbar, wenn <code>i % 3</code> gleich 0 ist.', 'In der Schleife: falls i % 3 = 0 dann sage "Hüpf", sonst sage i. Danach erhöhe i um 1.'],
+    sol: () => [B('setze', { v: 'i', n: '1' }), B('wiederhole', { n: '20' }, [B('fallssonst', { a: 'i % 3', op: '=', b: '0' }, [B('sage', { s: '"Hüpf"' })], [B('sage', { s: 'i' })]), B('aendere', { v: 'i', n: '1' })])] },
+];
+
+// ---- Ausführung ohne Animation (für Zielbild und Überprüfung)
+function runSync(scripts, vars, inputs, ctx) {
+  const saved = { T, vals, dctx, pv: project.vars };
+  T = { x: 0, y: 0, dir: 90, pen: true, color: '#000000', size: 1, say: '' };
+  vals = {}; for (const v of vars) vals[v] = 0;
+  dctx = ctx; project.vars = [...new Set([...project.vars, ...vars])];
+  const outputs = [], inp = [...inputs], LIMIT = 300000; let ops = 0;
+  const tooLong = { msg: 'Das Programm läuft zu lange – vielleicht eine Endlosschleife?' };
+  const needVar = v => { if (!v) throw new Error('Wähle im Block eine Variable aus.'); };
+  const cnd = b => compare(evalField(b.f.a), b.f.op, evalField(b.f.b));
+  function seq(arr) { for (const b of arr) one(b); }
+  function one(b) {
+    if (++ops > LIMIT) throw tooLong;
+    const f = b.f;
+    try {
+      switch (b.type) {
+        case 'gehe': { const n = num(evalField(f.n)), r = T.dir * Math.PI / 180; moveTo(T.x + n * Math.sin(r), T.y + n * Math.cos(r)); break; }
+        case 'rechts': T.dir = norm(T.dir + num(evalField(f.n))); break;
+        case 'links': T.dir = norm(T.dir - num(evalField(f.n))); break;
+        case 'gehezu': moveTo(num(evalField(f.x)), num(evalField(f.y))); break;
+        case 'richtung': T.dir = norm(num(evalField(f.n))); break;
+        case 'stiftrunter': T.pen = true; break;
+        case 'stifthoch': T.pen = false; break;
+        case 'farbe': T.color = f.c; break;
+        case 'dicke': T.size = Math.max(0.5, num(evalField(f.n))); break;
+        case 'loeschen': ctx.clearRect(0, 0, W, H); break;
+        case 'setze': needVar(f.v); vals[f.v] = evalField(f.n); break;
+        case 'zufallvar': needVar(f.v); vals[f.v] = FUNCS.zufall.f(num(evalField(f.a)), num(evalField(f.b))); break;
+        case 'aendere': needVar(f.v); vals[f.v] = num(f.v in vals ? vals[f.v] : 0) + (f.m === 'verringere' ? -1 : 1) * num(evalField(f.n)); break;
+        case 'sagevar': { needVar(f.v); const v = f.v in vals ? vals[f.v] : 0; outputs.push(typeof v === 'number' ? String(round2(v)) : String(v)); break; }
+        case 'sage': { const v = evalText(f.s); outputs.push(typeof v === 'number' ? String(round2(v)) : String(v)); break; }
+        case 'frage': { needVar(f.v); const a = inp.length ? String(inp.shift()) : ''; vals[f.v] = isNumStr(a) ? num(a) : a; break; }
+        case 'wiederhole': { const n = Math.floor(num(evalField(f.n))); for (let i = 0; i < n; i++) { seq(b.body); if (++ops > LIMIT) throw tooLong; } break; }
+        case 'fortlaufend': for (;;) { seq(b.body); if (++ops > LIMIT) throw tooLong; }
+        case 'bis': while (!cnd(b)) { seq(b.body); if (++ops > LIMIT) throw tooLong; } break;
+        case 'falls': if (cnd(b)) seq(b.body); break;
+        case 'fallssonst': seq(cnd(b) ? b.body : b.body2); break;
+      }
+    } catch (e) { if (e && e.msg) throw e; throw { blockId: b.id, msg: (e && e.message) || String(e) }; }
+  }
+  try { for (const s of scripts) seq(s); return { outputs }; }
+  catch (e) { return { outputs, error: e.msg, blockId: e.blockId }; }
+  finally { T = saved.T; vals = saved.vals; dctx = saved.dctx; project.vars = saved.pv; }
+}
+function offCtx() { const c = document.createElement('canvas'); c.width = W; c.height = H; return c.getContext('2d', { willReadFrequently: true }); }
+function inkMask(ctx) {
+  const d = ctx.getImageData(0, 0, W, H).data, m = new Uint8Array(W * H); let c = 0;
+  for (let i = 0; i < W * H; i++) if (d[i * 4 + 3] > 50) { m[i] = 1; c++; }
+  return { m, c };
+}
+function coverage(A, B, r) {   // Anteil der Punkte von A, die in der Nähe einer Linie von B liegen
+  if (!A.c) return 1;
+  let hit = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (!A.m[y * W + x]) continue;
+    let ok = false;
+    for (let dy = -r; dy <= r && !ok; dy++) {
+      const yy = y + dy; if (yy < 0 || yy >= H) continue;
+      for (let dx = -r; dx <= r; dx++) { const xx = x + dx; if (xx >= 0 && xx < W && B.m[yy * W + xx]) { ok = true; break; } }
+    }
+    if (ok) hit++;
+  }
+  return hit / A.c;
+}
+function goalThumb(ctx) {   // Zielbild auf die Zeichnung zuschneiden, Startpunkt markieren
+  const d = ctx.getImageData(0, 0, W, H).data;
+  let x0 = W / 2, y0 = H / 2, x1 = W / 2, y1 = H / 2;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 50) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const pad = 18; let w = x1 - x0 + 2 * pad, h = y1 - y0 + 2 * pad;
+  if (w < 160) { x0 -= (160 - w) / 2; w = 160; }
+  if (h < 100) { y0 -= (100 - h) / 2; h = 100; }
+  const c = document.createElement('canvas'), sc = 2; c.width = w * sc; c.height = h * sc;
+  const g = c.getContext('2d'); g.scale(sc, sc);
+  g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+  g.drawImage(ctx.canvas, x0 - pad, y0 - pad, w, h, 0, 0, w, h);
+  const sx = W / 2 - (x0 - pad), sy = H / 2 - (y0 - pad);
+  g.fillStyle = '#16a34a'; g.beginPath(); g.arc(sx, sy, 4, 0, 7); g.fill();
+  g.font = '600 10px Segoe UI, Arial'; g.fillText('Start', sx + 6, sy + 12);
+  return c.toDataURL();
+}
+function solutionImage(t, inputs) {
+  const c = offCtx(); runSync([t.sol()], t.vars || [], inputs, c); return c;
+}
+
+// ---- Panel
+let taskIdx = -1, hintStep = 0, showGoal = true;
+let solved = new Set();
+try { solved = new Set(JSON.parse(localStorage.getItem('blockprog-geloest') || '[]')); } catch {}
+const saveSolved = () => { try { localStorage.setItem('blockprog-geloest', JSON.stringify([...solved])); } catch {} };
+
+function toggleTasks(force) {
+  const p = $('taskPanel'), open = force ?? !p.classList.contains('open');
+  p.classList.toggle('open', open); $('btnTasks').classList.toggle('on', open);
+  if (open) renderTasks(); else drawGoal(null);
+}
+function drawGoal(t) {
+  const g = $('goal').getContext('2d');
+  g.clearRect(0, 0, 960, 720);
+  if (!t || t.check !== 'draw' || !showGoal) return;
+  const c = solutionImage(t, (t.tests || [[]])[0]);
+  g.globalAlpha = 0.22; g.drawImage(c.canvas, 0, 0, 960, 720); g.globalAlpha = 1;
+}
+function renderTasks() {
+  const p = $('taskPanel');
+  if (taskIdx < 0) {
+    drawGoal(null);
+    const done = TASKS.filter(t => solved.has(t.id)).length;
+    let h = `<div class="tp-head"><span class="grow">🎯 Aufgaben</span><button class="tp-x" id="tpClose" title="Schließen">×</button></div>
+      <div style="font-size:12px;color:#475569">${done} von ${TASKS.length} gelöst</div>
+      <div class="tp-progress"><div style="width:${done / TASKS.length * 100}%"></div></div>`;
+    let lvl = 0;
+    TASKS.forEach((t, i) => {
+      if (t.level !== lvl) { lvl = t.level; h += `<div class="tp-lvl">Stufe ${lvl} · ${LEVELS[lvl]} ${'★'.repeat(lvl)}</div>`; }
+      h += `<button class="tp-item${solved.has(t.id) ? ' done' : ''}" data-i="${i}"><span class="ck">${solved.has(t.id) ? '✓' : ''}</span>${i + 1}. ${esc(t.title)}</button>`;
+    });
+    h += `<p style="margin-top:10px;font-size:12px;color:#64748b">Der Fortschritt wird in diesem Browser gespeichert. <a href="#" id="tpResetAll">Zurücksetzen</a></p>`;
+    p.innerHTML = h;
+    p.querySelectorAll('.tp-item').forEach(b => b.onclick = () => openTask(+b.dataset.i));
+    $('tpResetAll').onclick = e => { e.preventDefault(); if (confirm('Alle Häkchen entfernen?')) { solved.clear(); saveSolved(); renderTasks(); } };
+  } else {
+    const t = TASKS[taskIdx], inputs = (t.tests || [[]])[0];
+    let goal;
+    if (t.check === 'draw') {
+      const img = goalThumb(solutionImage(t, inputs));
+      goal = `<div class="cap">Ziel${inputs.length ? ` (bei Eingabe ${inputs.join(', ')})` : ''}:</div><img src="${img}" alt="Zielbild">
+        <label style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12.5px"><input type="checkbox" id="tpShow" ${showGoal ? 'checked' : ''}> Ziel blass auf der Bühne zeigen</label>`;
+    } else {
+      const out = runSync([t.sol()], t.vars || [], inputs, offCtx()).outputs;
+      goal = `<div class="cap">So soll es aussehen${inputs.length ? ` – bei Eingabe ${inputs.map(esc).join(', ')}` : ''}:</div><pre>${out.map(esc).join('\n')}</pre>`;
+    }
+    p.innerHTML = `<div class="tp-head"><button id="tpBack">← Alle Aufgaben</button><span class="grow"></span><button class="tp-x" id="tpClose" title="Schließen">×</button></div>
+      <span class="tp-badge">Stufe ${t.level} · ${LEVELS[t.level]} ${'★'.repeat(t.level)}</span> ${solved.has(t.id) ? '<span class="tp-badge" style="background:#dcfce7;color:#166534">✓ gelöst</span>' : ''}
+      <h3>${taskIdx + 1}. ${esc(t.title)}</h3>
+      <p>${t.text}</p>
+      <div class="tp-goal">${goal}</div>
+      <div class="tp-btns"><button class="run" id="tpCheck">✔ Überprüfen</button><button id="tpHint">💡 Tipp</button><button id="tpEmpty" title="Arbeitsfläche leeren">🆕 Leer beginnen</button></div>
+      <div id="tpHints"></div><div id="tpFeedback"></div>
+      <div class="tp-foot"><button id="tpSol">Lösung zeigen</button><span>${taskIdx > 0 ? '<button id="tpPrev">←</button> ' : ''}${taskIdx < TASKS.length - 1 ? '<button id="tpNext">Nächste →</button>' : ''}</span></div>`;
+    renderHints();
+    $('tpBack').onclick = () => { taskIdx = -1; renderTasks(); };
+    $('tpCheck').onclick = () => checkTask(t);
+    $('tpHint').onclick = () => { if (hintStep < t.hints.length) hintStep++; renderHints(); };
+    $('tpEmpty').onclick = () => {
+      if (project.scripts.some(s => s.blocks.length > 1) && !confirm('Arbeitsfläche leeren? (Rückgängig ist möglich.)')) return;
+      stopAll(); project.title = t.title; project.scripts = [S(40, 30, [B('start')])];
+      fullRender(); updatePython(true); commit();
+    };
+    $('tpSol').onclick = () => {
+      if (!confirm('Lösung wirklich anzeigen? Dein Programm wird ersetzt (mit ↶ kannst du zurück).')) return;
+      stopAll(); project.title = t.title;
+      for (const v of (t.vars || [])) if (!project.vars.includes(v)) project.vars.push(v);
+      project.scripts = [S(40, 30, [B('start'), ...t.sol()])];
+      fullRender(); updatePython(true); commit();
+    };
+    if ($('tpPrev')) $('tpPrev').onclick = () => openTask(taskIdx - 1);
+    if ($('tpNext')) $('tpNext').onclick = () => openTask(taskIdx + 1);
+    if ($('tpShow')) $('tpShow').onchange = e => { showGoal = e.target.checked; drawGoal(t); };
+    drawGoal(t);
+  }
+  $('tpClose').onclick = () => toggleTasks(false);
+}
+function renderHints() {
+  const t = TASKS[taskIdx], el = $('tpHints'); if (!el) return;
+  el.innerHTML = t.hints.slice(0, hintStep).map((h, i) => `<div><b>Tipp ${i + 1}:</b> ${h}</div>`).join('');
+  $('tpHint').disabled = hintStep >= t.hints.length;
+  $('tpHint').textContent = hintStep >= t.hints.length ? '💡 Keine weiteren Tipps' : `💡 Tipp (${hintStep + 1}/${t.hints.length})`;
+}
+function openTask(i) { taskIdx = i; hintStep = 0; renderTasks(); $('taskPanel').scrollTop = 0; }
+function feedback(cls, html) { $('tpFeedback').innerHTML = `<div class="${cls}">${html}</div>`; }
+
+function checkTask(t) {
+  commit();
+  document.querySelectorAll('.blk.err').forEach(x => x.classList.remove('err'));
+  const starts = project.scripts.filter(s => s.blocks[0] && s.blocks[0].type === 'start').map(s => s.blocks.slice(1));
+  if (!starts.length) return feedback('bad', 'Es fehlt der Block „Wenn ▶ Start geklickt“ (Reiter „Ereignisse“).');
+  if (!starts.some(s => s.length)) return feedback('bad', 'Unter „Wenn ▶ Start geklickt“ hängen noch keine Blöcke.');
+  const tests = t.tests || [[]];
+  const showErr = r => { const el = blockEls.get(r.blockId); if (el) el.classList.add('err'); return feedback('bad', '⚠ Fehler im Programm: ' + esc(r.error)); };
+  for (const inputs of tests) {
+    const bei = inputs.length ? ` (getestet mit der Eingabe ${inputs.map(esc).join(', ')})` : '';
+    if (t.check === 'draw') {
+      const goal = solutionImage(t, inputs), mine = offCtx();
+      const r = runSync(starts, project.vars, inputs, mine);
+      if (r.error) return showErr(r);
+      const G = inkMask(goal), M = inkMask(mine);
+      if (!M.c) return feedback('bad', 'Es wurde noch nichts gezeichnet. Ist der Stift unten?' + bei);
+      const missing = coverage(G, M, 4) < 0.96, extra = coverage(M, G, 4) < 0.96;
+      if (missing || extra) {
+        let msg = missing && extra ? 'Deine Zeichnung sieht noch anders aus als das Ziel.'
+          : missing ? 'Es fehlen noch Linien – oder sie sind zu kurz.' : 'Du hast Linien gezeichnet, die im Ziel nicht vorkommen – oder sie sind zu lang.';
+        return feedback('bad', msg + bei + '<br><small>Tipp: Starte dein Programm und vergleiche es mit dem blassen Ziel auf der Bühne.</small>');
+      }
+    } else {
+      const exp = runSync([t.sol()], t.vars || [], inputs, offCtx()).outputs;
+      const r = runSync(starts, project.vars, inputs, offCtx());
+      if (r.error) return showErr(r);
+      if (JSON.stringify(exp) !== JSON.stringify(r.outputs)) {
+        const list = a => a.length ? a.map(esc).join(', ') : '(nichts)';
+        return feedback('bad', `Die Ausgabe stimmt noch nicht${bei}.<br><b>Erwartet:</b> ${list(exp)}<br><b>Dein Programm:</b> ${list(r.outputs)}`);
+      }
+    }
+  }
+  const used = new Set(); project.scripts.forEach(s => walkAll(s.blocks, b => used.add(b.type)));
+  for (const rq of (t.req || [])) if (!rq.any.some(x => used.has(x))) return feedback('warn', '👍 ' + rq.msg);
+  const first = !solved.has(t.id);
+  solved.add(t.id); saveSolved();
+  feedback('ok', `🎉 Richtig gelöst!${tests.length > 1 ? ' Alle Tests bestanden.' : ''}${taskIdx < TASKS.length - 1 ? ' Weiter mit der nächsten Aufgabe →' : ' Du hast alle Aufgaben geschafft!'}`);
+  if (first) { const b = $('taskPanel').querySelector('.tp-badge'); if (b) b.insertAdjacentHTML('afterend', ' <span class="tp-badge" style="background:#dcfce7;color:#166534">✓ gelöst</span>'); }
+}
+$('btnTasks').onclick = () => toggleTasks();
+
+/* ================= PAP-Ansicht (nur ansehen) ================= */
+let view = 'py';
+const PAP_FILL = { terminal: '#fce7f3', process: '#dbeafe', decision: '#fef3c7', io: '#dcfce7', connector: '#e0f2fe' };
+const PDIRS = { top: [0, -1], bottom: [0, 1], left: [-1, 0], right: [1, 0] };
+function papRoute(e, byId) {   // wie im PAP-Editor
+  const a = byId[e.from], b = byId[e.to];
+  const pp = (n, p) => ({ x: n.x + PDIRS[p][0] * n.w / 2, y: n.y + PDIRS[p][1] * n.h / 2 });
+  const s = pp(a, e.fromPort), t = pp(b, e.toPort), d1 = PDIRS[e.fromPort], d2 = PDIRS[e.toPort], L = 20;
+  const p = { x: s.x + d1[0] * L, y: s.y + d1[1] * L }, q = { x: t.x + d2[0] * L, y: t.y + d2[1] * L };
+  const pts = [s, p], h1 = d1[1] === 0, h2 = d2[1] === 0;
+  if (h1 && h2) { let mx = (p.x + q.x) / 2; if (e.fromPort === e.toPort) mx = d1[0] < 0 ? Math.min(p.x, q.x) : Math.max(p.x, q.x); pts.push({ x: mx, y: p.y }, { x: mx, y: q.y }); }
+  else if (!h1 && !h2) { let my = (p.y + q.y) / 2; if (e.fromPort === e.toPort) my = d1[1] < 0 ? Math.min(p.y, q.y) : Math.max(p.y, q.y); pts.push({ x: p.x, y: my }, { x: q.x, y: my }); }
+  else if (h1) pts.push({ x: q.x, y: p.y }); else pts.push({ x: p.x, y: q.y });
+  pts.push(q, t);
+  const out = [];
+  for (const pt of pts) { const l = out[out.length - 1]; if (l && Math.abs(l.x - pt.x) < .5 && Math.abs(l.y - pt.y) < .5) continue; out.push(pt); }
+  for (let i = out.length - 2; i > 0; i--) { const A = out[i - 1], B2 = out[i], C = out[i + 1]; if ((Math.abs(A.x - B2.x) < .5 && Math.abs(B2.x - C.x) < .5) || (Math.abs(A.y - B2.y) < .5 && Math.abs(B2.y - C.y) < .5)) out.splice(i, 1); }
+  return { pts: out, s, d1 };
+}
+function papShape(n) {
+  const w = n.w, h = n.h, x = -w / 2, y = -h / 2, st = `fill="${PAP_FILL[n.type] || '#fff'}" stroke="#1f2937" stroke-width="2"`;
+  switch (n.type) {
+    case 'terminal': return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" ${st}/>`;
+    case 'process': return `<rect x="${x}" y="${y}" width="${w}" height="${h}" ${st}/>`;
+    case 'decision': return `<polygon points="0,${y} ${w / 2},0 0,${h / 2} ${x},0" ${st}/>`;
+    case 'io': { const k = Math.min(18, w / 6); return `<polygon points="${x + k},${y} ${x + w},${y} ${x + w - k},${y + h} ${x},${y + h}" ${st}/>`; }
+    case 'connector': return `<circle cx="0" cy="0" r="${w / 2}" ${st}/>`;
+  }
+  return '';
+}
+function updatePap() {
+  if (view !== 'pap') return;
+  const box = $('papView'), st = box.scrollTop;
+  if (!project.scripts.some(s => s.blocks[0] && s.blocks[0].type === 'start')) {
+    box.innerHTML = '<div class="empty">Hier erscheint der Programmablaufplan,<br>sobald es einen Block „Wenn ▶ Start geklickt“ gibt.</div>'; return;
+  }
+  const pap = buildPap(), nodes = pap._full, byId = {};
+  for (const n of nodes) byId[n.id] = n;
+  let edgesSvg = '', x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const grow = (x, y) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); };
+  for (const n of nodes) { grow(n.x - n.w / 2, n.y - n.h / 2); grow(n.x + n.w / 2, n.y + n.h / 2); }
+  for (const e of pap.edges) {
+    const r = papRoute(e, byId); r.pts.forEach(p => grow(p.x, p.y));
+    edgesSvg += `<path d="M${r.pts.map(p => `${p.x},${p.y}`).join(' L')}" fill="none" stroke="#1f2937" stroke-width="2" marker-end="url(#papArrow)"/>`;
+    if (e.label) {
+      const [dx, dy] = r.d1;
+      const lp = dy !== 0 ? { x: r.s.x + 8, y: r.s.y + dy * 16 + 4, a: 'start' } : { x: r.s.x + dx * 10, y: r.s.y - 8, a: dx > 0 ? 'start' : 'end' };
+      grow(lp.x + (lp.a === 'end' ? -30 : 30), lp.y);
+      edgesSvg += `<text x="${lp.x}" y="${lp.y}" text-anchor="${lp.a}" font-family="Arial, sans-serif" font-size="13" font-style="italic" fill="#1f2937" stroke="#fff" stroke-width="4" paint-order="stroke">${esc(e.label)}</text>`;
+    }
+  }
+  let nodesSvg = '';
+  for (const n of nodes) {
+    const lines = n.text ? n.text.split('\n') : [];
+    const t = lines.map((l, i) => `<text x="0" y="${(i - (lines.length - 1) / 2) * 18 + 5}" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#111827">${esc(l)}</text>`).join('');
+    nodesSvg += `<g class="pnode" data-b="${n.b || ''}" transform="translate(${n.x},${n.y})">${papShape(n)}${t}</g>`;
+  }
+  const m = 24, W2 = x1 - x0 + 2 * m, H2 = y1 - y0 + 2 * m;
+  papDims = { W: W2, H: H2 };
+  box.innerHTML = `<div class="note"><span class="grow">Nur Ansicht – bearbeiten: „↗ Im PAP-Editor öffnen“</span>
+      <button data-z="fit" title="Ganzen Plan ins Fenster einpassen">⤢ Ganz</button><button data-z="-" title="Verkleinern">−</button><span id="papPct"></span><button data-z="+" title="Vergrößern">+</button><button data-z="1" title="Originalgröße">100 %</button></div>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0 - m} ${y0 - m} ${W2} ${H2}">
+    <defs><marker id="papArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2937"/></marker></defs>
+    ${edgesSvg}${nodesSvg}</svg>`;
+  applyPapZoom();
+  box.scrollTop = st;
+}
+let papZoom = 'fit', papDims = null;
+const ZSTEPS = [0.25, 0.33, 0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
+function papFit() {
+  const box = $('papView'), note = box.querySelector('.note');
+  return Math.min((box.clientWidth - 16) / papDims.W, (box.clientHeight - (note ? note.offsetHeight : 0) - 12) / papDims.H);
+}
+function papEffZoom() { return papZoom === 'fit' ? papFit() : papZoom; }
+function applyPapZoom() {
+  const box = $('papView'), svg = box.querySelector('svg'); if (!svg || !papDims) return;
+  const z = clamp(papEffZoom(), 0.1, 3);
+  svg.style.width = Math.round(papDims.W * z) + 'px'; svg.style.height = Math.round(papDims.H * z) + 'px';
+  $('papPct').textContent = Math.round(z * 100) + ' %';
+  box.querySelectorAll('.note [data-z]').forEach(b => b.classList.toggle('on', (b.dataset.z === 'fit' && papZoom === 'fit') || (b.dataset.z === '1' && papZoom === 1)));
+}
+function setPapZoom(z, anchor) {
+  const box = $('papView'), old = clamp(papEffZoom(), 0.1, 3);
+  papZoom = z === 'fit' ? 'fit' : clamp(z, 0.1, 3);
+  const r = box.getBoundingClientRect(), ax = anchor ? anchor.x - r.left : box.clientWidth / 2, ay = anchor ? anchor.y - r.top : box.clientHeight / 2;
+  const fx = (box.scrollLeft + ax) / old, fy = (box.scrollTop + ay) / old;
+  applyPapZoom();
+  const nz = clamp(papEffZoom(), 0.1, 3);
+  box.scrollLeft = fx * nz - ax; box.scrollTop = fy * nz - ay;
+}
+$('papView').addEventListener('click', e => {
+  const b = e.target.closest('[data-z]'); if (!b) return;
+  const z = b.dataset.z, cur = papEffZoom();
+  if (z === 'fit') setPapZoom('fit');
+  else if (z === '1') setPapZoom(1);
+  else if (z === '+') setPapZoom(ZSTEPS.find(s => s > cur + 0.01) ?? 3);
+  else setPapZoom([...ZSTEPS].reverse().find(s => s < cur - 0.01) ?? 0.1);
+});
+$('papView').addEventListener('wheel', e => {
+  if (!e.ctrlKey && !e.metaKey) return;
+  e.preventDefault();
+  setPapZoom(papEffZoom() * Math.exp(-e.deltaY * 0.003), { x: e.clientX, y: e.clientY });
+}, { passive: false });
+function papMark(blockId, cls) {
+  const box = $('papView');
+  box.querySelectorAll('.pnode.' + cls).forEach(g => g.classList.remove(cls));
+  if (!blockId) return;
+  const g = box.querySelector(`.pnode[data-b="${blockId}"]`);
+  if (!g) return;
+  g.classList.add(cls);
+  const r = g.getBoundingClientRect(), br = box.getBoundingClientRect();
+  if (r.top < br.top + 24 || r.bottom > br.bottom) box.scrollTop += r.top - br.top - box.clientHeight / 3;
+}
+function setView(v) {
+  view = v;
+  document.querySelectorAll('.vtoggle .vt').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  $('pyWrap').hidden = v !== 'py'; $('pyStatus').hidden = v !== 'py'; $('btnCopy').hidden = v !== 'py';
+  $('papView').hidden = v !== 'pap'; $('btnPapOpen').hidden = v !== 'pap'; $('btnPapSave').hidden = v !== 'pap';
+  if (v === 'pap') updatePap();
+}
+document.querySelectorAll('.vtoggle .vt').forEach(b => b.onclick = () => setView(b.dataset.view));
+$('btnPapOpen').onclick = () => openInPapEditor();
+$('btnPapSave').onclick = () => exportPap();
+function openInPapEditor() {
+  if (!project.scripts.some(s => s.blocks[0] && s.blocks[0].type === 'start')) return toast('Es fehlt der Block „Wenn ▶ Start geklickt“.');
+  const pap = buildPap(); delete pap._full;
+  let bin = ''; new TextEncoder().encode(JSON.stringify(pap)).forEach(b => { bin += String.fromCharCode(b); });
+  const w = window.open('PAP-Editor.html#pap=' + encodeURIComponent(btoa(bin)), '_blank');
+  if (!w) toast('Der Browser hat das neue Fenster blockiert – bitte Pop-ups erlauben oder „💾“ zum Speichern nutzen.');
+}
+new ResizeObserver(() => { if (view === 'pap') updatePap(); }).observe($('side'));
+
+/* ================= Layout: verschiebbar & zuklappbar ================= */
+const LAYOUT_KEY = 'blockprog-layout';
+const LAY_DEF = { palW: 280, sideW: null, stageH: null, pal: true, side: true, stage: true };
+let lay = { ...LAY_DEF };
+try { Object.assign(lay, JSON.parse(localStorage.getItem(LAYOUT_KEY) || '{}')); } catch {}
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const sideWidth = () => lay.sideW ?? clamp(Math.round(innerWidth * 0.4), 380, innerWidth - lay.palW - 260);
+const stageHeight = () => lay.stageH ?? Math.round(sideWidth() * 0.6 * 0.75);
+function applyLayout() {
+  document.body.style.gridTemplateColumns = `${lay.pal ? lay.palW : 0}px 8px minmax(200px, 1fr) 8px ${lay.side ? sideWidth() : 0}px`;
+  $('palette').hidden = !lay.pal; $('side').hidden = !lay.side;
+  const sw = sideWidth(), maxH = Math.max(120, Math.min(($('side').clientHeight || innerHeight) - 180, (sw - 140) * 0.75));
+  $('stageRow').style.height = clamp(stageHeight(), 100, maxH) + 'px';
+  $('stageRow').hidden = !lay.stage;
+  $('tglPal').textContent = lay.pal ? '◀' : '▶';
+  $('tglSide').textContent = lay.side ? '▶' : '◀';
+  $('tglStage').textContent = lay.stage ? '▼' : '▲';
+  try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(lay)); } catch {}
+}
+function gutterDrag(gut, onMove, cls) {
+  gut.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.target.closest('button')) return;
+    e.preventDefault(); gut.setPointerCapture(e.pointerId);
+    gut.classList.add('active'); document.body.classList.add('resizing', cls);
+    const move = ev => { onMove(ev); applyLayout(); };
+    const up = () => { gut.classList.remove('active'); document.body.classList.remove('resizing', cls); gut.removeEventListener('pointermove', move); gut.removeEventListener('pointerup', up); gut.removeEventListener('pointercancel', up); };
+    gut.addEventListener('pointermove', move); gut.addEventListener('pointerup', up); gut.addEventListener('pointercancel', up);
+  });
+}
+gutterDrag($('gutPal'), e => { lay.pal = true; lay.palW = clamp(Math.round(e.clientX - 4), 170, 480); }, 'col');
+gutterDrag($('gutSide'), e => { lay.side = true; lay.sideW = clamp(Math.round(innerWidth - e.clientX - 4), 300, innerWidth - (lay.pal ? lay.palW : 0) - 260); }, 'col');
+gutterDrag($('gutStage'), e => { lay.stage = true; lay.stageH = Math.round($('side').getBoundingClientRect().bottom - e.clientY - 4); }, 'row');
+$('tglPal').onclick = () => { lay.pal = !lay.pal; applyLayout(); };
+$('tglSide').onclick = () => { lay.side = !lay.side; applyLayout(); };
+$('tglStage').onclick = () => { lay.stage = !lay.stage; applyLayout(); };
+$('gutPal').ondblclick = e => { if (!e.target.closest('button')) { lay.palW = LAY_DEF.palW; lay.pal = true; applyLayout(); } };
+$('gutSide').ondblclick = e => { if (!e.target.closest('button')) { lay.sideW = null; lay.side = true; applyLayout(); } };
+$('gutStage').ondblclick = e => { if (!e.target.closest('button')) { lay.stageH = null; lay.stage = true; applyLayout(); } };
+addEventListener('resize', applyLayout);
+applyLayout();
+
+/* ================= Sonstiges ================= */
+let toastTimer;
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2400); }
+
+function tidy() {
+  let y = 20;
+  const els = [...$('wsInner').children];
+  const pairs = project.scripts.map((s, i) => [s, els[i]]).sort((a, b) => a[0].y - b[0].y || a[0].x - b[0].x);
+  for (const [s, el] of pairs) { s.x = 30; s.y = y; y += el.offsetHeight + 30; }
+  project.scripts = pairs.map(p => p[0]);
+  renderWorkspace(); commit();
+}
+
+function exportPng() {
+  const c = document.createElement('canvas'); c.width = 960; c.height = 720;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 960, 720); x.drawImage($('draw'), 0, 0);
+  c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fileName('.png'); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
+}
+
+function exampleProject(name) {
+  project = { title: name, vars: [], scripts: [] };
+  const ex = EXAMPLES[name]();
+  return { title: name, ...ex };
+}
+
+// Ereignisse
+$('btnRun').onclick = () => { $('pyEd').blur(); runAll(); };
+$('btnStop').onclick = stopAll;
+$('btnNew').onclick = () => {
+  if (!confirm('Neues, leeres Programm beginnen? (Das aktuelle wird ersetzt.)')) return;
+  stopAll(); resetTurtle();
+  project = { title: 'Mein Programm', vars: ['zahl'], scripts: [] };
+  project.scripts.push(S(40, 30, [B('start')]));
+  fullRender(); updatePython(true); commit();
+};
+for (const name of Object.keys(EXAMPLES)) $('examples').add(new Option(name, name));
+$('examples').onchange = e => {
+  const name = e.target.value; e.target.value = '';
+  if (!name) return;
+  if (project.scripts.some(s => s.blocks.length > 1) && !confirm(`Beispiel „${name}“ laden? Das aktuelle Programm wird ersetzt (Rückgängig ist möglich).`)) return;
+  stopAll(); resetTurtle();
+  project = exampleProject(name);
+  fullRender(); updatePython(true); commit();
+};
+$('btnUndo').onclick = undo;
+$('btnMenu').onclick = e => { e.stopPropagation(); $('menuList').classList.toggle('open'); };
+$('menuList').addEventListener('click', () => $('menuList').classList.remove('open'));
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.menu')) $('menuList').classList.remove('open'); }, true);
+$('btnTidy').onclick = tidy;
+$('btnSave').onclick = () => { commit(); download(fileName('.json'), JSON.stringify({ app: 'Blockprogrammierung', version: 1, ...project }, null, 1), 'application/json'); };
+$('btnOpen').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { stopAll(); loadProject(JSON.parse(await f.text())); toast('Programm geladen'); } catch (err) { alert('Datei konnte nicht geladen werden: ' + err.message); }
+};
+$('btnPy').onclick = () => download(fileName('.py'), $('pyEd').value, 'text/x-python');
+$('btnPng').onclick = exportPng;
+$('btnPap').onclick = exportPap;
+$('btnPapGo').onclick = () => openInPapEditor();
+$('btnCopy').onclick = async () => { try { await navigator.clipboard.writeText($('pyEd').value); toast('Python-Code kopiert'); } catch { $('pyEd').select(); document.execCommand('copy'); toast('Python-Code kopiert'); } };
+$('title').oninput = () => changed(false);
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+const ed = $('pyEd');
+ed.addEventListener('input', onPyInput);
+ed.addEventListener('scroll', syncScroll);
+ed.addEventListener('blur', () => {
+  clearTimeout(pyTimer);
+  if (!pyInSync) applyPython();
+  if (!$('pyStatus').classList.contains('bad')) { updatePython(true); }
+});
+ed.addEventListener('keydown', e => {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const s = ed.selectionStart, en = ed.selectionEnd, v = ed.value;
+    if (e.shiftKey) {
+      const ls = v.lastIndexOf('\n', s - 1) + 1;
+      const rm = v.slice(ls, ls + 4).match(/^ {1,4}/);
+      if (rm) { ed.value = v.slice(0, ls) + v.slice(ls + rm[0].length); ed.selectionStart = ed.selectionEnd = Math.max(ls, s - rm[0].length); }
+    } else { ed.value = v.slice(0, s) + '    ' + v.slice(en); ed.selectionStart = ed.selectionEnd = s + 4; }
+    onPyInput();
+  } else if (e.key === 'Enter') {
+    // Einrückung übernehmen, nach ":" eine Stufe mehr
+    e.preventDefault();
+    const s = ed.selectionStart, v = ed.value;
+    const ls = v.lastIndexOf('\n', s - 1) + 1, line = v.slice(ls, s);
+    let ind = line.match(/^ */)[0];
+    if (/:\s*$/.test(stripComment(line))) ind += '    ';
+    ed.value = v.slice(0, s) + '\n' + ind + v.slice(ed.selectionEnd);
+    ed.selectionStart = ed.selectionEnd = s + 1 + ind.length;
+    onPyInput();
+  }
+});
+document.addEventListener('keydown', e => {
+  const inField = e.target.closest && e.target.closest('input,textarea,select');
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !inField) { e.preventDefault(); undo(); }
+  if (e.key === 'Escape') { hideCtx(); selectBlock(null); }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && !inField && selId) { e.preventDefault(); deleteBlock(selId); }
+});
+document.addEventListener('click', e => { if (!e.target.closest('#ctx')) hideCtx(); });
+
+/* ================= Start ================= */
+(function init() {
+  let loaded = false;
+  try {
+    const s = localStorage.getItem(LS_KEY);
+    if (s) { project = { vars: [], scripts: [] }; loadProject(JSON.parse(s)); loaded = true; }
+  } catch {}
+  if (!loaded) { project = exampleProject('Quadrat'); project.title = 'Mein Programm'; fullRender(); updatePython(true); commit(); }
+  resetTurtle();
+})();
+</script>
+</body>
+</html>

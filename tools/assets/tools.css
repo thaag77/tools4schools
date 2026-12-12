@@ -1,0 +1,14 @@
+/* Tools – Kachel-Übersicht und Einbettung */
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1.5rem 0}
+.tools-kachel{display:flex;flex-direction:column;gap:.5rem;padding:1.3rem 1.2rem;background:#faf8f3;
+  border:1px solid #d9d4c8;border-radius:4px;color:#1e1d1b !important;text-decoration:none !important;box-shadow:none}
+.tools-kachel:hover{border-color:#1e1d1b}
+.tools-kachel:focus-visible{outline:2px solid #9e2a22;outline-offset:2px}
+.tools-icon{width:44px;height:44px;border-radius:4px;color:#ece8df;display:grid;place-items:center;font-size:1.3rem;font-weight:700;line-height:1}
+.tools-name{font-size:1.1rem;font-weight:600;margin-top:.2rem}
+.tools-text{color:#77736b;font-size:.92rem;line-height:1.45}
+.tools-oeffnen{margin-top:auto;padding-top:.5rem;font-size:.9rem;font-weight:600}
+
+.tools-einbettung{margin:1.5rem 0}
+.tools-einbettung iframe{width:100%;border:1px solid #d9d4c8;border-radius:4px;display:block;background:#fff}
+.tools-vollbild{display:inline-block;margin-top:.4rem;font-size:.9rem}
