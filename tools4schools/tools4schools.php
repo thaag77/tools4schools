@@ -2,10 +2,10 @@
 /**
  * Plugin Name:       Tools4Schools
  * Description:       Stellt Unterrichts-Tools (Blockprogrammierung, PAP-Editor, Japanisch-Karteikasten, Englisch-Uhrzeiten …) bereit. Übersicht mit dem Shortcode [tools4schools] (oder [tools]), ein einzelnes Tool eingebettet mit [tool datei="…"].
- * Version:           1.4.0
+ * Version:           1.4.1
  * Requires at least: 5.8
  * Requires PHP:      7.4
- * Author:            Thomas
+ * Author:            Thomas Haag
  * Update URI:        https://github.com/thaag77/tools4schools
  * License:           GPL-2.0-or-later
  * Text Domain:       tools4schools
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'T4S_PLUGIN_VERSION', '1.4.0' );
+define( 'T4S_PLUGIN_VERSION', '1.4.1' );
 define( 'T4S_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'T4S_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
@@ -187,6 +187,7 @@ add_action( 'admin_menu', 't4s_admin_menue' );
 function t4s_admin_seite() {
 	$liste = t4s_liste();
 	echo '<div class="wrap"><h1>Tools4Schools</h1>';
+	echo '<p>Von Thomas Haag · Version ' . esc_html( T4S_PLUGIN_VERSION ) . '</p>';
 	printf(
 		'<p><strong>Eigene Startseite ohne Theme</strong> (ohne Menü, Kopfbereich und Slider): <a href="%1$s" target="_blank" rel="noopener">%1$s</a></p>',
 		esc_url( t4s_startseite_url() )
@@ -303,7 +304,7 @@ function t4s_update_details( $ergebnis, $aktion, $args ) {
 		'name'          => 'Tools4Schools',
 		'slug'          => 'tools4schools',
 		'version'       => ! empty( $release['version'] ) ? $release['version'] : T4S_PLUGIN_VERSION,
-		'author'        => 'Thomas',
+		'author'        => 'Thomas Haag',
 		'homepage'      => 'https://github.com/' . T4S_GITHUB_REPO,
 		'download_link' => ! empty( $release['paket'] ) ? $release['paket'] : '',
 		'last_updated'  => ! empty( $release['datum'] ) ? $release['datum'] : '',
@@ -442,7 +443,7 @@ function t4s_startseite_html() {
 <body>
 <header><div class="head"><h1>Tools4Schools</h1><div class="sub">Unterrichts-Tools – ein Tool auswählen, um es zu öffnen.</div></div></header>
 <main>' . $kacheln . '</main>
-<footer><a href="' . $home . '">← zurück zu ' . $site . '</a></footer>
+<footer><a href="' . $home . '">← zurück zu ' . $site . '</a> · Tools4Schools von Thomas Haag</footer>
 </body>
 </html>';
 }

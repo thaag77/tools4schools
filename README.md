@@ -7,3 +7,5 @@ Unterrichts-Tools für WordPress: Blockprogrammierung, PAP-Editor, Japanisch-Kar
 
 Installation: `tools4schools.zip` aus dem neuesten Release unter *Plugins → Plugin hochladen* installieren.
 Danach aktualisiert sich das Plugin über WordPress automatisch aus diesem Repository.
+
+Autor: Thomas Haag
