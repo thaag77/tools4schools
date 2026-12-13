@@ -47,7 +47,6 @@
     background:rgba(236,230,216,.12);color:#d7d2c6}
   nav.tabs button .mincho{font-size:1.1rem;margin-right:.4rem}
   nav.tabs button.on{background:var(--kinari);color:var(--sumi);font-weight:600}
-  nav.tabs button.gear{margin-left:auto;display:grid;place-items:center;padding:.55rem .8rem}
 
   main{max-width:1000px;margin:0 auto;padding:1.4rem 1.25rem 2rem}
   select,button{font:inherit;color:inherit}
@@ -240,6 +239,8 @@
   .who{margin-left:auto;display:flex;align-items:center;gap:.6rem;font-size:.88rem;color:#d7d2c6}
   .who small{opacity:.8;font-size:.78rem}
   .who button{font:inherit;background:transparent;color:#ece6d8;border:1px solid #4a5670;border-radius:4px;padding:.3rem .65rem;cursor:pointer}
+  .who .ico{display:grid;place-items:center;width:2.2rem;height:2.2rem;padding:0}
+  .who .ico.on{background:var(--kinari);color:var(--sumi);border-color:var(--kinari)}
   .who button:hover{border-color:#8792a8}
   .login{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:1rem;background:rgba(31,47,74,.92)}
   .lbox{width:min(380px,100%);background:var(--card);border:1px solid var(--line);border-top:5px solid var(--shu);border-radius:4px;padding:1.6rem 1.5rem;text-align:center}
@@ -316,7 +317,6 @@
     <button data-view="vocab"><span class="mincho">単語</span>Vokabeln</button>
     <button data-view="gram"><span class="mincho">文法</span>Grammatik</button>
     <button data-view="kana"><span class="mincho">仮名</span>Kana</button>
-    <button data-view="set" class="gear" title="Einstellungen" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.7 7.7 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.7 7.7 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.3 7.3 0 0 0 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
   </nav>
 </header>
 
@@ -1994,7 +1994,9 @@ const packPct = p => { const ix = packIdx(p); return ix.reduce((s,i)=>s+state.bo
 /* ================= Ansicht wechseln ================= */
 function setView(v){
   state.view = v; save();
+  if(v!=="set") state.lastView = v;
   document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on", b.dataset.view===v));
+  const g = $("gearbtn"); if(g) g.classList.toggle("on", v==="set");
   $("vocab").hidden = v!=="vocab";
   $("gram").hidden  = v!=="gram";
   $("kana").hidden  = v!=="kana";
@@ -2450,7 +2452,10 @@ async function startApp(p){
   try{ localStorage.setItem(AUTH, p); }catch(e){}
   state = load();
   const cloud = p==="owner" && SYNC;
-  $("who").innerHTML = `${cloud?`<small id="syncst" title="Abgleich mit dem Server">☁ lädt …</small>`:""}<span>${p==="owner" ? BESITZER_NAME : "Gast"}</span><button id="logout">Abmelden</button>`;
+  $("who").innerHTML = `${cloud?`<small id="syncst" title="Abgleich mit dem Server">☁ lädt …</small>`:""}<span>${p==="owner" ? BESITZER_NAME : "Gast"}</span>`+
+    `<button id="gearbtn" class="ico" title="Einstellungen" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.7 7.7 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.7 7.7 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.3 7.3 0 0 0 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>`+
+    `<button id="logout" class="ico" title="Abmelden" aria-label="Abmelden"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button>`;
+  $("gearbtn").onclick = ()=>setView(state.view==="set" ? (state.lastView||"vocab") : "set");
   $("logout").onclick = async ()=>{
     if(syncDirty) await pushNow();
     try{ localStorage.removeItem(AUTH); localStorage.removeItem(TOKEN); }catch(e){}
