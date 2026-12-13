@@ -10,7 +10,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Shoshin">
-<script>try{ if(localStorage.getItem("jp-theme")==="dark") document.documentElement.dataset.theme="dark"; }catch(e){}</script>
+<script>try{ const t = localStorage.getItem("jp-theme");
+  if(t==="dark" || (t!=="light" && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.dataset.theme="dark"; }catch(e){}</script>
 <style>
   :root{
     /* traditionelle japanische Farben */
@@ -283,7 +284,7 @@
   .seg button{border:none;background:var(--card);padding:.5rem .9rem;cursor:pointer;border-right:1px solid var(--line)}
   .seg button:last-child{border-right:none}
   .seg button.on{background:var(--ai);color:#ece6d8}
-  .themeseg button{display:flex;align-items:center;gap:.45rem;font:inherit;padding:.55rem 1.1rem}
+  .themeseg button{display:flex;align-items:center;gap:.4rem;font:inherit;padding:.55rem .9rem}
   .seg button .jp{font-size:.85em;opacity:.8}
   .kromt{display:flex;gap:.4rem;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:.45rem .7rem;cursor:pointer}
   .kromt input{accent-color:var(--shu)}
@@ -464,6 +465,7 @@
         <div class="setbox">
           <h3 class="sectitle">Darstellung</h3>
           <div class="seg themeseg" id="themeseg">
+            <button data-theme="auto" title="Automatisch – wie das Gerät"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg> Auto</button>
             <button data-theme="light" title="Hell"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg> Hell</button>
             <button data-theme="dark" title="Dunkel"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg> Dunkel</button>
           </div>
@@ -2511,6 +2513,9 @@ function mergeStates(loc, srv, srvTime){
   const done = new Set([...(loc.gram&&loc.gram.done||[]), ...(srv.gram&&srv.gram.done||[])]);
   m.gram = Object.assign({}, newer.gram, {done:[...done].sort((a,b)=>a-b)});
   m.updated = locT > srvT ? locT : srvT;
+  // Wo man gerade ist, bleibt pro Gerät (neues Gerät: Vokabeln, Paket 1)
+  m.pack = loc.pack || 0; m.view = loc.view || "vocab"; m.lastView = loc.lastView;
+  m.sessions = loc.sessions || {}; m.gram.cur = (loc.gram && loc.gram.cur) || 0;
   return m;
 }
 const progressKey = st => JSON.stringify([st.box, st.gram && st.gram.done, st.resets||{}]);
@@ -3046,17 +3051,21 @@ function renderSyncBox(){
     }catch(e){ $("npwmsg").textContent = "Server nicht erreichbar."; }
   };
 }
-function applyTheme(t){
-  const dark = t==="dark";
+const darkMQ = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+const themeChoice = ()=>{ try{ const t = localStorage.getItem("jp-theme"); return t==="light"||t==="dark" ? t : "auto"; }catch(e){ return "auto"; } };
+function applyTheme(){
+  const t = themeChoice();
+  const dark = t==="dark" || (t==="auto" && darkMQ && darkMQ.matches);
   if(dark) document.documentElement.dataset.theme = "dark"; else delete document.documentElement.dataset.theme;
   const m = document.querySelector('meta[name="theme-color"]'); if(m) m.content = dark ? "#0d131d" : "#1f2f4a";
-  document.querySelectorAll("#themeseg button").forEach(b=>b.classList.toggle("on", b.dataset.theme===(dark?"dark":"light")));
+  document.querySelectorAll("#themeseg button").forEach(b=>b.classList.toggle("on", b.dataset.theme===t));
 }
 document.querySelectorAll("#themeseg button").forEach(b=>b.onclick=()=>{
   try{ localStorage.setItem("jp-theme", b.dataset.theme); }catch(e){}
-  applyTheme(b.dataset.theme);
+  applyTheme();
 });
-applyTheme(document.documentElement.dataset.theme);
+if(darkMQ){ const f = ()=>{ if(themeChoice()==="auto") applyTheme(); }; darkMQ.addEventListener ? darkMQ.addEventListener("change", f) : darkMQ.addListener(f); }
+applyTheme();
 function renderSettings(){
   renderSyncBox();
   $("n5chk").checked = !!state.n5;
