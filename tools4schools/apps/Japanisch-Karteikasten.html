@@ -232,7 +232,9 @@
   .setbtn{padding:.6rem 1rem;border-radius:4px;border:1px solid var(--sumi);background:var(--card);cursor:pointer}
   .setbtn:hover{background:var(--card2)}
   .card.preview{cursor:default;width:100%;min-height:0;padding-top:3.6rem}
-  @media (max-width:760px){ .setwrap{grid-template-columns:1fr} }
+  /* schmal: eine Spalte, Vorschau direkt unter „Rückseite der Karte“ */
+  @media (max-width:760px){ .setwrap{display:flex;flex-direction:column;gap:0} .setcol{display:contents}
+    .setbox.prevbox{order:1} .setbox.late{order:2} }
 
   /* Beispielsatz & Eselsbrücke auf der Karte */
   .cex{margin:1rem auto 0;max-width:30rem;border-top:1px solid var(--line);padding-top:.75rem;text-align:center}
@@ -456,12 +458,12 @@
           <label class="setchk"><input type="checkbox" data-show="other"> Wort in der anderen Silbenschrift</label>
         </div>
 
-        <div class="setbox">
+        <div class="setbox late">
           <h3 class="sectitle">Abgleich zwischen Geräten</h3>
           <div id="syncbox"></div>
         </div>
 
-        <div class="setbox">
+        <div class="setbox late">
           <h3 class="sectitle">Fortschritt</h3>
           <p class="sethint" id="resethint"></p>
           <button id="reset" class="setbtn">Paket neu beginnen</button>
@@ -469,7 +471,7 @@
       </div>
 
       <div class="setcol">
-        <div class="setbox">
+        <div class="setbox prevbox">
           <h3 class="sectitle">Vorschau</h3>
           <div class="card flipped preview" id="preview"></div>
         </div>
