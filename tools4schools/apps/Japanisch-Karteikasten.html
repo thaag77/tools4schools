@@ -10,6 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ippon">
+<script>try{ if(localStorage.getItem("jp-theme")==="dark") document.documentElement.dataset.theme="dark"; }catch(e){}</script>
 <style>
   :root{
     /* traditionelle japanische Farben */
@@ -23,10 +24,23 @@
     --ai2:#2a3c5c;
     --shu:#a8402a;         /* 朱  Zinnoberrot */
     --b1:#f7f3ea; --b2:#c9a227; --b3:#3d6647; --b4:#5e4129; --b5:#151515;
+    --head:#1f2f4a; --head2:#2a3c5c;   /* Kopf mit Wellenmuster */
+    --field:#fff; --n5bg:#f3e1d6; --edge:rgba(0,0,0,.25); --track:rgba(0,0,0,.12);
+    --no:#9a5a4c; --yes:#4f7a5a; --link:var(--ai);
     --sans:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
     --mincho:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
     --gothic:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;
   }
+  /* 夜 Dunkler Modus für abends */
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --kinari:#131820; --card:#1d232d; --card2:#181d26; --sumi:#e4ded1; --muted:#9b968b; --line:#363e4b;
+    --ai:#3d5480; --ai2:#4a6290; --shu:#d9805f; --head:#0d131d; --head2:#172031;
+    --field:#141a22; --n5bg:#3b2a24; --edge:rgba(255,255,255,.28); --track:rgba(255,255,255,.12);
+    --no:#d6907f; --yes:#8cc19a; --link:#a9bce0;
+  }
+  :root[data-theme="dark"] body{background-image:none}
+  button{color:inherit}
   *{box-sizing:border-box}
   html,body{overflow-x:hidden}
   main{overflow-x:clip}
@@ -37,13 +51,13 @@
   .mincho{font-family:var(--mincho)}
 
   /* Kopf mit Seigaiha-Wellenmuster */
-  header{color:#ece6d8;background-color:var(--ai);
+  header{color:#ece6d8;background-color:var(--head);
     background-image:
-      radial-gradient(circle at 100% 150%, var(--ai) 24%, var(--ai2) 24%, var(--ai2) 28%, var(--ai) 28%, var(--ai) 36%, var(--ai2) 36%, var(--ai2) 40%, transparent 40%, transparent),
-      radial-gradient(circle at 0 150%, var(--ai) 24%, var(--ai2) 24%, var(--ai2) 28%, var(--ai) 28%, var(--ai) 36%, var(--ai2) 36%, var(--ai2) 40%, transparent 40%, transparent),
-      radial-gradient(circle at 50% 100%, var(--ai2) 10%, var(--ai) 10%, var(--ai) 23%, var(--ai2) 23%, var(--ai2) 30%, var(--ai) 30%, var(--ai) 43%, var(--ai2) 43%, var(--ai2) 50%, var(--ai) 50%, var(--ai) 63%, var(--ai2) 63%, var(--ai2) 71%, transparent 71%, transparent),
-      radial-gradient(circle at 100% 50%, var(--ai2) 5%, var(--ai) 5%, var(--ai) 15%, var(--ai2) 15%, var(--ai2) 20%, var(--ai) 20%, var(--ai) 29%, var(--ai2) 29%, var(--ai2) 34%, var(--ai) 34%, var(--ai) 44%, var(--ai2) 44%, var(--ai2) 49%, transparent 49%, transparent),
-      radial-gradient(circle at 0 50%, var(--ai2) 5%, var(--ai) 5%, var(--ai) 15%, var(--ai2) 15%, var(--ai2) 20%, var(--ai) 20%, var(--ai) 29%, var(--ai2) 29%, var(--ai2) 34%, var(--ai) 34%, var(--ai) 44%, var(--ai2) 44%, var(--ai2) 49%, transparent 49%, transparent);
+      radial-gradient(circle at 100% 150%, var(--head) 24%, var(--head2) 24%, var(--head2) 28%, var(--head) 28%, var(--head) 36%, var(--head2) 36%, var(--head2) 40%, transparent 40%, transparent),
+      radial-gradient(circle at 0 150%, var(--head) 24%, var(--head2) 24%, var(--head2) 28%, var(--head) 28%, var(--head) 36%, var(--head2) 36%, var(--head2) 40%, transparent 40%, transparent),
+      radial-gradient(circle at 50% 100%, var(--head2) 10%, var(--head) 10%, var(--head) 23%, var(--head2) 23%, var(--head2) 30%, var(--head) 30%, var(--head) 43%, var(--head2) 43%, var(--head2) 50%, var(--head) 50%, var(--head) 63%, var(--head2) 63%, var(--head2) 71%, transparent 71%, transparent),
+      radial-gradient(circle at 100% 50%, var(--head2) 5%, var(--head) 5%, var(--head) 15%, var(--head2) 15%, var(--head2) 20%, var(--head) 20%, var(--head) 29%, var(--head2) 29%, var(--head2) 34%, var(--head) 34%, var(--head) 44%, var(--head2) 44%, var(--head2) 49%, transparent 49%, transparent),
+      radial-gradient(circle at 0 50%, var(--head2) 5%, var(--head) 5%, var(--head) 15%, var(--head2) 15%, var(--head2) 20%, var(--head) 20%, var(--head) 29%, var(--head2) 29%, var(--head2) 34%, var(--head) 34%, var(--head) 44%, var(--head2) 44%, var(--head2) 49%, transparent 49%, transparent);
     background-size:80px 40px;border-bottom:4px solid var(--shu)}
   .head{max-width:1000px;margin:0 auto;padding:1.1rem 1.5rem .2rem;display:flex;align-items:center;gap:1rem}
   .enso{width:52px;height:52px;flex:none}
@@ -70,7 +84,7 @@
   .pack .num{font-size:1.3rem;font-weight:700;line-height:1.1}
   .pack .kan{font-family:var(--mincho);font-size:.8rem;line-height:1.1;color:var(--muted)}
   .pack.on .kan{color:#b8bfcc}
-  .pack.n5{background:#f3e1d6;border-color:var(--shu)}
+  .pack.n5{background:var(--n5bg);border-color:var(--shu)}
   .pack.n5.on{background:var(--shu);border-color:var(--shu);color:#fff}
   .pack.n5.on .kan,.pack.n5.on .rng{color:#f6dcd3}
   .n5tag{font-size:.6rem;font-weight:700;background:var(--shu);color:#fff;border-radius:3px;padding:0 .25rem;margin-left:.2rem;vertical-align:middle}
@@ -79,7 +93,7 @@
   .n5box{border-color:var(--shu);border-left:4px solid var(--shu)}
   .pack .rng{font-size:.68rem;color:var(--muted)}
   .pack.on .rng{color:#b8bfcc}
-  .pack .pbar{height:3px;background:rgba(0,0,0,.12);margin:.35rem .4rem 0}
+  .pack .pbar{height:3px;background:var(--track);margin:.35rem .4rem 0}
   .pack .pbar i{display:block;height:100%;background:var(--shu)}
 
   .toolbar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
@@ -98,8 +112,8 @@
   .box{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:.75rem .5rem .65rem;text-align:center;cursor:pointer}
   .box:hover{border-color:var(--muted)}
   .box.active{border:2px solid var(--sumi);padding:calc(.75rem - 1px) calc(.5rem - 1px) calc(.65rem - 1px)}
-  .belt{height:10px;margin:0 8% .55rem;background:var(--c);border:1px solid rgba(0,0,0,.25);position:relative}
-  .belt::after{content:"";position:absolute;left:50%;top:-3px;width:14px;height:14px;margin-left:-7px;background:var(--c);border:1px solid rgba(0,0,0,.25)}
+  .belt{height:10px;margin:0 8% .55rem;background:var(--c);border:1px solid var(--edge);position:relative}
+  .belt::after{content:"";position:absolute;left:50%;top:-3px;width:14px;height:14px;margin-left:-7px;background:var(--c);border:1px solid var(--edge)}
   .box .num{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
   .box .cnt{font-size:1.6rem;font-weight:700;margin:.1rem 0}
   .box .hint{font-size:.75rem;color:var(--muted)}
@@ -116,7 +130,7 @@
   .card.flipped .front{display:none}
   .card.flipped .back{display:block}
   .tag{position:absolute;top:1rem;left:1.2rem;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-  .beltag{position:absolute;top:1.05rem;right:1.2rem;width:46px;height:8px;background:var(--c);border:1px solid rgba(0,0,0,.25)}
+  .beltag{position:absolute;top:1.05rem;right:1.2rem;width:46px;height:8px;background:var(--c);border:1px solid var(--edge)}
   .rule{position:absolute;top:3rem;left:1.2rem;right:1.2rem;height:1px;background:var(--shu);opacity:.5}
   .big{font-size:2.7rem;line-height:1.25;font-weight:600}
   .jpbig{font-family:var(--mincho);font-weight:600}
@@ -137,11 +151,11 @@
   /* Schritt 2: Bewertung direkt an der Karte */
   .sw{display:none;position:absolute;bottom:.8rem;opacity:.75;pointer-events:none}
   .sw svg{width:24px;height:24px}
-  .sw-l{left:1rem;color:#9a5a4c} .sw-r{right:1rem;color:#4f7a5a}
+  .sw-l{left:1rem;color:var(--no)} .sw-r{right:1rem;color:var(--yes)}
   .packarea{margin-top:1.8rem}
   /* Suche */
   nav.tabs .searchtab{margin-left:auto;display:grid;place-items:center;padding:.55rem .8rem}
-  .qbox{width:100%;font:inherit;font-size:1.05rem;padding:.75rem .9rem;border:1px solid var(--line);border-radius:4px;background:#fff}
+  .qbox{width:100%;font:inherit;font-size:1.05rem;padding:.75rem .9rem;border:1px solid var(--line);border-radius:4px;background:var(--field);color:var(--sumi)}
   .qinfo{color:var(--muted);font-size:.85rem;margin:.6rem 0}
   .qrow{display:grid;grid-template-columns:auto 1fr auto;gap:.4rem 1rem;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:.6rem .8rem;margin-bottom:.45rem}
   .qjp .jp{font-family:var(--mincho);font-size:1.3rem}
@@ -157,11 +171,11 @@
   .card .tap{bottom:4.3rem}
   .abar{display:grid;position:absolute;left:0;right:0;bottom:0;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);z-index:3}
   .abar button{font:inherit;font-weight:500;font-size:.98rem;letter-spacing:.02em;padding:.95rem .6rem;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.45rem}
-  .abar .no{color:#9a5a4c;border-right:1px solid var(--line)}
-  .abar .yes{color:#4f7a5a}
+  .abar .no{color:var(--no);border-right:1px solid var(--line)}
+  .abar .yes{color:var(--yes)}
   .abar .no:hover{background:rgba(168,64,42,.06)}
   .abar .yes:hover{background:rgba(61,102,71,.07)}
-  .abar .cont{grid-column:1/-1;color:var(--ai)}
+  .abar .cont{grid-column:1/-1;color:var(--link)}
   .abar .cont:hover{background:rgba(31,47,74,.05)}
   .abar kbd{font:inherit;font-size:.85em;opacity:.55}
   .tint{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:2;border-radius:3px}
@@ -182,7 +196,7 @@
   .done h2{margin:.6rem 0 .3rem;font-weight:600;font-family:var(--mincho)}
   .done button,.gnav button,.gdone{padding:.65rem 1.1rem;border-radius:4px;border:1px solid var(--ai);background:var(--ai);color:#ece6d8;cursor:pointer}
   .done button{margin-top:.6rem}
-  .done button.sec{background:var(--card);color:var(--ai)}
+  .done button.sec{background:var(--card);color:var(--link)}
 
   details.list{margin-top:2rem;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:.8rem 1.1rem}
   details.list summary{cursor:pointer;font-weight:600}
@@ -190,7 +204,7 @@
   th,td{padding:.42rem .5rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
   th{color:var(--muted);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
   td.jp{font-family:var(--gothic)}
-  .minibelt{display:inline-block;width:26px;height:7px;background:var(--c);border:1px solid rgba(0,0,0,.25);vertical-align:middle}
+  .minibelt{display:inline-block;width:26px;height:7px;background:var(--c);border:1px solid var(--edge);vertical-align:middle}
   /* Handy: Wortliste ohne Nr.-Spalte, kompakter, lange Wörter umbrechen */
   @media (max-width:640px){
     details.list{padding:.8rem .6rem}
@@ -243,7 +257,7 @@
   .setbox{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:1rem 1.2rem;margin-bottom:1rem}
   .setbox .sectitle{margin-bottom:.6rem}
   .setrow{display:flex;justify-content:space-between;align-items:center;gap:.8rem;margin:.3rem 0 .6rem}
-  .setrow select{padding:.45rem .6rem;border:1px solid var(--line);border-radius:4px;background:#fff}
+  .setrow select{padding:.45rem .6rem;border:1px solid var(--line);border-radius:4px;background:var(--field);color:var(--sumi)}
   .setchk{display:flex;gap:.55rem;align-items:center;padding:.35rem 0;cursor:pointer}
   .setchk input{accent-color:var(--shu);width:1.05rem;height:1.05rem}
   .sethint{color:var(--muted);font-size:.88rem;margin:.1rem 0 .5rem}
@@ -268,6 +282,7 @@
   .seg button{border:none;background:var(--card);padding:.5rem .9rem;cursor:pointer;border-right:1px solid var(--line)}
   .seg button:last-child{border-right:none}
   .seg button.on{background:var(--ai);color:#ece6d8}
+  .themeseg button{display:flex;align-items:center;gap:.45rem;font:inherit;padding:.55rem 1.1rem}
   .seg button .jp{font-size:.85em;opacity:.8}
   .kromt{display:flex;gap:.4rem;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:.45rem .7rem;cursor:pointer}
   .kromt input{accent-color:var(--shu)}
@@ -320,7 +335,7 @@
   .lguest{background:var(--ai);border:1px solid var(--ai);color:#ece6d8}
   .lbox form{display:flex;flex-direction:column;gap:.5rem;text-align:left}
   .lbox label{font-size:.9rem}
-  .lbox input{font:inherit;padding:.65rem .7rem;border:1px solid var(--line);border-radius:4px;background:#fff}
+  .lbox input{font:inherit;padding:.65rem .7rem;border:1px solid var(--line);border-radius:4px;background:var(--field);color:var(--sumi)}
   .lbox form button{background:var(--card);border:1px solid var(--sumi);color:var(--sumi)}
   .pwmask{-webkit-text-security:disc;text-security:disc}
   .lerr{min-height:1.2rem;color:var(--shu);font-size:.88rem}
@@ -347,7 +362,7 @@
   <div class="lbox">
     <svg width="56" height="56" viewBox="0 0 100 100" aria-hidden="true">
       <path d="M58 12 C 30 8, 10 32, 14 58 C 18 82, 46 94, 68 84 C 88 75, 94 50, 84 32 C 79 23, 72 18, 66 16"
-            fill="none" stroke="#2a2622" stroke-width="7" stroke-linecap="round"/>
+            fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
     </svg>
     <h2>ようこそ</h2>
     <p>Willkommen beim Japanisch-Karteikasten.</p>
@@ -445,6 +460,14 @@
   <section id="set" hidden>
     <div class="setwrap">
       <div class="setcol">
+        <div class="setbox">
+          <h3 class="sectitle">Darstellung</h3>
+          <div class="seg themeseg" id="themeseg">
+            <button data-theme="light" title="Hell"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg> Hell</button>
+            <button data-theme="dark" title="Dunkel"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg> Dunkel</button>
+          </div>
+        </div>
+
         <div class="setbox">
           <h3 class="sectitle">Abfrage</h3>
           <label class="setrow">Richtung
@@ -2819,7 +2842,7 @@ function renderDone(){
     <div class="done">
       <svg width="64" height="64" viewBox="0 0 100 100" aria-hidden="true">
         <path d="M58 12 C 30 8, 10 32, 14 58 C 18 82, 46 94, 68 84 C 88 75, 94 50, 84 32 C 79 23, 72 18, 66 16"
-              fill="none" stroke="#2a2622" stroke-width="7" stroke-linecap="round"/>
+              fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
       </svg>
       <h2>${packDone ? `黒帯 – Paket ${state.pack+1} sitzt. 押忍!` : total ? `お疲れ様 – Durchgang fertig.` : "Dieses Fach ist leer."}</h2>
       ${total ? `<p>Diese Runde: gewusst ${sessionRight} · nicht gewusst ${sessionWrong}</p>` : ""}
@@ -2985,6 +3008,17 @@ function renderSyncBox(){
     }catch(e){ $("npwmsg").textContent = "Server nicht erreichbar."; }
   };
 }
+function applyTheme(t){
+  const dark = t==="dark";
+  if(dark) document.documentElement.dataset.theme = "dark"; else delete document.documentElement.dataset.theme;
+  const m = document.querySelector('meta[name="theme-color"]'); if(m) m.content = dark ? "#0d131d" : "#1f2f4a";
+  document.querySelectorAll("#themeseg button").forEach(b=>b.classList.toggle("on", b.dataset.theme===(dark?"dark":"light")));
+}
+document.querySelectorAll("#themeseg button").forEach(b=>b.onclick=()=>{
+  try{ localStorage.setItem("jp-theme", b.dataset.theme); }catch(e){}
+  applyTheme(b.dataset.theme);
+});
+applyTheme(document.documentElement.dataset.theme);
 function renderSettings(){
   renderSyncBox();
   $("n5chk").checked = !!state.n5;
