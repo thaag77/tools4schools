@@ -2977,7 +2977,12 @@ function renderSettings(){
   $("resethint").textContent = `Legt alle 50 Karten von Paket ${state.pack+1} zurück zum Weißgurt. Andere Pakete bleiben unverändert.`;
   $("reset").textContent = `Paket ${state.pack+1} neu beginnen`;
   const i = 27; // Vorschau mit „miru“
-  $("preview").innerHTML = `<span class="beltag" style="--c:var(--b2)"></span><div class="rule"></div><div class="back">${backHTML(WORDS[i], i)}</div>`;
+  const pv = $("preview"), html = ()=>`<span class="beltag" style="--c:var(--b2)"></span><div class="rule"></div><div class="back">${backHTML(WORDS[i], i)}</div>`;
+  // feste Höhe: so hoch wie mit allen Angaben – damit springt die Seite beim Anklicken nicht
+  const keep = state.show; state.show = Object.fromEntries(Object.keys(SHOW_DEFAULT).map(k=>[k,true]));
+  pv.style.minHeight = ""; pv.innerHTML = html(); state.show = keep;
+  if(pv.offsetHeight) pv.style.minHeight = pv.offsetHeight + "px";
+  pv.innerHTML = html();
   $("preview").querySelector(".speak").onclick = ()=>speak(WORDS[i].k);
 }
 $("n5chk").onchange = e=>{
