@@ -2642,7 +2642,7 @@ function backHTML(w, i){
     ${sh.rom?`<div class="rom">${w.r}</div>`:""}
     ${sh.de?`<div class="de">${w.de}</div>`:""}
     <button class="speak" title="Vorlesen" aria-label="Wort vorlesen">🔊</button>
-    ${sh.ex && e?`<div class="cex"><div class="lab">Beispiel</div><div class="exj">${e[0]}<button class="sp" data-say="${e[0]}" title="Beispiel vorlesen" aria-label="Beispiel vorlesen">🔈</button></div>${sh.rom?`<div class="exr">${e[1]}</div>`:""}${sh.de?`<div class="exd">${e[2]}</div>`:""}</div>`:""}
+    ${sh.ex && e?`<div class="cex"><div class="lab">Beispiel</div><div class="exj">${e[0]}</div>${sh.rom?`<div class="exr">${e[1]}</div>`:""}${sh.de?`<div class="exd">${e[2]}</div>`:""}</div>`:""}
     ${sh.mn && m?`<div class="cmn"><div class="lab">Eselsbrücke</div>💡 ${m}</div>`:""}
     ${det?`<dl class="details">${det}</dl>`:""}`;
 }
@@ -2971,7 +2971,6 @@ function renderSettings(){
   const i = 27; // Vorschau mit „miru“
   $("preview").innerHTML = `<span class="beltag" style="--c:var(--b2)"></span><div class="rule"></div><div class="back">${backHTML(WORDS[i], i)}</div>`;
   $("preview").querySelector(".speak").onclick = ()=>speak(WORDS[i].k);
-  const ej = $("preview").querySelector(".sp"); if(ej) ej.onclick = ()=>speak(ej.dataset.say);
 }
 $("n5chk").onchange = e=>{
   state.n5 = e.target.checked;
