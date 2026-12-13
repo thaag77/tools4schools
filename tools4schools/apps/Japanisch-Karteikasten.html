@@ -2291,10 +2291,10 @@ const BELT   = ["Weißgurt","Gelbgurt","Grüngurt","Braungurt","Schwarzgurt"];
 const BELTJP = ["白帯","黄帯","緑帯","茶帯","黒帯"];
 const STAMPS = [["一本","Ippon"],["押忍","Osu"],["良し","Yoshi"]];
 const CALM   = [
-  `<span class="jp">初心</span> – Anfängergeist. Die Karte kommt wieder.`,
+  `<span class="jp">初心</span> – Anfängergeist. Die Karte kommt später noch einmal.`,
   `<span class="jp">七転び八起き</span> – Siebenmal fallen, achtmal aufstehen.`,
   `<span class="jp">もう一度</span> (mō ichido) – Noch einmal.`,
-  `Ruhig atmen. Die Karte geht zurück zum Weißgurt.`
+  `Ruhig atmen. Die Karte kommt gleich noch einmal.`
 ];
 /* ===== Anmeldung & Abgleich =====
    Das Passwort steht NICHT in dieser Datei. Läuft die App auf einem Server mit sync.php,
@@ -2658,8 +2658,7 @@ function addSwipe(card){
       setTimeout(()=>{ busy = false; then(); }, 200);
     };
     if(pendingNext) return flyOut(()=>pendingNext && pendingNext());
-    if(!ok && !flipped){ back(); answer(false); return; }   // nicht gewusst -> erst Lösung zeigen
-    flyOut(()=>answer(ok, true));                            // gewusst -> einfach weg
+    flyOut(()=>answer(ok, true));   // rechts = gewusst, links = später nochmal – beides ohne Lösung
   };
   card.addEventListener("pointerup", end);
   card.addEventListener("pointercancel", end);
@@ -2679,21 +2678,10 @@ function answer(ok, instant){
   busy = true;
   queue.shift();
   if(ok){ state.box[cur] = Math.min(4, state.box[cur]+1); sessionRight++; }
-  else  { state.box[cur] = 0; sessionWrong++; }
+  else  { queue.push(cur); sessionWrong++; }   // nicht gewusst: bleibt im Fach, kommt später in dieser Runde wieder
   save();
   const msg = ok ? "" : pick(CALM);
   const go = ()=>{ pendingNext = null; busy = false; renderBoxes(); renderList(); renderPacks(); next(msg); };
-  // Nicht gewusst, Lösung aber noch nicht gesehen -> erst die Lösung zeigen, dann „Weiter“
-  if(!ok && !flipped){
-    busy = false;
-    flip();
-    const bar = $("card").querySelector(".abar");
-    bar.innerHTML = `<button class="cont" id="cont">Weiter <kbd>→</kbd></button>`;
-    $("cont").onclick = e=>{ e.stopPropagation(); go(); };
-    $("cheer").innerHTML = msg;
-    pendingNext = go;
-    return;
-  }
   if(instant) return go();
   if(ok){
     const [jp,rom] = pick(STAMPS);
