@@ -2611,7 +2611,9 @@ function renderCard(msg){
 let swiped = false;
 const SWIPE_MIN = 80;
 function addSwipe(card){
-  let x0 = null, y0 = 0, dx = 0, horizontal = null;
+  // Pointer-Events: funktioniert gleich für Finger, Maus und Stift.
+  // Eine Bewegung von mehr als 8 px ist nie ein Antippen – so dreht sich die Karte beim Wischen nicht versehentlich um.
+  let x0 = null, y0 = 0, dx = 0, horizontal = null, pid = null;
   const tint = $("tint");
   const paint = d=>{
     const a = Math.min(1, Math.abs(d)/SWIPE_MIN);
@@ -2620,30 +2622,33 @@ function addSwipe(card){
   };
   const back = ()=>{
     card.style.transition = "transform .15s ease-out";
-    card.style.transform = "translateX(0)";
+    card.style.transform = "translate3d(0,0,0)";
     tint.style.transition = "opacity .15s"; tint.style.opacity = 0;
   };
-  card.addEventListener("touchstart", e=>{
-    if(busy || e.touches.length !== 1) return;
-    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; horizontal = null;
+  card.addEventListener("pointerdown", e=>{
+    swiped = false;
+    if(busy || !e.isPrimary || (e.pointerType==="mouse" && e.button!==0) || e.target.closest("button")) return;
+    x0 = e.clientX; y0 = e.clientY; dx = 0; horizontal = null; pid = e.pointerId;
     card.style.transition = "none"; tint.style.transition = "none";
-  }, {passive:true});
-  card.addEventListener("touchmove", e=>{
-    if(x0 === null) return;
-    const t = e.touches[0];
-    dx = t.clientX - x0;
-    const dy = t.clientY - y0;
-    if(horizontal === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) horizontal = Math.abs(dx) > Math.abs(dy);
+  });
+  card.addEventListener("pointermove", e=>{
+    if(x0 === null || e.pointerId !== pid) return;
+    dx = e.clientX - x0;
+    const dy = e.clientY - y0;
+    if(horizontal === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)){
+      horizontal = Math.abs(dx) > Math.abs(dy);
+      swiped = true;                                   // war kein Antippen
+      if(horizontal){ try{ card.setPointerCapture(pid); }catch(err){} }
+    }
     if(!horizontal) return;
     card.style.transform = `translate3d(${dx}px,0,0)`;
     paint(dx);
-  }, {passive:true});
-  card.addEventListener("touchend", ()=>{
-    if(x0 === null) return;
+  });
+  const end = e=>{
+    if(x0 === null || e.pointerId !== pid) return;
     x0 = null;
     if(!horizontal) return;
-    swiped = true; setTimeout(()=>{ swiped = false; }, 350);
-    if(Math.abs(dx) < SWIPE_MIN) return back();
+    if(e.type === "pointercancel" || Math.abs(dx) < SWIPE_MIN) return back();
     const ok = dx > 0;
     const flyOut = then=>{
       busy = true;
@@ -2654,9 +2659,10 @@ function addSwipe(card){
     };
     if(pendingNext) return flyOut(()=>pendingNext && pendingNext());
     if(!ok && !flipped){ back(); answer(false); return; }   // nicht gewusst -> erst Lösung zeigen
-    flyOut(()=>answer(ok, true));
-  });
-  card.addEventListener("touchcancel", ()=>{ if(x0!==null){ x0 = null; back(); } });
+    flyOut(()=>answer(ok, true));                            // gewusst -> einfach weg
+  };
+  card.addEventListener("pointerup", end);
+  card.addEventListener("pointercancel", end);
 }
 
 function flip(){
