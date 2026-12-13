@@ -126,21 +126,26 @@
   .stamp{position:absolute;bottom:1rem;left:1.2rem;border:2px solid var(--shu);color:var(--shu);border-radius:4px;
     padding:.25rem .5rem;font-family:var(--mincho);font-weight:700;font-size:1.3rem;line-height:1.1;transform:rotate(-4deg);text-align:center}
   .stamp small{display:block;font-family:var(--sans);font-size:.65rem;font-weight:600;letter-spacing:.05em}
-  .swipehint{position:absolute;top:50%;transform:translateY(-50%);font-weight:700;font-size:1rem;padding:.35rem .7rem;border-radius:4px;opacity:0;pointer-events:none;z-index:4}
-  .swipehint.l{left:1rem;border:2px solid var(--sumi);color:var(--sumi);background:var(--card)}
-  .swipehint.r{right:1rem;border:2px solid var(--sumi);background:var(--sumi);color:var(--card)}
+  /* Schritt 2: Bewertung direkt an der Karte */
+  .card.flipped{padding-bottom:5.4rem}
+  .card.flipped .speak{bottom:4.4rem}
+  .card .stamp{bottom:4.4rem}
+  .abar{display:none;position:absolute;left:0;right:0;bottom:0;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);z-index:3}
+  .card.flipped .abar{display:grid}
+  .abar button{font:inherit;font-weight:600;font-size:1.02rem;padding:1rem .6rem;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.5rem}
+  .abar .no{background:var(--card);color:var(--shu);border-right:1px solid var(--line);border-bottom-left-radius:3px}
+  .abar .no:hover{background:#f3e1d6}
+  .abar .yes{background:#3d6647;color:#fff;border-bottom-right-radius:3px}
+  .abar .yes:hover{background:#335a3d}
+  .abar kbd{font:inherit;font-size:.85em;opacity:.7}
+  .tint{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:2;border-radius:3px}
+  .card{will-change:transform}
+  .reveal{width:min(560px,100%);padding:.95rem;font:inherit;font-weight:600;font-size:1.05rem;border-radius:4px;border:1px solid var(--ai);background:var(--ai);color:#ece6d8;cursor:pointer}
+  .reveal:hover{background:#16233a}
 
-  .answer{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center}
-  .answer button{padding:.8rem 1.4rem;font-size:1rem;font-weight:600;border-radius:4px;min-width:180px;cursor:pointer}
-  .answer .no{background:var(--card);border:1px solid var(--sumi);color:var(--sumi)}
-  .answer .no:hover{background:var(--card2)}
-  .answer .yes{background:var(--ai);border:1px solid var(--ai);color:#ece6d8}
-  .answer .yes:hover{background:#16233a}
   .cheer{min-height:1.3rem;color:var(--muted);font-size:.92rem;text-align:center}
   .cheer .jp{color:var(--sumi)}
-  .keys{font-size:.8rem;color:var(--muted);text-align:center}
-  .swipeinfo{display:none}
-  @media (hover:none) and (pointer:coarse){ .keyinfo{display:none} .swipeinfo{display:block} }
+  @media (hover:none) and (pointer:coarse){ .abar kbd{display:none} }
 
   .done{text-align:center;padding:2rem 1.5rem;background:var(--card);border:1px solid var(--line);border-radius:4px;width:min(560px,100%)}
   .done h2{margin:.6rem 0 .3rem;font-weight:600;font-family:var(--mincho)}
@@ -283,7 +288,7 @@
     article.lesson{padding:1.2rem 1.1rem}
   }
   @media (max-width:640px){
-    .big{font-size:2.1rem} .answer button{min-width:140px}
+    .big{font-size:2.1rem}
     .box .cnt{font-size:1.3rem} .box .hint{display:none}
     .head{padding-top:.9rem} .enso{width:42px;height:42px} h1{font-size:1.2rem}
     nav.tabs button{padding:.55rem .8rem}
@@ -435,7 +440,6 @@
     </div>
   </section>
 </main>
-<footer>Vokabeln: Gewusst → nächster Gürtel · Nicht gewusst → zurück zum Weißgurt. Der Fortschritt bleibt in diesem Browser gespeichert.</footer>
 
 <script>
 /* ================= Wortschatz =================
@@ -2540,12 +2544,12 @@ function pickStart(){
   const i = counts().findIndex(n=>n>0); startBox(i<0?0:i);
 }
 
-function next(){
+function next(msg){
   flipped = false;
   if(queue.length === 0){ renderDone(); return; }
   cur = queue[0];
   curDir = state.dir === "mix" ? pick(["de-jp","jp-de","rom-de"]) : state.dir;
-  renderCard();
+  renderCard(msg);
 }
 
 const scriptName = s => s==="H" ? "Hiragana" : s==="K" ? "Katakana" : "Katakana + Hiragana";
@@ -2572,46 +2576,58 @@ function backHTML(w, i){
     <button class="speak" title="Vorlesen">🔊</button>`;
 }
 
-function renderCard(){
+function renderCard(msg){
   const w = WORDS[cur], total = queue.length;
+  flipped = false;
   $("stage").innerHTML = `
     <div class="meta">Paket ${state.pack+1} · ${BELT[currentBox]} · noch ${total} Karte${total===1?"":"n"} · gewusst ${sessionRight} · nicht gewusst ${sessionWrong}</div>
     <div class="card" id="card" style="--c:${BOXCOL[currentBox]}">
+      <div class="tint" id="tint"></div>
       <span class="beltag" title="${BELT[currentBox]}"></span>
-      <span class="swipehint l" id="hl">Nicht gewusst</span>
-      <span class="swipehint r" id="hr">Gewusst</span>
       <div class="rule"></div>
-      <div class="front">${frontHTML(w)}<div class="tap">Tippen oder Leertaste zum Umdrehen</div></div>
+      <div class="front">${frontHTML(w)}<div class="tap">Tippen zum Umdrehen</div></div>
       <div class="back">${backHTML(w, cur)}</div>
+      <div class="abar">
+        <button class="no" id="no"><kbd>←</kbd> Nochmal</button>
+        <button class="yes" id="yes">Gewusst <kbd>→</kbd></button>
+      </div>
     </div>
-    <div class="cheer" id="cheer"></div>
-    <div class="answer">
-      <button class="no" id="no">Nicht gewusst</button>
-      <button class="yes" id="yes">Gewusst</button>
-    </div>
-    <div class="keys keyinfo">Tastatur: Leertaste = umdrehen · ← nicht gewusst · → gewusst</div>
-    <div class="keys swipeinfo">Tippen = umdrehen · nach links wischen = nicht gewusst · nach rechts wischen = gewusst</div>`;
+    <button class="reveal" id="reveal">Lösung zeigen</button>
+    <div class="cheer" id="cheer">${msg||""}</div>`;
   const card = $("card");
   card.onclick = e=>{
     if(swiped){ swiped = false; return; }
+    if(e.target.closest(".abar")) return;
     if(e.target.classList.contains("speak")){ e.stopPropagation(); speak(w.k); return; }
     if(e.target.classList.contains("exj") && flipped){ e.stopPropagation(); speak(e.target.textContent); return; }
-    if(!busy) flip();
+    if(!busy && !flipped) flip();
   };
   addSwipe(card);
-  $("no").onclick = ()=>answer(false);
-  $("yes").onclick = ()=>answer(true);
+  $("reveal").onclick = ()=>{ if(!busy) flip(); };
+  $("no").onclick  = e=>{ e.stopPropagation(); answer(false); };
+  $("yes").onclick = e=>{ e.stopPropagation(); answer(true); };
 }
 
-// Wischen: links = nicht gewusst, rechts = gewusst
+// Wischen (nur nach dem Umdrehen): links = nochmal, rechts = gewusst
 let swiped = false;
+const SWIPE_MIN = 80;
 function addSwipe(card){
   let x0 = null, y0 = 0, dx = 0, horizontal = null;
-  const hl = $("hl"), hr = $("hr");
-  const resetPos = ()=>{ card.style.transform = ""; hl.style.opacity = 0; hr.style.opacity = 0; };
+  const tint = $("tint");
+  const paint = d=>{
+    const a = Math.min(1, Math.abs(d)/SWIPE_MIN);
+    tint.style.background = d < 0 ? "rgba(168,64,42,.22)" : "rgba(61,102,71,.22)";
+    tint.style.opacity = a;
+  };
+  const back = ()=>{
+    card.style.transition = "transform .15s ease-out";
+    card.style.transform = "translateX(0)";
+    tint.style.transition = "opacity .15s"; tint.style.opacity = 0;
+  };
   card.addEventListener("touchstart", e=>{
-    if(busy || e.touches.length !== 1) return;
+    if(busy || !flipped || e.touches.length !== 1) return;
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; horizontal = null;
+    card.style.transition = "none"; tint.style.transition = "none";
   }, {passive:true});
   card.addEventListener("touchmove", e=>{
     if(x0 === null) return;
@@ -2620,35 +2636,44 @@ function addSwipe(card){
     const dy = t.clientY - y0;
     if(horizontal === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) horizontal = Math.abs(dx) > Math.abs(dy);
     if(!horizontal) return;
-    card.style.transform = `translateX(${dx}px) rotate(${dx/40}deg)`;
-    const a = Math.min(1, Math.abs(dx)/90);
-    hl.style.opacity = dx < 0 ? a : 0;
-    hr.style.opacity = dx > 0 ? a : 0;
+    card.style.transform = `translate3d(${dx}px,0,0)`;
+    paint(dx);
   }, {passive:true});
   card.addEventListener("touchend", ()=>{
     if(x0 === null) return;
     x0 = null;
-    if(horizontal){
-      swiped = true; setTimeout(()=>{ swiped = false; }, 400);
-      resetPos();
-      if(Math.abs(dx) > 70) answer(dx > 0);
-    }
+    if(!horizontal) return;
+    swiped = true; setTimeout(()=>{ swiped = false; }, 350);
+    if(Math.abs(dx) >= SWIPE_MIN){
+      const ok = dx > 0;
+      busy = true;
+      card.style.transition = "transform .2s ease-out, opacity .2s ease-out";
+      card.style.transform = `translate3d(${(ok?1:-1)*Math.round(window.innerWidth*1.1)}px,0,0)`;
+      card.style.opacity = "0";
+      setTimeout(()=>{ busy = false; answer(ok, true); }, 200);
+    } else back();
   });
-  card.addEventListener("touchcancel", ()=>{ x0 = null; resetPos(); });
+  card.addEventListener("touchcancel", ()=>{ if(x0!==null){ x0 = null; back(); } });
 }
 
 function flip(){
   const card = $("card");
-  if(!card) return;
-  flipped = !flipped;
-  card.classList.toggle("flipped", flipped);
+  if(!card || flipped) return;
+  flipped = true;
+  card.classList.add("flipped");
+  const r = $("reveal"); if(r) r.hidden = true;
 }
 
-function answer(ok){
-  if(cur===null || busy) return;
+function answer(ok, instant){
+  if(cur===null || busy || !flipped) return;
   busy = true;
-  const wasFlipped = flipped;
-  if(!flipped) flip();
+  queue.shift();
+  if(ok){ state.box[cur] = Math.min(4, state.box[cur]+1); sessionRight++; }
+  else  { state.box[cur] = 0; sessionWrong++; }
+  save();
+  const msg = ok ? "" : pick(CALM);
+  const go = ()=>{ busy = false; renderBoxes(); renderList(); renderPacks(); next(msg); };
+  if(instant) return go();
   if(ok){
     const [jp,rom] = pick(STAMPS);
     const st = document.createElement("div");
@@ -2656,18 +2681,9 @@ function answer(ok){
     st.innerHTML = `${jp}<small>${rom}</small>`;
     $("card").appendChild(st);
   } else {
-    $("cheer").innerHTML = pick(CALM);
+    const t = $("tint"); t.style.background = "rgba(168,64,42,.18)"; t.style.opacity = 1;
   }
-  // Ergebnis sofort speichern
-  queue.shift();
-  if(ok){ state.box[cur] = Math.min(4, state.box[cur]+1); sessionRight++; }
-  else  { state.box[cur] = 0; sessionWrong++; }
-  save();
-  setTimeout(()=>{
-    busy = false;
-    renderBoxes(); renderList(); renderPacks();
-    next();
-  }, wasFlipped ? 700 : 1600);
+  setTimeout(go, ok ? 450 : 250);
 }
 
 function renderDone(){
@@ -2907,9 +2923,9 @@ function speak(text){
 document.addEventListener("keydown", e=>{
   if(!state || state.view!=="vocab") return;
   if(e.target.tagName==="SELECT" || e.target.tagName==="INPUT") return;
-  if(e.code==="Space"){ e.preventDefault(); if(!busy) flip(); }
-  else if(e.key==="ArrowLeft") answer(false);
-  else if(e.key==="ArrowRight") answer(true);
+  if(e.code==="Space" || e.key==="Enter"){ e.preventDefault(); if(!busy) flip(); }
+  else if(e.key==="ArrowLeft"){ if(flipped) answer(false); else if(!busy) flip(); }
+  else if(e.key==="ArrowRight"){ if(flipped) answer(true); else if(!busy) flip(); }
 });
 
 const dirSel = $("dir"), romChk = $("showRom");
