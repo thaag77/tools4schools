@@ -47,6 +47,7 @@
     background:rgba(236,230,216,.12);color:#d7d2c6}
   nav.tabs button .mincho{font-size:1.1rem;margin-right:.4rem}
   nav.tabs button.on{background:var(--kinari);color:var(--sumi);font-weight:600}
+  nav.tabs button.gear{margin-left:auto;display:grid;place-items:center;padding:.55rem .8rem}
 
   main{max-width:1000px;margin:0 auto;padding:1.4rem 1.25rem 2rem}
   select,button{font:inherit;color:inherit}
@@ -315,7 +316,7 @@
     <button data-view="vocab"><span class="mincho">単語</span>Vokabeln</button>
     <button data-view="gram"><span class="mincho">文法</span>Grammatik</button>
     <button data-view="kana"><span class="mincho">仮名</span>Kana</button>
-    <button data-view="set"><span class="mincho">設定</span>Einstellungen</button>
+    <button data-view="set" class="gear" title="Einstellungen" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.7 7.7 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.7 7.7 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.3 7.3 0 0 0 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
   </nav>
 </header>
 
