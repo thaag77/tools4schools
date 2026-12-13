@@ -233,7 +233,7 @@
   .setbtn:hover{background:var(--card2)}
   .card.preview{cursor:default;width:100%;min-height:0;padding-top:3.6rem}
   /* schmal: eine Spalte, Vorschau direkt unter „Rückseite der Karte“ */
-  @media (max-width:760px){ .setwrap{display:flex;flex-direction:column;gap:0} .setcol{display:contents}
+  @media (max-width:760px){ .setwrap{display:flex;flex-direction:column;gap:0;align-items:stretch} .setcol{display:contents}
     .setbox.prevbox{order:1} .setbox.late{order:2} }
 
   /* Beispielsatz & Eselsbrücke auf der Karte */
@@ -443,7 +443,7 @@
         <div class="setbox n5box">
           <h3 class="sectitle">Ziel JLPT N5</h3>
           <p class="sethint">Die Pakete 1–10 enthalten die 500 wichtigsten Wörter. Für das Ziel JLPT N5 kommen noch ein paar Wörter dazu – die kannst du hier als Zusatzpakete einschalten.</p>
-          <label class="setchk"><input type="checkbox" id="n5chk"> N5-Zusatzpakete anzeigen (Pakete 11–<span id="n5last"></span>, <span id="n5cnt"></span> Wörter)</label>
+          <label class="setchk"><input type="checkbox" id="n5chk"> <span>N5-Zusatzpakete anzeigen (Pakete 11–<span id="n5last"></span>, <span id="n5cnt"></span> Wörter)</span></label>
         </div>
 
         <div class="setbox">
