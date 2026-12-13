@@ -394,7 +394,7 @@
         <div class="setbox n5box">
           <h3 class="sectitle">Ziel JLPT N5</h3>
           <p class="sethint">Die Pakete 1–10 enthalten deine ersten 50 Wörter und danach die 450 häufigsten N5-Wörter. Die übrigen N5-Wörter kannst du als Zusatzpakete einschalten.</p>
-          <label class="setchk"><input type="checkbox" id="n5chk"> N5-Zusatzpakete anzeigen (Pakete 11–13, <span id="n5cnt"></span> Wörter)</label>
+          <label class="setchk"><input type="checkbox" id="n5chk"> N5-Zusatzpakete anzeigen (Pakete 11–<span id="n5last"></span>, <span id="n5cnt"></span> Wörter)</label>
         </div>
 
         <div class="setbox">
@@ -1074,7 +1074,69 @@ const RAW = `
 はたち|hatachi|20 Jahre alt|二十歳
 ゆうはん|yūhan|Abendessen|夕飯
 ふうとう|fūtō|Briefumschlag|封筒
-せびろ|sebiro|Anzug|背広`;
+せびろ|sebiro|Anzug|背広
+ください|kudasai|bitte geben Sie mir|下さい
+なん|nan|was (vor d, t, n)|何
+では|dewa|also; nun (höflich)|
+こう|kō|so (auf diese Weise)|
+ああ|ā|ach; so (auf jene Weise)|
+どういたしまして|dō itashimashite|Gern geschehen|
+いらっしゃいませ|irasshaimase|Willkommen (im Laden)|
+しつれいします|shitsurei shimasu|Entschuldigen Sie die Störung|失礼します
+いかが|ikaga|wie (höflich)|
+〜まい|-mai|Zählwort: flache Dinge|〜枚
+〜ほん|-hon|Zählwort: lange Dinge|〜本
+〜さつ|-satsu|Zählwort: Bücher, Hefte|〜冊
+〜だい|-dai|Zählwort: Maschinen, Fahrzeuge|〜台
+〜ひき|-hiki|Zählwort: kleine Tiere|〜匹
+〜にん|-nin|Zählwort: Personen (ab 3)|〜人
+〜こ|-ko|Zählwort: kleine Dinge|〜個
+〜はい|-hai|Zählwort: Tassen, Gläser|〜杯
+〜かい|-kai|-mal; Stockwerk|〜回・〜階
+〜ばん|-ban|Nummer …|〜番
+〜さい|-sai|… Jahre alt|〜歳
+〜ねん|-nen|Jahr (Jahreszahl)|〜年
+〜にち|-nichi|Tag (Datum ab dem 11.)|〜日
+〜がつ|-gatsu|Monat (Name)|〜月
+〜かげつ|-kagetsu|Monate (Dauer)|〜か月
+〜しゅうかん|-shūkan|Wochen (Dauer)|〜週間
+〜じかん|-jikan|Stunden (Dauer)|〜時間
+なんがつ|nangatsu|welcher Monat|何月
+いちがつ|ichigatsu|Januar|一月
+にがつ|nigatsu|Februar|二月
+さんがつ|sangatsu|März|三月
+しがつ|shigatsu|April|四月
+ごがつ|gogatsu|Mai|五月
+ろくがつ|rokugatsu|Juni|六月
+しちがつ|shichigatsu|Juli|七月
+はちがつ|hachigatsu|August|八月
+くがつ|kugatsu|September|九月
+じゅうがつ|jūgatsu|Oktober|十月
+じゅういちがつ|jūichigatsu|November|十一月
+じゅうにがつ|jūnigatsu|Dezember|十二月
+〜じん|-jin|-er/-in (Herkunft)|〜人
+〜ご|-go|Sprache|〜語
+〜や|-ya|Laden (Endung)|〜屋
+〜たち|-tachi|Mehrzahl (Personen)|〜達
+〜さん|-san|Herr/Frau (Anrede)|
+ひるやすみ|hiruyasumi|Mittagspause|昼休み
+カレンダー|karendā|Kalender|
+テープ|tēpu|Klebeband; Kassette|
+ボタン|botan|Knopf|
+スリッパ|surippa|Hausschuhe|
+レコード|rekōdo|Schallplatte|
+ワイシャツ|waishatsu|Oberhemd|
+かびん|kabin|Vase|花瓶
+もん|mon|Tor|門
+やおや|yaoya|Gemüseladen|八百屋
+くもる|kumoru|sich bewölken|曇る
+はれる|hareru|sonnig werden|晴れる
+かかる|kakaru|dauern; kosten|
+じびき|jibiki|Wörterbuch|字引
+えいがかん|eigakan|Kino|映画館
+たてもの|tatemono|Gebäude|建物
+ビル|biru|Hochhaus, Bürogebäude|
+アパート|apāto|Wohnung, Mietshaus|`;
 
 const WORDS = RAW.trim().split("\n").map(l=>{
   const [k,r,de,j] = l.split("|");
@@ -1722,7 +1784,69 @@ const EXRAW = `
 635|おとうとははたちです。|Otōto wa hatachi desu.|Mein jüngerer Bruder ist 20.
 636|ゆうはんはなんですか。|Yūhan wa nan desu ka.|Was gibt es zum Abendessen?
 637|ふうとうにてがみをいれます。|Fūtō ni tegami o iremasu.|Ich stecke den Brief in den Umschlag.
-638|ちちはせびろをきています。|Chichi wa sebiro o kite imasu.|Mein Vater trägt einen Anzug.`;
+638|ちちはせびろをきています。|Chichi wa sebiro o kite imasu.|Mein Vater trägt einen Anzug.
+639|みずをください。|Mizu o kudasai.|Wasser, bitte.
+640|これはなんですか。|Kore wa nan desu ka.|Was ist das?
+641|では、はじめましょう。|Dewa, hajimemashō.|Also, fangen wir an.
+642|こうしてください。|Kō shite kudasai.|Bitte mach es so.
+643|ああ、そうですか。|Ā, sō desu ka.|Ach so.
+644|「ありがとう。」「どういたしまして。」|„Arigatō.“ „Dō itashimashite.“|„Danke.“ – „Gern geschehen.“
+645|いらっしゃいませ、どうぞ。|Irasshaimase, dōzo.|Willkommen, bitte sehr.
+646|しつれいします。|Shitsurei shimasu.|Entschuldigung, darf ich (eintreten)?
+647|コーヒーはいかがですか。|Kōhī wa ikaga desu ka.|Wie wäre es mit einem Kaffee?
+648|きっぷをにまいください。|Kippu o nimai kudasai.|Zwei Fahrkarten, bitte.
+649|ペンがさんぼんあります。|Pen ga sanbon arimasu.|Es gibt drei Stifte.
+650|ほんをいっさつかいました。|Hon o issatsu kaimashita.|Ich habe ein Buch gekauft.
+651|くるまがにだいあります。|Kuruma ga nidai arimasu.|Es gibt zwei Autos.
+652|ねこがにひきいます。|Neko ga nihiki imasu.|Es gibt zwei Katzen.
+653|がくせいがさんにんいます。|Gakusei ga sannin imasu.|Es sind drei Schüler da.
+654|たまごをごこかいます。|Tamago o goko kaimasu.|Ich kaufe fünf Eier.
+655|コーヒーをいっぱいのみます。|Kōhī o ippai nomimasu.|Ich trinke eine Tasse Kaffee.
+656|にかいにあります。|Nikai ni arimasu.|Es ist im ersten Stock.
+657|さんばんのバスにのります。|Sanban no basu ni norimasu.|Ich nehme den Bus Nummer drei.
+658|わたしはさんじゅっさいです。|Watashi wa sanjussai desu.|Ich bin dreißig Jahre alt.
+659|にせんにじゅうろくねんです。|Nisen nijūroku nen desu.|Es ist das Jahr 2026.
+660|じゅうごにちにあいましょう。|Jūgonichi ni aimashō.|Treffen wir uns am Fünfzehnten.
+661|なんがつうまれですか。|Nangatsu umare desu ka.|In welchem Monat bist du geboren?
+662|さんかげつにほんにいました。|Sankagetsu Nihon ni imashita.|Ich war drei Monate in Japan.
+663|にしゅうかんやすみます。|Nishūkan yasumimasu.|Ich mache zwei Wochen frei.
+664|にじかんべんきょうしました。|Nijikan benkyō shimashita.|Ich habe zwei Stunden gelernt.
+665|たんじょうびはなんがつですか。|Tanjōbi wa nangatsu desu ka.|In welchem Monat ist dein Geburtstag?
+666|いちがつはさむいです。|Ichigatsu wa samui desu.|Der Januar ist kalt.
+667|にがつはゆきがふります。|Nigatsu wa yuki ga furimasu.|Im Februar schneit es.
+668|さんがつにそつぎょうします。|Sangatsu ni sotsugyō shimasu.|Im März mache ich meinen Abschluss.
+669|しがつにさくらがさきます。|Shigatsu ni sakura ga sakimasu.|Im April blühen die Kirschblüten.
+670|ごがつはあたたかいです。|Gogatsu wa atatakai desu.|Der Mai ist warm.
+671|ろくがつはあめがおおいです。|Rokugatsu wa ame ga ōi desu.|Im Juni regnet es viel.
+672|しちがつになつやすみがはじまります。|Shichigatsu ni natsuyasumi ga hajimarimasu.|Im Juli beginnen die Sommerferien.
+673|はちがつはとてもあついです。|Hachigatsu wa totemo atsui desu.|Der August ist sehr heiß.
+674|くがつにがっこうがはじまります。|Kugatsu ni gakkō ga hajimarimasu.|Im September beginnt die Schule.
+675|じゅうがつはすずしいです。|Jūgatsu wa suzushii desu.|Der Oktober ist kühl.
+676|じゅういちがつにりょこうします。|Jūichigatsu ni ryokō shimasu.|Im November verreise ich.
+677|じゅうにがつはいそがしいです。|Jūnigatsu wa isogashii desu.|Der Dezember ist hektisch.
+678|わたしはドイツじんです。|Watashi wa doitsujin desu.|Ich bin Deutscher.
+679|ドイツごをはなします。|Doitsugo o hanashimasu.|Ich spreche Deutsch.
+680|パンやへいきます。|Pan'ya e ikimasu.|Ich gehe zum Bäcker.
+681|こどもたちがあそんでいます。|Kodomotachi ga asonde imasu.|Die Kinder spielen.
+682|やまださんはせんせいです。|Yamada-san wa sensei desu.|Herr Yamada ist Lehrer.
+683|ひるやすみはいちじまでです。|Hiruyasumi wa ichiji made desu.|Die Mittagspause geht bis ein Uhr.
+684|カレンダーをみてください。|Karendā o mite kudasai.|Bitte schau in den Kalender.
+685|テープではります。|Tēpu de harimasu.|Ich klebe es mit Klebeband.
+686|このボタンをおしてください。|Kono botan o oshite kudasai.|Bitte drück diesen Knopf.
+687|スリッパをはいてください。|Surippa o haite kudasai.|Bitte zieh Hausschuhe an.
+688|ふるいレコードをききます。|Furui rekōdo o kikimasu.|Ich höre alte Schallplatten.
+689|しろいワイシャツをきます。|Shiroi waishatsu o kimasu.|Ich ziehe ein weißes Oberhemd an.
+690|かびんにはなをいれます。|Kabin ni hana o iremasu.|Ich stelle Blumen in die Vase.
+691|がっこうのもんでまっています。|Gakkō no mon de matte imasu.|Ich warte am Schultor.
+692|やおやでやさいをかいます。|Yaoya de yasai o kaimasu.|Ich kaufe Gemüse im Gemüseladen.
+693|そらがくもってきました。|Sora ga kumotte kimashita.|Der Himmel hat sich bewölkt.
+694|あしたははれるでしょう。|Ashita wa hareru deshō.|Morgen wird es wohl sonnig.
+695|えきまでじゅっぷんかかります。|Eki made juppun kakarimasu.|Bis zum Bahnhof dauert es zehn Minuten.
+696|じびきでしらべます。|Jibiki de shirabemasu.|Ich schlage im Wörterbuch nach.
+697|えいがかんはえきのちかくです。|Eigakan wa eki no chikaku desu.|Das Kino ist beim Bahnhof.
+698|あのたてものはびょういんです。|Ano tatemono wa byōin desu.|Das Gebäude dort ist ein Krankenhaus.
+699|あのビルはたかいです。|Ano biru wa takai desu.|Das Hochhaus dort ist hoch.
+700|アパートにすんでいます。|Apāto ni sunde imasu.|Ich wohne in einer Mietwohnung.`;
 const MNRAW = `
 2|„Ohayō“ – klingt wie der US-Staat „Ohio“: Guten Morgen, Ohio!
 4|„Arigatō“ – „Ali, der Gator“ bedankt sich.
@@ -2219,6 +2343,8 @@ function fresh(){ return {order:3, n5:false, box: WORDS.map(()=>0), pack:0, dir:
 function normalize(s){
   if(!s || !Array.isArray(s.box)) return null;
   migrateOrder(s);
+  // neue Wörter am Ende (z. B. Paket 14) mit Weißgurt ergänzen
+  if(s.order === 3 && s.box.length < WORDS.length) s.box = s.box.concat(Array(WORDS.length - s.box.length).fill(0));
   if(s.box.length !== WORDS.length) return null;
   const f = fresh();
   return Object.assign(f, s, {gram: Object.assign(f.gram, s.gram||{}), sessions: s.sessions||{}, show: Object.assign(f.show, s.show||{})});
@@ -2713,6 +2839,7 @@ function renderSettings(){
   renderSyncBox();
   $("n5chk").checked = !!state.n5;
   $("n5cnt").textContent = WORDS.length - MAIN;
+  $("n5last").textContent = NPACK;
   $("dir").value = state.dir; $("showRom").checked = state.rom;
   document.querySelectorAll("[data-show]").forEach(c=>c.checked = !!state.show[c.dataset.show]);
   $("resethint").textContent = `Legt alle 50 Karten von Paket ${state.pack+1} zurück zum Weißgurt. Andere Pakete bleiben unverändert.`;
