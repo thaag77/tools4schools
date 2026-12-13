@@ -2804,7 +2804,6 @@ function renderDone(){
       <h2>${packDone ? `黒帯 – Paket ${state.pack+1} sitzt. 押忍!` : total ? `お疲れ様 – Durchgang fertig.` : "Dieses Fach ist leer."}</h2>
       ${total ? `<p>Diese Runde: gewusst ${sessionRight} · nicht gewusst ${sessionWrong}</p>` : ""}
       ${btn}
-      <p style="color:var(--muted);font-size:.88rem">Ein Klick auf einen Gürtel oben übt genau dieses Fach.</p>
     </div>`;
   ["go","go2"].forEach(id=>{ const b = $(id); if(b) b.onclick = ()=>{
     if(b.dataset.pack) switchPack(+b.dataset.pack); else startBox(+b.dataset.box);
