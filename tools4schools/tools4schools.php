@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Tools4Schools
  * Description:       Stellt Unterrichts-Tools (Blockprogrammierung, PAP-Editor, Japanisch-Karteikasten, Englisch-Uhrzeiten …) bereit. Übersicht mit dem Shortcode [tools4schools] (oder [tools]), ein einzelnes Tool eingebettet mit [tool datei="…"].
- * Version:           1.12.0
+ * Version:           1.12.1
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Thomas Haag
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'T4S_PLUGIN_VERSION', '1.12.0' );
+define( 'T4S_PLUGIN_VERSION', '1.12.1' );
 define( 'T4S_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'T4S_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 

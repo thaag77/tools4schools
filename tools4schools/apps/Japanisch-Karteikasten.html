@@ -2600,7 +2600,8 @@ function renderCard(msg){
     if(pendingNext){ pendingNext(); return; }
     if(e.target.classList.contains("speak")){ e.stopPropagation(); speak(w.k); return; }
     if(e.target.classList.contains("exj") && flipped){ e.stopPropagation(); speak(e.target.textContent); return; }
-    if(!busy && !flipped) flip();
+    if(busy) return;
+    if(flipped) unflip(); else flip();     // Tippen wechselt zwischen Wort und Lösung
   };
   addSwipe(card);
   $("no").onclick  = e=>{ e.stopPropagation(); answer(false); };
@@ -2664,6 +2665,12 @@ function addSwipe(card){
   card.addEventListener("pointercancel", end);
 }
 
+function unflip(){
+  const card = $("card");
+  if(!card || !flipped) return;
+  flipped = false;
+  card.classList.remove("flipped");
+}
 function flip(){
   const card = $("card");
   if(!card || flipped) return;
@@ -2933,7 +2940,7 @@ document.addEventListener("keydown", e=>{
   if(!state || state.view!=="vocab") return;
   if(e.target.tagName==="SELECT" || e.target.tagName==="INPUT") return;
   if(pendingNext && ["Space","Enter","ArrowLeft","ArrowRight"].includes(e.code)){ e.preventDefault(); pendingNext(); return; }
-  if(e.code==="Space" || e.key==="Enter"){ e.preventDefault(); if(!busy) flip(); }
+  if(e.code==="Space" || e.key==="Enter"){ e.preventDefault(); if(!busy){ flipped ? unflip() : flip(); } }
   else if(e.key==="ArrowLeft") answer(false);
   else if(e.key==="ArrowRight") answer(true);
 });
