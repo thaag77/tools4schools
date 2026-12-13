@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Tools4Schools
  * Description:       Stellt Unterrichts-Tools (Blockprogrammierung, PAP-Editor, Japanisch-Karteikasten, Englisch-Uhrzeiten …) bereit. Übersicht mit dem Shortcode [tools4schools] (oder [tools]), ein einzelnes Tool eingebettet mit [tool datei="…"].
- * Version:           1.6.0
+ * Version:           1.7.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Thomas Haag
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'T4S_PLUGIN_VERSION', '1.6.0' );
+define( 'T4S_PLUGIN_VERSION', '1.7.0' );
 define( 'T4S_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'T4S_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
@@ -188,6 +188,7 @@ function t4s_admin_seite() {
 	$liste = t4s_liste();
 	echo '<div class="wrap"><h1>Tools4Schools</h1>';
 	echo '<p>Von Thomas Haag · Version ' . esc_html( T4S_PLUGIN_VERSION ) . '</p>';
+	echo '<p><strong>Lernstand-Abgleich:</strong> Der Japanisch-Karteikasten speichert den Stand von „Thomas“ über <code>apps/sync.php</code> in <code>wp-content/uploads/tools4schools/</code>. Dieser Ordner bleibt bei Updates erhalten. Das Passwort lässt sich in der App unter Einstellungen ändern.</p>';
 	printf(
 		'<p><strong>Eigene Startseite ohne Theme</strong> (ohne Menü, Kopfbereich und Slider): <a href="%1$s" target="_blank" rel="noopener">%1$s</a></p>',
 		esc_url( t4s_startseite_url() )

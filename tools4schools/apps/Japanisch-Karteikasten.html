@@ -237,6 +237,7 @@
 
   /* Anmeldung */
   .who{margin-left:auto;display:flex;align-items:center;gap:.6rem;font-size:.88rem;color:#d7d2c6}
+  .who small{opacity:.8;font-size:.78rem}
   .who button{font:inherit;background:transparent;color:#ece6d8;border:1px solid #4a5670;border-radius:4px;padding:.3rem .65rem;cursor:pointer}
   .who button:hover{border-color:#8792a8}
   .login{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:1rem;background:rgba(31,47,74,.92)}
@@ -390,6 +391,11 @@
           <label class="setchk"><input type="checkbox" data-show="mn"> Eselsbrücke (wo vorhanden)</label>
           <label class="setchk"><input type="checkbox" data-show="script"> Schrift (Hiragana / Katakana)</label>
           <label class="setchk"><input type="checkbox" data-show="other"> Wort in der anderen Silbenschrift</label>
+        </div>
+
+        <div class="setbox">
+          <h3 class="sectitle">Abgleich zwischen Geräten</h3>
+          <div id="syncbox"></div>
         </div>
 
         <div class="setbox">
@@ -1853,12 +1859,15 @@ const CALM   = [
   `<span class="jp">もう一度</span> (mō ichido) – Noch einmal.`,
   `Ruhig atmen. Die Karte geht zurück zum Weißgurt.`
 ];
-/* ===== Anmeldung =====
-   Hier Name und Passwort für dein eigenes Profil eintragen.
-   Hinweis: Das Passwort steht lesbar in dieser Datei – es schützt nur vor versehentlichem Verstellen. */
-const BESITZER_NAME     = "Thomas";
-const BESITZER_PASSWORT = "sumimasen";
-const AUTH = "jp-karteikasten-login";
+/* ===== Anmeldung & Abgleich =====
+   Das Passwort steht NICHT in dieser Datei. Läuft die App auf einem Server mit sync.php,
+   prüft der Server das Passwort und speichert den Lernstand (browser- und geräteübergreifend).
+   Als lokale Datei ohne Server gibt es keine Passwortprüfung; der Stand bleibt im Browser. */
+const BESITZER_NAME = "Thomas";
+const AUTH  = "jp-karteikasten-login";
+const TOKEN = "jp-karteikasten-token";
+const SYNC_URL = "sync.php", SYNC_APP = "japanisch";
+let SYNC = false, syncTimer = null, syncDirty = false, syncBusy = false, lastSync = null;
 let profile = null;
 let STORE = "jp-karteikasten-v2";
 const OLDSTORE = "jp-karteikasten-v1";
@@ -1875,12 +1884,15 @@ let sessionRight = 0, sessionWrong = 0, busy = false;
 
 const SHOW_DEFAULT = {kanji:true, rom:true, de:true, ex:true, mn:true, script:false, other:false};
 function fresh(){ return {box: WORDS.map(()=>0), pack:0, dir:"de-jp", rom:true, sessions:{}, view:"vocab", gram:{cur:0, done:[]}, show:Object.assign({}, SHOW_DEFAULT)}; }
+function normalize(s){
+  if(!s || !Array.isArray(s.box) || s.box.length !== WORDS.length) return null;
+  const f = fresh();
+  return Object.assign(f, s, {gram: Object.assign(f.gram, s.gram||{}), sessions: s.sessions||{}, show: Object.assign(f.show, s.show||{})});
+}
 function load(){
   try{
-    const s = JSON.parse(localStorage.getItem(STORE));
-    if(s && Array.isArray(s.box) && s.box.length === WORDS.length){
-      const f = fresh(); return Object.assign(f, s, {gram: Object.assign(f.gram, s.gram||{}), sessions: s.sessions||{}, show: Object.assign(f.show, s.show||{})});
-    }
+    const n = normalize(JSON.parse(localStorage.getItem(STORE)));
+    if(n) return n;
   }catch(e){}
   const st = fresh();
   // Fortschritt aus der alten 50-Wörter-Version übernehmen
@@ -1895,8 +1907,72 @@ function load(){
 }
 function save(){
   state.sessions[state.pack] = {box: currentBox, queue: queue.slice(), right: sessionRight, wrong: sessionWrong};
+  state.updated = new Date().toISOString();
   try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){}
+  if(profile==="owner" && SYNC){ syncDirty = true; clearTimeout(syncTimer); syncTimer = setTimeout(pushNow, 1500); }
 }
+
+/* ---------- Abgleich mit dem Server ---------- */
+async function api(body){
+  const r = await fetch(SYNC_URL, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body), cache:"no-store"});
+  let d = {}; try{ d = await r.json(); }catch(e){}
+  d.status = r.status; return d;
+}
+async function detectSync(){
+  if(!/^https?:$/.test(location.protocol)) return false;
+  try{ const d = await api({aktion:"ping"}); return !!(d.ok && d.sync); }catch(e){ return false; }
+}
+const getToken = ()=>{ try{ return localStorage.getItem(TOKEN); }catch(e){ return null; } };
+function setSyncStatus(t){ const el = $("syncst"); if(el) el.textContent = t; if(state && state.view==="set") renderSyncBox(); }
+function syncLoggedOut(){
+  try{ localStorage.removeItem(TOKEN); localStorage.removeItem(AUTH); }catch(e){}
+  alert("Bitte melde dich neu an (Passwort wurde geändert oder Anmeldung ist abgelaufen).");
+  location.reload();
+}
+async function pushNow(){
+  if(!(profile==="owner" && SYNC) || syncBusy) return;
+  clearTimeout(syncTimer); syncBusy = true; setSyncStatus("☁ speichert …");
+  try{
+    const d = await api({aktion:"speichern", token:getToken(), app:SYNC_APP, daten:state, aktualisiert:state.updated});
+    if(d.status===401) return syncLoggedOut();
+    if(d.ok){ syncDirty = false; lastSync = new Date(); setSyncStatus("☁ gespeichert"); }
+    else setSyncStatus("☁ Fehler");
+  }catch(e){ setSyncStatus("☁ offline"); }
+  finally{ syncBusy = false; }
+}
+// Neueren Stand vom Server holen. Gibt true zurück, wenn der lokale Stand ersetzt wurde.
+async function pullNow(){
+  if(!(profile==="owner" && SYNC) || syncDirty || syncBusy) return false;
+  syncBusy = true;
+  try{
+    const d = await api({aktion:"laden", token:getToken(), app:SYNC_APP});
+    if(d.status===401){ syncLoggedOut(); return false; }
+    if(!d.ok){ setSyncStatus("☁ Fehler"); return false; }
+    lastSync = new Date();
+    const srv = normalize(d.stand);
+    if(srv && (!state.updated || (d.aktualisiert||"") > state.updated)){
+      state = srv;
+      try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){}
+      setSyncStatus("☁ geladen"); return true;
+    }
+    if(!srv || (d.aktualisiert||"") < (state.updated||"")) syncDirty = true; // lokal ist neuer → hochladen
+    setSyncStatus("☁ aktuell");
+    return false;
+  }catch(e){ setSyncStatus("☁ offline"); return false; }
+  finally{ syncBusy = false; if(syncDirty) pushNow(); }
+}
+function rerenderAll(){
+  currentBox = 0; queue = []; cur = null; busy = false;
+  dirSel.value = state.dir; romChk.checked = state.rom;
+  renderPacks(); renderList(); pickStart();
+  setView(["gram","kana","set"].includes(state.view) ? state.view : "vocab");
+}
+window.addEventListener("online", ()=>{ if(syncDirty) pushNow(); });
+document.addEventListener("visibilitychange", async ()=>{
+  if(document.visibilityState==="visible" && profile==="owner" && SYNC && !busy){
+    if(await pullNow()) rerenderAll();
+  } else if(document.visibilityState==="hidden" && syncDirty) pushNow();
+});
 function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 const packIdx = p => { const a=[]; for(let i=p*PACK;i<Math.min(WORDS.length,(p+1)*PACK);i++) a.push(i); return a; };
 function counts(p=state.pack){ const c=[0,0,0,0,0]; packIdx(p).forEach(i=>c[state.box[i]]++); return c; }
@@ -2263,7 +2339,38 @@ document.querySelectorAll("#kseg button").forEach(b=>b.onclick=()=>{ state.kana 
 $("kshowRom").onchange = e=>{ state.kanaRom = e.target.checked; save(); renderKana(); };
 
 /* ================= Einstellungen ================= */
+function renderSyncBox(){
+  const box = $("syncbox"); if(!box) return;
+  if(profile!=="owner"){ box.innerHTML = `<p class="sethint">Als Gast wird nichts abgeglichen – der Stand bleibt in diesem Browser.</p>`; return; }
+  if(!SYNC){ box.innerHTML = `<p class="sethint">Diese Seite läuft ohne Server (oder ohne sync.php). Der Stand bleibt in diesem Browser.</p>`; return; }
+  const st = $("syncst") ? $("syncst").textContent : "";
+  box.innerHTML = `
+    <p class="sethint">Dein Lernstand wird automatisch auf dem Server gespeichert und auf allen Geräten abgeglichen, auf denen du als ${BESITZER_NAME} angemeldet bist.</p>
+    <p>Status: <b>${st}</b>${lastSync?` · zuletzt ${lastSync.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}`:""}</p>
+    <button class="setbtn" id="syncnow">Jetzt abgleichen</button>
+    <details style="margin-top:.8rem"><summary>Passwort ändern</summary>
+      <div style="display:flex;flex-direction:column;gap:.4rem;margin-top:.6rem;max-width:20rem">
+        <input type="text" class="pwmask" id="npw1" placeholder="Neues Passwort" autocomplete="off" data-1p-ignore data-lpignore="true">
+        <input type="text" class="pwmask" id="npw2" placeholder="Neues Passwort wiederholen" autocomplete="off" data-1p-ignore data-lpignore="true">
+        <button class="setbtn" id="npwgo">Passwort speichern</button>
+        <span class="sethint" id="npwmsg"></span>
+      </div>
+    </details>`;
+  $("syncnow").onclick = async ()=>{ if(syncDirty) await pushNow(); else if(await pullNow()) rerenderAll(); renderSyncBox(); };
+  $("npwgo").onclick = async ()=>{
+    const a = $("npw1").value, b = $("npw2").value;
+    if(a.length < 6){ $("npwmsg").textContent = "Mindestens 6 Zeichen."; return; }
+    if(a !== b){ $("npwmsg").textContent = "Die beiden Eingaben stimmen nicht überein."; return; }
+    try{
+      const d = await api({aktion:"passwort", token:getToken(), neu:a});
+      if(d.status===401) return syncLoggedOut();
+      if(d.ok && d.token){ try{ localStorage.setItem(TOKEN, d.token); }catch(e){} $("npwmsg").textContent = "Gespeichert. Andere Geräte müssen sich neu anmelden."; $("npw1").value = $("npw2").value = ""; }
+      else $("npwmsg").textContent = d.fehler || "Fehler beim Speichern.";
+    }catch(e){ $("npwmsg").textContent = "Server nicht erreichbar."; }
+  };
+}
 function renderSettings(){
+  renderSyncBox();
   $("dir").value = state.dir; $("showRom").checked = state.rom;
   document.querySelectorAll("[data-show]").forEach(c=>c.checked = !!state.show[c.dataset.show]);
   $("resethint").textContent = `Legt alle 50 Karten von Paket ${state.pack+1} zurück zum Weißgurt. Andere Pakete bleiben unverändert.`;
@@ -2324,43 +2431,60 @@ $("reset").onclick = ()=>{
   }
 };
 
-function startApp(p){
+async function startApp(p){
   profile = p;
   STORE = p==="owner" ? "jp-karteikasten-v2" : "jp-karteikasten-v2-gast";
   try{ localStorage.setItem(AUTH, p); }catch(e){}
   state = load();
-  currentBox = 0; queue = []; cur = null; busy = false;
-  dirSel.value = state.dir; romChk.checked = state.rom;
-  $("who").innerHTML = `<span>${p==="owner" ? BESITZER_NAME : "Gast"}</span><button id="logout">Abmelden</button>`;
-  $("logout").onclick = ()=>{
-    try{ localStorage.removeItem(AUTH); }catch(e){}
+  const cloud = p==="owner" && SYNC;
+  $("who").innerHTML = `${cloud?`<small id="syncst" title="Abgleich mit dem Server">☁ lädt …</small>`:""}<span>${p==="owner" ? BESITZER_NAME : "Gast"}</span><button id="logout">Abmelden</button>`;
+  $("logout").onclick = async ()=>{
+    if(syncDirty) await pushNow();
+    try{ localStorage.removeItem(AUTH); localStorage.removeItem(TOKEN); }catch(e){}
     location.reload();
   };
   $("login").hidden = true;
-  renderPacks(); renderList(); pickStart();
-  setView(["gram","kana","set"].includes(state.view) ? state.view : "vocab");
+  if(cloud) await pullNow();
+  rerenderAll();
 }
 
 function showLogin(){
   $("ownerName").textContent = BESITZER_NAME;
   $("ownerName2").textContent = BESITZER_NAME;
   $("login").hidden = false;
+  if(!SYNC){
+    $("pw").hidden = true;
+    $("ownerForm").querySelector("label").textContent = "Lokaler Modus ohne Server: keine Passwortabfrage, der Stand bleibt in diesem Browser.";
+    $("ownerForm").querySelector("button").textContent = `Weiter als ${BESITZER_NAME}`;
+  }
   $("asGuest").onclick = ()=>startApp("guest");
   $("asOwner").onclick = ()=>{
     $("asOwner").classList.add("on");
     $("ownerForm").hidden = false;
     $("pw").focus();
   };
-  $("ownerForm").onsubmit = e=>{
+  $("ownerForm").onsubmit = async e=>{
     e.preventDefault();
-    if($("pw").value === BESITZER_PASSWORT){ $("pw").value = ""; startApp("owner"); }
-    else { $("lerr").textContent = "Falsches Passwort."; $("pw").select(); }
+    if(!SYNC){ startApp("owner"); return; }
+    $("lerr").textContent = "Prüfe …";
+    try{
+      const d = await api({aktion:"login", passwort:$("pw").value});
+      if(d.ok && d.token){
+        try{ localStorage.setItem(TOKEN, d.token); }catch(err){}
+        $("pw").value = ""; $("lerr").textContent = ""; startApp("owner");
+      } else { $("lerr").textContent = d.fehler || "Anmeldung fehlgeschlagen."; $("pw").select(); }
+    }catch(err){ $("lerr").textContent = "Server nicht erreichbar."; }
   };
 }
 
-let saved = null;
-try{ saved = localStorage.getItem(AUTH); }catch(e){}
-if(saved==="owner" || saved==="guest") startApp(saved); else showLogin();
+(async ()=>{
+  SYNC = await detectSync();
+  let saved = null;
+  try{ saved = localStorage.getItem(AUTH); }catch(e){}
+  if(saved==="guest") startApp("guest");
+  else if(saved==="owner" && (!SYNC || getToken())) startApp("owner");
+  else showLogin();
+})();
 </script>
 </body>
 </html>
