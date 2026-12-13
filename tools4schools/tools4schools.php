@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Tools4Schools
  * Description:       Stellt Unterrichts-Tools (Blockprogrammierung, PAP-Editor, Japanisch-Karteikasten, Englisch-Uhrzeiten …) bereit. Übersicht mit dem Shortcode [tools4schools] (oder [tools]), ein einzelnes Tool eingebettet mit [tool datei="…"].
- * Version:           1.7.4
+ * Version:           1.8.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Thomas Haag
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'T4S_PLUGIN_VERSION', '1.7.4' );
+define( 'T4S_PLUGIN_VERSION', '1.8.0' );
 define( 'T4S_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'T4S_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
@@ -40,7 +40,7 @@ function t4s_bekannte() {
 		),
 		'Japanisch-Karteikasten' => array(
 			'name'  => 'Japanisch-Karteikasten',
-			'text'  => 'Die 500 wichtigsten Wörter in 10 Paketen nach dem Karteikasten-Prinzip – mit Beispielsätzen und Eselsbrücken –, dazu 21 Grammatik-Lektionen und Kana-Tabellen.',
+			'text'  => '500 Wörter in 10 Paketen (Ziel JLPT N5) plus N5-Zusatzpakete nach dem Karteikasten-Prinzip – mit Beispielsätzen und Eselsbrücken –, dazu 21 Grammatik-Lektionen und Kana-Tabellen.',
 			'icon'  => '日',
 			'farbe' => '#9e2a22',
 		),
