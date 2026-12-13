@@ -185,6 +185,18 @@
   th{color:var(--muted);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
   td.jp{font-family:var(--gothic)}
   .minibelt{display:inline-block;width:26px;height:7px;background:var(--c);border:1px solid rgba(0,0,0,.25);vertical-align:middle}
+  /* Handy: Wortliste ohne Nr.-Spalte, kompakter, lange Wörter umbrechen */
+  @media (max-width:640px){
+    details.list{padding:.8rem .6rem}
+    details.list table{font-size:.85rem;table-layout:fixed}
+    details.list th,details.list td{padding:.4rem .25rem;overflow-wrap:break-word;hyphens:auto}
+    details.list th{font-size:.62rem;letter-spacing:.02em}
+    details.list th:nth-child(1){width:1.9rem}
+    details.list th:nth-child(1){font-size:0}
+    details.list th:nth-child(3){width:29%} details.list th:nth-child(4){width:23%} details.list th:nth-child(5){width:24%}
+    details.list th:nth-child(2),details.list td:nth-child(2){display:none}
+    details.list .minibelt{width:20px}
+  }
 
   /* Grammatik */
   .gwrap{display:grid;grid-template-columns:260px 1fr;gap:1.2rem;align-items:start}
