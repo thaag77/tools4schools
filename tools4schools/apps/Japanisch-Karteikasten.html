@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ippon – Japanisch lernen</title>
+<title>Shoshin – Japanisch lernen</title>
 <link rel="manifest" href="pwa/manifest.json">
 <meta name="theme-color" content="#1f2f4a">
 <link rel="apple-touch-icon" href="pwa/icon-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Ippon">
+<meta name="apple-mobile-web-app-title" content="Shoshin">
 <script>try{ if(localStorage.getItem("jp-theme")==="dark") document.documentElement.dataset.theme="dark"; }catch(e){}</script>
 <style>
   :root{
@@ -61,7 +61,8 @@
     background-size:80px 40px;border-bottom:4px solid var(--shu)}
   .head{max-width:1000px;margin:0 auto;padding:1.1rem 1.5rem .2rem;display:flex;align-items:center;gap:1rem}
   .enso{width:52px;height:52px;flex:none}
-  h1{margin:0;font-size:1.4rem;font-weight:600;font-family:var(--mincho);letter-spacing:.03em}
+  h1 .hname{letter-spacing:.06em}
+  h1{margin:0;font-size:1.65rem;font-weight:600;font-family:var(--mincho);letter-spacing:.03em}
   .sub{font-size:.88rem;color:#b8bfcc;margin-top:.15rem}
   .sub .mincho{color:#ece6d8}
   nav.tabs{max-width:1000px;margin:0 auto;padding:.8rem 1.5rem 0;display:flex;gap:.3rem}
@@ -352,7 +353,7 @@
   @media (max-width:640px){
     .big{font-size:2.1rem}
     .box .cnt{font-size:1.3rem} .box .hint{display:none}
-    .head{padding-top:.9rem} .enso{width:42px;height:42px} h1{font-size:1.2rem}
+    .head{padding-top:.9rem} .enso{width:42px;height:42px} h1{font-size:1.45rem}
     nav.tabs button{padding:.55rem .8rem}
   }
 </style>
@@ -389,8 +390,8 @@
             fill="none" stroke="#ece6d8" stroke-width="7" stroke-linecap="round"/>
     </svg>
     <div>
-      <h1>一本 Ippon</h1>
-      <div class="sub"><span class="mincho">初心</span> shoshin – mit dem Geist des Anfängers üben</div>
+      <h1>初心 <span class="hname">Shoshin</span></h1>
+      <div class="sub">Japanisch lernen – mit dem Geist des Anfängers</div>
     </div>
     <div class="who" id="who"></div>
   </div>
