@@ -246,7 +246,12 @@
 
   /* Anmeldung */
   .who{margin-left:auto;display:flex;align-items:center;gap:.6rem;font-size:.88rem;color:#d7d2c6}
-  .who small{opacity:.8;font-size:.78rem}
+  .cloud{display:grid;place-items:center;width:2.2rem;height:2.2rem;color:#9aa3b5}
+  .cloud.ok{color:#7cc68a}       /* gespeichert / aktuell */
+  .cloud.busy{color:#e6c35c}     /* lädt / speichert */
+  .cloud.err{color:#ff8a7a}      /* offline / Fehler */
+  .sync-legend span{display:inline-flex;align-items:center;gap:.25rem;margin-right:.8rem}
+  .sync-legend i{display:inline-block;width:.7rem;height:.7rem;border-radius:50%}
   .who button{font:inherit;background:transparent;color:#ece6d8;border:1px solid #4a5670;border-radius:4px;padding:.3rem .65rem;cursor:pointer}
   .who .ico{display:grid;place-items:center;width:2.2rem;height:2.2rem;padding:0}
   .who .ico.on{background:var(--kinari);color:var(--sumi);border-color:var(--kinari)}
@@ -268,7 +273,7 @@
   .pwmask{-webkit-text-security:disc;text-security:disc}
   .lerr{min-height:1.2rem;color:var(--shu);font-size:.88rem}
   .lnote{font-size:.8rem}
-  @media (max-width:640px){ .who span{display:none} }
+  @media (max-width:640px){ .who .uname{display:none} }
   [hidden]{display:none !important}
   @media (max-width:760px){
     .packs{grid-template-columns:repeat(5,1fr)}
@@ -2383,7 +2388,17 @@ async function detectSync(){
   try{ const d = await api({aktion:"ping"}); return !!(d.ok && d.sync); }catch(e){ return false; }
 }
 const getToken = ()=>{ try{ return localStorage.getItem(TOKEN); }catch(e){ return null; } };
-function setSyncStatus(t){ const el = $("syncst"); if(el) el.textContent = t; if(state && state.view==="set") renderSyncBox(); }
+let syncText = "";
+function setSyncStatus(t){
+  syncText = t.replace(/^☁\s*/, "");
+  const el = $("syncst");
+  if(el){
+    el.className = "cloud " + (/gespeichert|aktuell|geladen/.test(syncText) ? "ok" : /lädt|speichert/.test(syncText) ? "busy" : "err");
+    el.title = "Abgleich: " + syncText;
+    el.setAttribute("aria-label", el.title);
+  }
+  if(state && state.view==="set") renderSyncBox();
+}
 function syncLoggedOut(){
   try{ localStorage.removeItem(TOKEN); localStorage.removeItem(AUTH); }catch(e){}
   alert("Bitte melde dich neu an (Passwort wurde geändert oder Anmeldung ist abgelaufen).");
@@ -2809,9 +2824,10 @@ function renderSyncBox(){
   const box = $("syncbox"); if(!box) return;
   if(profile!=="owner"){ box.innerHTML = `<p class="sethint">Als Gast wird nichts abgeglichen – der Stand bleibt in diesem Browser.</p>`; return; }
   if(!SYNC){ box.innerHTML = `<p class="sethint">Diese Seite läuft ohne Server (oder ohne sync.php). Der Stand bleibt in diesem Browser.</p>`; return; }
-  const st = $("syncst") ? $("syncst").textContent : "";
+  const st = syncText;
   box.innerHTML = `
     <p class="sethint">Dein Lernstand wird automatisch auf dem Server gespeichert und auf allen Geräten abgeglichen, auf denen du als ${BESITZER_NAME} angemeldet bist.</p>
+    <p class="sync-legend sethint"><span><i style="background:#4f9a5f"></i>gespeichert</span><span><i style="background:#c9a227"></i>wird gespeichert</span><span><i style="background:#c0392b"></i>offline / Fehler</span></p>
     <p>Status: <b>${st}</b>${lastSync?` · zuletzt ${lastSync.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}`:""}</p>
     <button class="setbtn" id="syncnow">Jetzt abgleichen</button>
     <details style="margin-top:.8rem"><summary>Passwort ändern</summary>
@@ -2911,7 +2927,7 @@ async function startApp(p){
   try{ localStorage.setItem(AUTH, p); }catch(e){}
   state = load();
   const cloud = p==="owner" && SYNC;
-  $("who").innerHTML = `${cloud?`<small id="syncst" title="Abgleich mit dem Server">☁ lädt …</small>`:""}<span>${p==="owner" ? BESITZER_NAME : "Gast"}</span>`+
+  $("who").innerHTML = `${cloud?`<span id="syncst" class="cloud busy" title="Abgleich: lädt …" role="img"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19 18H7a5 5 0 0 1-.6-9.96A6.5 6.5 0 0 1 19 9.5a4.25 4.25 0 0 1 0 8.5z"/></svg></span>`:""}<span class="uname">${p==="owner" ? BESITZER_NAME : "Gast"}</span>`+
     `<button id="gearbtn" class="ico" title="Einstellungen" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.7 7.7 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.7 7.7 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.3 7.3 0 0 0 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>`+
     `<button id="logout" class="ico" title="Abmelden" aria-label="Abmelden"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button>`;
   $("gearbtn").onclick = ()=>setView(state.view==="set" ? (state.lastView||"vocab") : "set");
