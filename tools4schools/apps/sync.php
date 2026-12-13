@@ -66,6 +66,26 @@ function t4s_schreiben( $datei, $daten ) {
 	return $ok && rename( $tmp, $datei );
 }
 
+/* Vor jedem Überschreiben eine Kopie ablegen (höchstens eine pro 10 Minuten, die letzten 50 bleiben). */
+function t4s_sichern( $dir, $app, $datei ) {
+	$ordner = "$dir/sicherung";
+	if ( ! is_dir( $ordner ) && ! @mkdir( $ordner, 0755, true ) ) {
+		return;
+	}
+	$alle = glob( "$ordner/stand-$app-*.json.php" ) ?: array();
+	sort( $alle );
+	$letzte = end( $alle );
+	if ( $letzte && time() - filemtime( $letzte ) < 600 ) {
+		return;
+	}
+	@copy( $datei, "$ordner/stand-$app-" . gmdate( 'Ymd-His' ) . '.json.php' );
+	$alle = glob( "$ordner/stand-$app-*.json.php" ) ?: array();
+	sort( $alle );
+	foreach ( array_slice( $alle, 0, max( 0, count( $alle ) - 50 ) ) as $weg ) {
+		@unlink( $weg );
+	}
+}
+
 /* ---------- Konfiguration (Passwort-Hash + Geheimnis für Anmelde-Token) ---------- */
 function t4s_config( $dir ) {
 	$cfg = t4s_lesen( "$dir/config.json.php" );
@@ -164,7 +184,19 @@ switch ( $req['aktion'] ) {
 		if ( strlen( json_encode( $req['daten'] ) ) > T4S_MAX_GROESSE ) {
 			t4s_antwort( array( 'ok' => false, 'fehler' => 'Lernstand zu groß.' ), 413 );
 		}
+		$alt = t4s_lesen( $datei );
+		// Nur überschreiben, wenn das Gerät den aktuellen Server-Stand kennt – sonst erst zusammenführen lassen.
+		$basis = array_key_exists( 'basis', $req ) ? $req['basis'] : false;
+		if ( $alt && ( false === $basis || (string) $basis !== (string) $alt['aktualisiert'] ) ) {
+			t4s_antwort( array( 'ok' => false, 'fehler' => 'Neuerer Stand auf dem Server.', 'stand' => $alt['daten'], 'aktualisiert' => $alt['aktualisiert'] ), 409 );
+		}
+		if ( $alt ) {
+			t4s_sichern( $dir, $app, $datei );
+		}
 		$zeit = isset( $req['aktualisiert'] ) ? (string) $req['aktualisiert'] : gmdate( 'c' );
+		if ( $alt && $zeit === (string) $alt['aktualisiert'] ) {
+			$zeit = gmdate( 'Y-m-d\TH:i:s' ) . substr( microtime(), 1, 4 ) . 'Z';
+		}
 		if ( ! t4s_schreiben( $datei, array( 'aktualisiert' => $zeit, 'daten' => $req['daten'] ) ) ) {
 			t4s_antwort( array( 'ok' => false, 'fehler' => 'Speichern fehlgeschlagen.' ), 500 );
 		}

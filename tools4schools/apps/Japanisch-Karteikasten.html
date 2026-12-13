@@ -2386,6 +2386,7 @@ const AUTH  = "jp-karteikasten-login";
 const TOKEN = "jp-karteikasten-token";
 const SYNC_URL = "sync.php", SYNC_APP = "japanisch";
 let SYNC = false, syncTimer = null, syncDirty = false, syncBusy = false, lastSync = null;
+let srvStamp = null;   // Zeitstempel des Server-Stands, den dieses Gerät zuletzt kannte
 let profile = null;
 let STORE = "jp-karteikasten-v2";
 const OLDSTORE = "jp-karteikasten-v1";
@@ -2441,7 +2442,7 @@ function normalize(s){
   if(s.order === 4 && s.box.length < WORDS.length) s.box = s.box.concat(Array(WORDS.length - s.box.length).fill(0));
   if(s.box.length !== WORDS.length) return null;
   const f = fresh();
-  return Object.assign(f, s, {gram: Object.assign(f.gram, s.gram||{}), sessions: s.sessions||{}, show: Object.assign(f.show, s.show||{})});
+  return Object.assign(f, s, {gram: Object.assign(f.gram, s.gram||{}), sessions: s.sessions||{}, show: Object.assign(f.show, s.show||{}), resets: s.resets||{}});
 }
 function load(){
   try{
@@ -2493,35 +2494,71 @@ function syncLoggedOut(){
   alert("Bitte melde dich neu an (Passwort wurde geändert oder Anmeldung ist abgelaufen).");
   location.reload();
 }
+/* Zwei Stände zusammenführen: jedes Wort behält den höheren Gürtel (Karten steigen nur auf).
+   Nur ein bewusstes „Paket neu beginnen“, das jünger ist als der andere Stand, setzt zurück. */
+function mergeStates(loc, srv, srvTime){
+  const locT = loc.updated || "", srvT = srvTime || srv.updated || "";
+  const newer = locT > srvT ? loc : srv;
+  const m = Object.assign({}, newer);
+  m.box = loc.box.map((b,i)=>Math.max(b, srv.box[i]||0));
+  m.resets = Object.assign({}, srv.resets||{});
+  Object.entries(loc.resets||{}).forEach(([p,t])=>{ if(!m.resets[p] || t > m.resets[p]) m.resets[p] = t; });
+  Object.keys(m.resets).forEach(p=>{
+    const lr = (loc.resets||{})[p] || "", sr = (srv.resets||{})[p] || "";
+    const src = lr > srvT ? loc : sr > locT ? srv : null;   // Zurücksetzen nach dem letzten Stand der Gegenseite
+    if(src) packIdx(+p).forEach(i=>m.box[i] = src.box[i]);
+  });
+  const done = new Set([...(loc.gram&&loc.gram.done||[]), ...(srv.gram&&srv.gram.done||[])]);
+  m.gram = Object.assign({}, newer.gram, {done:[...done].sort((a,b)=>a-b)});
+  m.updated = locT > srvT ? locT : srvT;
+  return m;
+}
+const progressKey = st => JSON.stringify([st.box, st.gram && st.gram.done, st.resets||{}]);
+
 async function pushNow(){
   if(!(profile==="owner" && SYNC) || syncBusy) return;
   clearTimeout(syncTimer); syncBusy = true; setSyncStatus("☁ speichert …");
+  let replaced = false;
   try{
-    const d = await api({aktion:"speichern", token:getToken(), app:SYNC_APP, daten:state, aktualisiert:state.updated});
-    if(d.status===401) return syncLoggedOut();
-    if(d.ok){ syncDirty = false; lastSync = new Date(); setSyncStatus("☁ gespeichert"); }
-    else setSyncStatus("☁ Fehler");
+    for(let versuch=0; versuch<3; versuch++){
+      const d = await api({aktion:"speichern", token:getToken(), app:SYNC_APP, daten:state, aktualisiert:state.updated, basis:srvStamp});
+      if(d.status===401) return syncLoggedOut();
+      if(d.ok){ syncDirty = false; srvStamp = d.aktualisiert; lastSync = new Date(); setSyncStatus("☁ gespeichert"); break; }
+      if(d.status===409){            // Server hat einen Stand, den dieses Gerät noch nicht kennt → zusammenführen
+        const srv = normalize(d.stand);
+        if(srv){
+          const before = progressKey(state);
+          state = mergeStates(state, srv, d.aktualisiert);
+          if(progressKey(state) !== before) replaced = true;
+        }
+        srvStamp = d.aktualisiert; state.updated = new Date().toISOString();
+        try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){}
+        continue;
+      }
+      setSyncStatus("☁ Fehler"); break;
+    }
   }catch(e){ setSyncStatus("☁ offline"); }
-  finally{ syncBusy = false; }
+  finally{ syncBusy = false; if(replaced && !busy) rerenderAll(); }
 }
-// Neueren Stand vom Server holen. Gibt true zurück, wenn der lokale Stand ersetzt wurde.
+// Stand vom Server holen und mit dem lokalen zusammenführen. Gibt true zurück, wenn sich lokal etwas geändert hat.
 async function pullNow(){
-  if(!(profile==="owner" && SYNC) || syncDirty || syncBusy) return false;
+  if(!(profile==="owner" && SYNC) || syncBusy) return false;
   syncBusy = true;
   try{
     const d = await api({aktion:"laden", token:getToken(), app:SYNC_APP});
     if(d.status===401){ syncLoggedOut(); return false; }
     if(!d.ok){ setSyncStatus("☁ Fehler"); return false; }
-    lastSync = new Date();
+    lastSync = new Date(); srvStamp = d.aktualisiert || null;
     const srv = normalize(d.stand);
-    if(srv && (!state.updated || (d.aktualisiert||"") > state.updated)){
-      state = srv;
-      try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){}
-      setSyncStatus("☁ geladen"); return true;
-    }
-    if(!srv || (d.aktualisiert||"") < (state.updated||"")) syncDirty = true; // lokal ist neuer → hochladen
-    setSyncStatus("☁ aktuell");
-    return false;
+    if(!srv){ if(d.stand) { setSyncStatus("☁ Fehler"); return false; } syncDirty = true; setSyncStatus("☁ aktuell"); return false; }
+    const before = progressKey(state);
+    const m = mergeStates(state, srv, d.aktualisiert);
+    const changed = progressKey(m) !== before || (d.aktualisiert||"") > (state.updated||"");
+    if(progressKey(m) !== progressKey(srv) || (state.updated||"") > (d.aktualisiert||"")){ syncDirty = true; m.updated = new Date().toISOString(); }
+    state = m;
+    try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){}
+    setSyncStatus(changed ? "☁ geladen" : "☁ aktuell");
+    return changed;
   }catch(e){ setSyncStatus("☁ offline"); return false; }
   finally{ syncBusy = false; if(syncDirty) pushNow(); }
 }
@@ -3090,6 +3127,7 @@ $("reset").onclick = ()=>{
   if(busy) return;
   if(confirm(`Alle Karten von Paket ${state.pack+1} zurück zum Weißgurt legen?`)){
     packIdx(state.pack).forEach(i=>state.box[i]=0);
+    state.resets = Object.assign({}, state.resets, {[state.pack]: new Date().toISOString()});
     renderPacks(); renderList(); startBox(0);
     if(state.view==="set") renderSettings();
   }
