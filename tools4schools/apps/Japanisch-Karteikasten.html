@@ -180,6 +180,29 @@
 
   footer{text-align:center;color:var(--muted);font-size:.8rem;padding:0 1.5rem 2rem}
 
+  /* Einstellungen */
+  .setwrap{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;align-items:start}
+  .setbox{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:1rem 1.2rem;margin-bottom:1rem}
+  .setbox .sectitle{margin-bottom:.6rem}
+  .setrow{display:flex;justify-content:space-between;align-items:center;gap:.8rem;margin:.3rem 0 .6rem}
+  .setrow select{padding:.45rem .6rem;border:1px solid var(--line);border-radius:4px;background:#fff}
+  .setchk{display:flex;gap:.55rem;align-items:center;padding:.35rem 0;cursor:pointer}
+  .setchk input{accent-color:var(--shu);width:1.05rem;height:1.05rem}
+  .sethint{color:var(--muted);font-size:.88rem;margin:.1rem 0 .5rem}
+  .setbtn{padding:.6rem 1rem;border-radius:4px;border:1px solid var(--sumi);background:var(--card);cursor:pointer}
+  .setbtn:hover{background:var(--card2)}
+  .card.preview{cursor:default;width:100%;min-height:0;padding-top:3.6rem}
+  @media (max-width:760px){ .setwrap{grid-template-columns:1fr} }
+
+  /* Beispielsatz & Eselsbrücke auf der Karte */
+  .cex{margin:1rem auto 0;max-width:30rem;border-top:1px solid var(--line);padding-top:.75rem;text-align:center}
+  .cex .lab,.cmn .lab{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.2rem}
+  .cex .exj{font-family:var(--mincho);font-size:1.2rem;cursor:pointer}
+  .cex .exj:hover{color:var(--ai2)}
+  .cex .exr{color:var(--shu);font-size:.9rem}
+  .cex .exd{color:var(--muted);font-size:.9rem}
+  .cmn{margin:.8rem auto 0;max-width:30rem;background:var(--kinari);border:1px solid var(--line);border-radius:4px;padding:.5rem .8rem;font-size:.95rem;text-align:left}
+
   /* Kana */
   .kanabar{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;margin-bottom:1.2rem}
   .seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
@@ -291,6 +314,7 @@
     <button data-view="vocab"><span class="mincho">単語</span>Vokabeln</button>
     <button data-view="gram"><span class="mincho">文法</span>Grammatik</button>
     <button data-view="kana"><span class="mincho">仮名</span>Kana</button>
+    <button data-view="set"><span class="mincho">設定</span>Einstellungen</button>
   </nav>
 </header>
 
@@ -299,18 +323,6 @@
   <section id="vocab">
     <div class="sectitle">Pakete – nach Wichtigkeit geordnet</div>
     <div class="packs" id="packs"></div>
-
-    <div class="toolbar">
-      <select id="dir" title="Abfragerichtung">
-        <option value="de-jp">Deutsch → Japanisch</option>
-        <option value="jp-de">Kana → Deutsch</option>
-        <option value="rom-de">Rōmaji → Deutsch</option>
-        <option value="mix">Gemischt</option>
-      </select>
-      <label><input type="checkbox" id="showRom" checked> Rōmaji-Hilfe</label>
-      <span class="grow"></span>
-      <button id="reset" title="Alle Karten dieses Pakets zurück zum Weißgurt">Paket neu beginnen</button>
-    </div>
 
     <div class="progress">
       <div class="track"><div class="fill" id="pfill"></div></div>
@@ -349,6 +361,51 @@
       <label class="kromt"><input type="checkbox" id="kshowRom" checked> Rōmaji anzeigen</label>
     </div>
     <div id="kanaout"></div>
+  </section>
+
+  <!-- ===== Einstellungen ===== -->
+  <section id="set" hidden>
+    <div class="setwrap">
+      <div class="setcol">
+        <div class="setbox">
+          <h3 class="sectitle">Abfrage</h3>
+          <label class="setrow">Richtung
+            <select id="dir">
+              <option value="de-jp">Deutsch → Japanisch</option>
+              <option value="jp-de">Kana → Deutsch</option>
+              <option value="rom-de">Rōmaji → Deutsch</option>
+              <option value="mix">Gemischt</option>
+            </select>
+          </label>
+          <label class="setchk"><input type="checkbox" id="showRom"> Rōmaji als Hilfe auf der Vorderseite</label>
+        </div>
+
+        <div class="setbox">
+          <h3 class="sectitle">Rückseite der Karte</h3>
+          <p class="sethint">Kana stehen immer auf der Karte. Wähle, was zusätzlich erscheinen soll:</p>
+          <label class="setchk"><input type="checkbox" data-show="kanji"> Kanji</label>
+          <label class="setchk"><input type="checkbox" data-show="rom"> Rōmaji</label>
+          <label class="setchk"><input type="checkbox" data-show="de"> Deutsche Bedeutung</label>
+          <label class="setchk"><input type="checkbox" data-show="ex"> Beispielsatz</label>
+          <label class="setchk"><input type="checkbox" data-show="mn"> Eselsbrücke (wo vorhanden)</label>
+          <label class="setchk"><input type="checkbox" data-show="script"> Schrift (Hiragana / Katakana)</label>
+          <label class="setchk"><input type="checkbox" data-show="other"> Wort in der anderen Silbenschrift</label>
+        </div>
+
+        <div class="setbox">
+          <h3 class="sectitle">Fortschritt</h3>
+          <p class="sethint" id="resethint"></p>
+          <button id="reset" class="setbtn">Paket neu beginnen</button>
+        </div>
+      </div>
+
+      <div class="setcol">
+        <div class="setbox">
+          <h3 class="sectitle">Vorschau</h3>
+          <div class="card flipped preview" id="preview"></div>
+        </div>
+      </div>
+    </div>
   </section>
 </main>
 <footer>Vokabeln: Gewusst → nächster Gürtel · Nicht gewusst → zurück zum Weißgurt. Der Fortschritt bleibt in diesem Browser gespeichert.</footer>
@@ -865,6 +922,721 @@ const WORDS = RAW.trim().split("\n").map(l=>{
   return {k, r, de, j: j||"", s: hasK && hasH ? "M" : hasK ? "K" : "H"};
 });
 const PACK = 50, NPACK = Math.ceil(WORDS.length/PACK);
+
+/* Beispielsätze (Nr | Japanisch | Rōmaji | Deutsch) und Eselsbrücken (Nr | Text) */
+const EXRAW = `
+1|はい、そうです。|Hai, sō desu.|Ja, so ist es.
+2|いいえ、ちがいます。|Iie, chigaimasu.|Nein, das stimmt nicht.
+3|こんにちは、せんせい。|Konnichiwa, sensei.|Guten Tag, Herr Lehrer.
+4|ありがとうございます。|Arigatō gozaimasu.|Vielen Dank.
+5|すみません、トイレはどこですか。|Sumimasen, toire wa doko desu ka.|Entschuldigung, wo ist die Toilette?
+6|おはようございます。|Ohayō gozaimasu.|Guten Morgen. (höflich)
+7|こんばんは、げんきですか。|Konbanwa, genki desu ka.|Guten Abend, wie geht's?
+8|さようなら、またあした。|Sayōnara, mata ashita.|Auf Wiedersehen, bis morgen.
+9|おやすみなさい。|Oyasuminasai.|Gute Nacht. (höflich)
+10|わたしはドイツじんです。|Watashi wa doitsujin desu.|Ich bin Deutscher.
+11|あなたのなまえはなんですか。|Anata no namae wa nan desu ka.|Wie ist dein Name?
+12|これはわたしのほんです。|Kore wa watashi no hon desu.|Das ist mein Buch.
+13|それはなんですか。|Sore wa nan desu ka.|Was ist das (bei dir)?
+14|あれはふじさんです。|Are wa Fujisan desu.|Das dort ist der Fuji.
+15|なにをたべますか。|Nani o tabemasu ka.|Was isst du?
+16|あのひとはだれですか。|Ano hito wa dare desu ka.|Wer ist die Person dort?
+17|えきはどこですか。|Eki wa doko desu ka.|Wo ist der Bahnhof?
+18|いつにほんへいきますか。|Itsu Nihon e ikimasu ka.|Wann fährst du nach Japan?
+19|にほんはどうでしたか。|Nihon wa dō deshita ka.|Wie war Japan?
+20|ここはわたしのいえです。|Koko wa watashi no ie desu.|Hier ist mein Zuhause.
+21|あのひとはやさしいです。|Ano hito wa yasashii desu.|Diese Person ist nett.
+22|へやにねこがいます。|Heya ni neko ga imasu.|Im Zimmer ist eine Katze.
+23|つくえのうえにほんがあります。|Tsukue no ue ni hon ga arimasu.|Auf dem Tisch liegt ein Buch.
+24|まいにちれんしゅうします。|Mainichi renshū shimasu.|Ich trainiere jeden Tag.
+25|さむくなりました。|Samuku narimashita.|Es ist kalt geworden.
+26|がっこうへいきます。|Gakkō e ikimasu.|Ich gehe zur Schule.
+27|ともだちがきます。|Tomodachi ga kimasu.|Ein Freund kommt.
+28|テレビをみます。|Terebi o mimasu.|Ich sehe fern.
+29|すしをたべます。|Sushi o tabemasu.|Ich esse Sushi.
+30|おちゃをのみます。|Ocha o nomimasu.|Ich trinke Tee.
+31|もういちどいってください。|Mō ichido itte kudasai.|Bitte sag es noch einmal.
+32|にほんごがわかりますか。|Nihongo ga wakarimasu ka.|Verstehst du Japanisch?
+33|きょうはいいてんきです。|Kyō wa ii tenki desu.|Heute ist gutes Wetter.
+34|おおきいいぬですね。|Ōkii inu desu ne.|Ein großer Hund, nicht wahr?
+35|ちいさいくるまがほしいです。|Chiisai kuruma ga hoshii desu.|Ich möchte ein kleines Auto.
+36|にほんはきれいなくにです。|Nihon wa kirei na kuni desu.|Japan ist ein schönes Land.
+37|にほんごはおもしろいです。|Nihongo wa omoshiroi desu.|Japanisch ist interessant.
+38|なまえをかいてください。|Namae o kaite kudasai.|Bitte schreib deinen Namen.
+39|みずをください。|Mizu o kudasai.|Wasser, bitte.
+40|ごはんをたべましょう。|Gohan o tabemashō.|Lass uns essen.
+41|きょうはにちようびです。|Kyō wa nichiyōbi desu.|Heute ist Sonntag.
+42|あしたはやすみです。|Ashita wa yasumi desu.|Morgen ist frei.
+43|きのうえいがをみました。|Kinō eiga o mimashita.|Gestern habe ich einen Film gesehen.
+44|いまなんじですか。|Ima nanji desu ka.|Wie spät ist es jetzt?
+45|ともだちとあそびます。|Tomodachi to asobimasu.|Ich treffe mich mit Freunden.
+46|せんせいはやさしいです。|Sensei wa yasashii desu.|Der Lehrer ist nett.
+47|がっこうはえきのちかくです。|Gakkō wa eki no chikaku desu.|Die Schule ist in der Nähe des Bahnhofs.
+48|いえにかえります。|Ie ni kaerimasu.|Ich gehe nach Hause.
+49|このラーメンはとてもおいしいです。|Kono rāmen wa totemo oishii desu.|Diese Ramen sind sehr lecker.
+50|ちょっとまってください。|Chotto matte kudasai.|Bitte warte einen Moment.
+51|じゅうじにねます。|Jūji ni nemasu.|Ich gehe um zehn Uhr schlafen.
+52|あさろくじにおきます。|Asa rokuji ni okimasu.|Ich stehe morgens um sechs auf.
+53|スーパーでパンをかいます。|Sūpā de pan o kaimasu.|Ich kaufe im Supermarkt Brot.
+54|えきでまっています。|Eki de matte imasu.|Ich warte am Bahnhof.
+55|にほんごをはなします。|Nihongo o hanashimasu.|Ich spreche Japanisch.
+56|おんがくをききます。|Ongaku o kikimasu.|Ich höre Musik.
+57|まいばんほんをよみます。|Maiban hon o yomimasu.|Ich lese jeden Abend ein Buch.
+58|てがみをかきます。|Tegami o kakimasu.|Ich schreibe einen Brief.
+59|ろくじにうちへかえります。|Rokuji ni uchi e kaerimasu.|Ich komme um sechs nach Hause.
+60|あしたともだちにあいます。|Ashita tomodachi ni aimasu.|Morgen treffe ich einen Freund.
+61|わたしはすしがすきです。|Watashi wa sushi ga suki desu.|Ich mag Sushi.
+62|わたしはさかながきらいです。|Watashi wa sakana ga kirai desu.|Ich mag keinen Fisch.
+63|このとけいはたかいです。|Kono tokei wa takai desu.|Diese Uhr ist teuer.
+64|このみせはやすいです。|Kono mise wa yasui desu.|Dieser Laden ist billig.
+65|あたらしいくつをかいました。|Atarashii kutsu o kaimashita.|Ich habe neue Schuhe gekauft.
+66|このいえはふるいです。|Kono ie wa furui desu.|Dieses Haus ist alt.
+67|このケーキはおいしいです。|Kono kēki wa oishii desu.|Dieser Kuchen ist lecker.
+68|りょこうはたのしかったです。|Ryokō wa tanoshikatta desu.|Die Reise hat Spaß gemacht.
+69|かんじはむずかしいです。|Kanji wa muzukashii desu.|Kanji sind schwierig.
+70|このもんだいはかんたんです。|Kono mondai wa kantan desu.|Diese Aufgabe ist einfach.
+71|じかんがありません。|Jikan ga arimasen.|Ich habe keine Zeit.
+72|こどものとき、よくあそびました。|Kodomo no toki, yoku asobimashita.|Als Kind habe ich viel gespielt.
+73|あさコーヒーをのみます。|Asa kōhī o nomimasu.|Morgens trinke ich Kaffee.
+74|ひるにうどんをたべます。|Hiru ni udon o tabemasu.|Mittags esse ich Udon.
+75|よるはしずかです。|Yoru wa shizuka desu.|Nachts ist es ruhig.
+76|まいにちにほんごをべんきょうします。|Mainichi nihongo o benkyō shimasu.|Ich lerne jeden Tag Japanisch.
+77|しごとはなんじにおわりますか。|Shigoto wa nanji ni owarimasu ka.|Wann endet die Arbeit?
+78|おかねがありません。|Okane ga arimasen.|Ich habe kein Geld.
+79|このみせはなんじまでですか。|Kono mise wa nanji made desu ka.|Bis wann hat dieser Laden offen?
+80|えきまであるきます。|Eki made arukimasu.|Ich gehe zu Fuß zum Bahnhof.
+81|でんしゃでいきます。|Densha de ikimasu.|Ich fahre mit dem Zug.
+82|くるまをうんてんします。|Kuruma o unten shimasu.|Ich fahre Auto.
+83|みちをおしえてください。|Michi o oshiete kudasai.|Bitte zeig mir den Weg.
+84|このほんはおもしろいです。|Kono hon wa omoshiroi desu.|Dieses Buch ist interessant.
+85|かぞくはよにんです。|Kazoku wa yonin desu.|Meine Familie hat vier Personen.
+86|おかあさんはりょうりがじょうずです。|Okāsan wa ryōri ga jōzu desu.|Mutter kocht sehr gut.
+87|おとうさんはかいしゃいんです。|Otōsan wa kaishain desu.|Vater ist Angestellter.
+88|こどもがこうえんであそんでいます。|Kodomo ga kōen de asonde imasu.|Ein Kind spielt im Park.
+89|あのおとこのひとはだれですか。|Ano otoko no hito wa dare desu ka.|Wer ist der Mann dort?
+90|おんなのこがうたっています。|Onna no ko ga utatte imasu.|Ein Mädchen singt.
+91|ねこがねています。|Neko ga nete imasu.|Die Katze schläft.
+92|いぬとさんぽします。|Inu to sanpo shimasu.|Ich gehe mit dem Hund spazieren.
+93|おちゃをどうぞ。|Ocha o dōzo.|Bitte, (nimm) Tee.
+94|コーヒーをふたつください。|Kōhī o futatsu kudasai.|Zwei Kaffee, bitte.
+95|トイレはあそこです。|Toire wa asoko desu.|Die Toilette ist dort drüben.
+96|ホテルはえきのまえです。|Hoteru wa eki no mae desu.|Das Hotel ist vor dem Bahnhof.
+97|もうたべました。|Mō tabemashita.|Ich habe schon gegessen.
+98|まだわかりません。|Mada wakarimasen.|Ich verstehe es noch nicht.
+99|またきてください。|Mata kite kudasai.|Bitte komm wieder.
+100|いっしょにいきましょう。|Issho ni ikimashō.|Lass uns zusammen gehen.
+101|いちねんせいです。|Ichinensei desu.|Ich bin im ersten Jahrgang.
+102|にじにあいましょう。|Niji ni aimashō.|Treffen wir uns um zwei Uhr.
+103|さんにんできました。|Sannin de kimashita.|Wir sind zu dritt gekommen.
+104|よじはんにおわります。|Yoji han ni owarimasu.|Es endet um halb fünf.
+105|ごふんまってください。|Gofun matte kudasai.|Bitte warte fünf Minuten.
+106|ろくがつはあめがおおいです。|Rokugatsu wa ame ga ōi desu.|Im Juni regnet es viel.
+107|ななじにばんごはんをたべます。|Nanaji ni bangohan o tabemasu.|Um sieben esse ich zu Abend.
+108|はちじにがっこうへいきます。|Hachiji ni gakkō e ikimasu.|Um acht gehe ich zur Schule.
+109|きゅうひゃくえんです。|Kyūhyaku en desu.|Das kostet 900 Yen.
+110|じゅっぷんあるきます。|Juppun arukimasu.|Ich gehe zehn Minuten zu Fuß.
+111|ひゃくえんです。|Hyaku en desu.|Das kostet hundert Yen.
+112|せんえんさつがあります。|Sen'en satsu ga arimasu.|Ich habe einen Tausend-Yen-Schein.
+113|いちまんえんはたかいです。|Ichiman en wa takai desu.|Zehntausend Yen sind teuer.
+114|これはごひゃくえんです。|Kore wa gohyaku en desu.|Das kostet 500 Yen.
+115|いまなんじですか。|Ima nanji desu ka.|Wie viel Uhr ist es jetzt?
+116|さんじじゅっぷんです。|Sanji juppun desu.|Es ist 3:10 Uhr.
+117|ひがのぼります。|Hi ga noborimasu.|Die Sonne geht auf.
+118|いっしゅうかんにほんにいます。|Isshūkan Nihon ni imasu.|Ich bin eine Woche in Japan.
+119|つきがきれいですね。|Tsuki ga kirei desu ne.|Der Mond ist schön, nicht?
+120|おとしはいくつですか。|Otoshi wa ikutsu desu ka.|Wie alt sind Sie?
+121|これはいくらですか。|Kore wa ikura desu ka.|Wie viel kostet das?
+122|りんごはいくつありますか。|Ringo wa ikutsu arimasu ka.|Wie viele Äpfel gibt es?
+123|りんごをひとつください。|Ringo o hitotsu kudasai.|Einen Apfel, bitte.
+124|たまごをふたつかいます。|Tamago o futatsu kaimasu.|Ich kaufe zwei Eier.
+125|みかんがみっつあります。|Mikan ga mittsu arimasu.|Da sind drei Mandarinen.
+126|ぜんぶたべました。|Zenbu tabemashita.|Ich habe alles aufgegessen.
+127|すこしにほんごがわかります。|Sukoshi nihongo ga wakarimasu.|Ich verstehe ein wenig Japanisch.
+128|ひとがたくさんいます。|Hito ga takusan imasu.|Es sind viele Leute da.
+129|みんなでうたいましょう。|Minna de utaimashō.|Lasst uns alle zusammen singen.
+130|あしたははやくおきます。|Ashita wa hayaku okimasu.|Morgen stehe ich früh auf.
+131|バスがおそいです。|Basu ga osoi desu.|Der Bus ist spät dran.
+132|かのじょのかみはながいです。|Kanojo no kami wa nagai desu.|Ihre Haare sind lang.
+133|なつやすみはみじかいです。|Natsuyasumi wa mijikai desu.|Die Sommerferien sind kurz.
+134|とうきょうはひとがおおいです。|Tōkyō wa hito ga ōi desu.|In Tokio gibt es viele Menschen.
+135|このまちはみせがすくないです。|Kono machi wa mise ga sukunai desu.|Diese Stadt hat wenige Läden.
+136|えきはちかいです。|Eki wa chikai desu.|Der Bahnhof ist nah.
+137|くうこうはとおいです。|Kūkō wa tōi desu.|Der Flughafen ist weit weg.
+138|きょうはあついですね。|Kyō wa atsui desu ne.|Heute ist es heiß, nicht?
+139|ふゆはさむいです。|Fuyu wa samui desu.|Der Winter ist kalt.
+140|てんきがわるいです。|Tenki ga warui desu.|Das Wetter ist schlecht.
+141|おげんきですか。|Ogenki desu ka.|Wie geht es Ihnen?
+142|だいじょうぶですか。|Daijōbu desu ka.|Ist alles in Ordnung?
+143|このへやはきれいです。|Kono heya wa kirei desu.|Dieses Zimmer ist sauber.
+144|としょかんはしずかです。|Toshokan wa shizuka desu.|Die Bibliothek ist ruhig.
+145|このえいがはおもしろいです。|Kono eiga wa omoshiroi desu.|Dieser Film ist interessant.
+146|きょうはいそがしいです。|Kyō wa isogashii desu.|Heute bin ich beschäftigt.
+147|あしたはひまですか。|Ashita wa hima desu ka.|Hast du morgen Zeit?
+148|あたらしいスマホがほしいです。|Atarashii sumaho ga hoshii desu.|Ich möchte ein neues Smartphone.
+149|にほんごができます。|Nihongo ga dekimasu.|Ich kann Japanisch.
+150|はしをつかいます。|Hashi o tsukaimasu.|Ich benutze Essstäbchen.
+151|ばんごはんをつくります。|Bangohan o tsukurimasu.|Ich koche das Abendessen.
+152|いいとおもいます。|Ii to omoimasu.|Ich finde, das ist gut.
+153|あのひとをしっていますか。|Ano hito o shitte imasu ka.|Kennst du die Person dort?
+154|とうきょうにすんでいます。|Tōkyō ni sunde imasu.|Ich wohne in Tokio.
+155|ぎんこうではたらいています。|Ginkō de hataraite imasu.|Ich arbeite bei einer Bank.
+156|きょうはしごとをやすみます。|Kyō wa shigoto o yasumimasu.|Heute nehme ich frei.
+157|こどもとあそびます。|Kodomo to asobimasu.|Ich spiele mit den Kindern.
+158|えきまであるきましょう。|Eki made arukimashō.|Lass uns zum Bahnhof laufen.
+159|バスにのります。|Basu ni norimasu.|Ich steige in den Bus.
+160|つぎのえきでおります。|Tsugi no eki de orimasu.|Ich steige an der nächsten Station aus.
+161|へやにはいります。|Heya ni hairimasu.|Ich gehe ins Zimmer.
+162|しちじにいえをでます。|Shichiji ni ie o demasu.|Ich verlasse um sieben das Haus.
+163|まどをあけてください。|Mado o akete kudasai.|Bitte mach das Fenster auf.
+164|ドアをしめてください。|Doa o shimete kudasai.|Bitte mach die Tür zu.
+165|かばんをもっています。|Kaban o motte imasu.|Ich habe eine Tasche dabei.
+166|しゃしんをとります。|Shashin o torimasu.|Ich mache ein Foto.
+167|ともだちにプレゼントをあげます。|Tomodachi ni purezento o agemasu.|Ich gebe meinem Freund ein Geschenk.
+168|せんせいにほんをもらいました。|Sensei ni hon o moraimashita.|Ich habe vom Lehrer ein Buch bekommen.
+169|ははがセーターをくれました。|Haha ga sētā o kuremashita.|Meine Mutter hat mir einen Pullover geschenkt.
+170|みちをおしえてください。|Michi o oshiete kudasai.|Bitte zeig mir den Weg.
+171|からてをならっています。|Karate o naratte imasu.|Ich lerne Karate.
+172|としょかんでべんきょうします。|Toshokan de benkyō shimasu.|Ich lerne in der Bibliothek.
+173|かさをわすれました。|Kasa o wasuremashita.|Ich habe den Schirm vergessen.
+174|ことばをおぼえます。|Kotoba o oboemasu.|Ich lerne Wörter auswendig.
+175|じゅぎょうはくじにはじまります。|Jugyō wa kuji ni hajimarimasu.|Der Unterricht beginnt um neun.
+176|しごとがおわりました。|Shigoto ga owarimashita.|Die Arbeit ist fertig.
+177|ここにすわってください。|Koko ni suwatte kudasai.|Bitte setz dich hierhin.
+178|みなさん、たってください。|Minasan, tatte kudasai.|Alle, bitte aufstehen.
+179|わたしのへやはせまいです。|Watashi no heya wa semai desu.|Mein Zimmer ist eng.
+180|このまちがすきです。|Kono machi ga suki desu.|Ich mag diese Stadt.
+181|どこのくにからきましたか。|Doko no kuni kara kimashita ka.|Aus welchem Land kommst du?
+182|ドイツからきました。|Doitsu kara kimashita.|Ich komme aus Deutschland.
+183|そとはさむいです。|Soto wa samui desu.|Draußen ist es kalt.
+184|かばんのなかにほんがあります。|Kaban no naka ni hon ga arimasu.|In der Tasche ist ein Buch.
+185|つくえのうえにペンがあります。|Tsukue no ue ni pen ga arimasu.|Auf dem Tisch liegt ein Stift.
+186|いすのしたにねこがいます。|Isu no shita ni neko ga imasu.|Unter dem Stuhl ist eine Katze.
+187|えきのまえでまちます。|Eki no mae de machimasu.|Ich warte vor dem Bahnhof.
+188|うしろをみてください。|Ushiro o mite kudasai.|Bitte schau nach hinten.
+189|みぎへまがってください。|Migi e magatte kudasai.|Bitte biegen Sie rechts ab.
+190|ぎんこうはひだりにあります。|Ginkō wa hidari ni arimasu.|Die Bank ist links.
+191|となりのひとはしんせつです。|Tonari no hito wa shinsetsu desu.|Mein Nachbar ist hilfsbereit.
+192|コーヒーをおねがいします。|Kōhī o onegaishimasu.|Einen Kaffee, bitte.
+193|どうぞ、はいってください。|Dōzo, haitte kudasai.|Bitte, komm herein.
+194|どうもありがとう。|Dōmo arigatō.|Vielen Dank.
+195|おそくなってごめんなさい。|Osoku natte gomennasai.|Entschuldige, dass ich zu spät bin.
+196|はじめまして、トーマスです。|Hajimemashite, Tōmasu desu.|Freut mich, ich bin Thomas.
+197|どうぞよろしくおねがいします。|Dōzo yoroshiku onegaishimasu.|Auf gute Zusammenarbeit.
+198|では、いただきます。|Dewa, itadakimasu.|Also dann, guten Appetit.
+199|ごちそうさまでした。|Gochisōsama deshita.|Danke für das Essen.
+200|そうですか。|Sō desu ka.|Ach so?
+201|たかいです。でも、かいます。|Takai desu. Demo, kaimasu.|Es ist teuer. Aber ich kaufe es.
+202|あめです。だから、いえにいます。|Ame desu. Dakara, ie ni imasu.|Es regnet. Deshalb bleibe ich zu Hause.
+203|ごはんをたべて、それからねます。|Gohan o tabete, sorekara nemasu.|Ich esse und dann gehe ich schlafen.
+204|へやはひろいです。そして、あかるいです。|Heya wa hiroi desu. Soshite, akarui desu.|Das Zimmer ist groß. Und es ist hell.
+205|じゃあ、またね。|Jā, mata ne.|Na dann, bis bald.
+206|よくこうえんへいきます。|Yoku kōen e ikimasu.|Ich gehe oft in den Park.
+207|ときどきさかなをたべます。|Tokidoki sakana o tabemasu.|Manchmal esse ich Fisch.
+208|いつもバスでいきます。|Itsumo basu de ikimasu.|Ich fahre immer mit dem Bus.
+209|あまりたべません。|Amari tabemasen.|Ich esse nicht viel.
+210|ぜんぜんわかりません。|Zenzen wakarimasen.|Ich verstehe überhaupt nichts.
+211|すぐいきます。|Sugu ikimasu.|Ich komme sofort.
+212|もっとゆっくりはなしてください。|Motto yukkuri hanashite kudasai.|Bitte sprich langsamer.
+213|すしがいちばんすきです。|Sushi ga ichiban suki desu.|Sushi mag ich am liebsten.
+214|どれがいいですか。|Dore ga ii desu ka.|Welches ist gut?
+215|どちらがすきですか。|Dochira ga suki desu ka.|Welches magst du lieber?
+216|どのバスにのりますか。|Dono basu ni norimasu ka.|Welchen Bus nimmst du?
+217|このほんをかります。|Kono hon o karimasu.|Ich leihe dieses Buch aus.
+218|そのかばんはいくらですか。|Sono kaban wa ikura desu ka.|Wie viel kostet die Tasche da?
+219|あのやまはたかいです。|Ano yama wa takai desu.|Der Berg dort ist hoch.
+220|そこにおいてください。|Soko ni oite kudasai.|Bitte leg es dort hin.
+221|あそこにすわりましょう。|Asoko ni suwarimashō.|Setzen wir uns dort drüben hin.
+222|どうしてにほんごをべんきょうしますか。|Dōshite nihongo o benkyō shimasu ka.|Warum lernst du Japanisch?
+223|どんなおんがくがすきですか。|Donna ongaku ga suki desu ka.|Was für Musik magst du?
+224|すきなたべものはなんですか。|Suki na tabemono wa nan desu ka.|Was ist dein Lieblingsessen?
+225|のみものはなにがいいですか。|Nomimono wa nani ga ii desu ka.|Was möchtest du trinken?
+226|あさごはんにパンをたべます。|Asagohan ni pan o tabemasu.|Zum Frühstück esse ich Brot.
+227|ひるごはんをいっしょにたべませんか。|Hirugohan o issho ni tabemasen ka.|Wollen wir zusammen zu Mittag essen?
+228|ばんごはんはなにがいいですか。|Bangohan wa nani ga ii desu ka.|Was möchtest du zum Abendessen?
+229|さかながすきです。|Sakana ga suki desu.|Ich mag Fisch.
+230|にくはたべません。|Niku wa tabemasen.|Fleisch esse ich nicht.
+231|やさいをたくさんたべます。|Yasai o takusan tabemasu.|Ich esse viel Gemüse.
+232|くだものはからだにいいです。|Kudamono wa karada ni ii desu.|Obst ist gesund.
+233|たまごをみっつかいます。|Tamago o mittsu kaimasu.|Ich kaufe drei Eier.
+234|パンとコーヒーをください。|Pan to kōhī o kudasai.|Brot und Kaffee, bitte.
+235|おさけはのみません。|Osake wa nomimasen.|Ich trinke keinen Alkohol.
+236|ビールをいっぱいください。|Bīru o ippai kudasai.|Ein Bier, bitte.
+237|すしをたべにいきましょう。|Sushi o tabe ni ikimashō.|Lass uns Sushi essen gehen.
+238|かれはりょうりがじょうずです。|Kare wa ryōri ga jōzu desu.|Er kocht gut.
+239|あのレストランはおいしいです。|Ano resutoran wa oishii desu.|Das Restaurant dort ist lecker.
+240|このケーキはあまいです。|Kono kēki wa amai desu.|Dieser Kuchen ist süß.
+241|このカレーはからいです。|Kono karē wa karai desu.|Dieses Curry ist scharf.
+242|かれはせんせいです。|Kare wa sensei desu.|Er ist Lehrer.
+243|かのじょはにほんじんです。|Kanojo wa nihonjin desu.|Sie ist Japanerin.
+244|ぼくはからてがすきです。|Boku wa karate ga suki desu.|Ich mag Karate.
+245|わたしたちはともだちです。|Watashitachi wa tomodachi desu.|Wir sind Freunde.
+246|みなさん、おはようございます。|Minasan, ohayō gozaimasu.|Guten Morgen, alle zusammen.
+247|わたしはがくせいです。|Watashi wa gakusei desu.|Ich bin Student.
+248|かれはにほんじんです。|Kare wa nihonjin desu.|Er ist Japaner.
+249|わたしはドイツじんです。|Watashi wa doitsujin desu.|Ich bin Deutscher.
+250|このまちはがいこくじんがおおいです。|Kono machi wa gaikokujin ga ōi desu.|In dieser Stadt gibt es viele Ausländer.
+251|これはだれのものですか。|Kore wa dare no mono desu ka.|Wem gehört das?
+252|いろいろなことをならいました。|Iroiro na koto o naraimashita.|Ich habe viele Dinge gelernt.
+253|あとででんわします。|Ato de denwa shimasu.|Ich rufe später an.
+254|スマホをなくしました。|Sumaho o nakushimashita.|Ich habe mein Smartphone verloren.
+255|パソコンでしごとをします。|Pasokon de shigoto o shimasu.|Ich arbeite am Computer.
+256|よるテレビをみます。|Yoru terebi o mimasu.|Abends sehe ich fern.
+257|しゃしんをとってもいいですか。|Shashin o totte mo ii desu ka.|Darf ich ein Foto machen?
+258|えいがをみにいきませんか。|Eiga o mi ni ikimasen ka.|Wollen wir ins Kino gehen?
+259|おんがくがすきです。|Ongaku ga suki desu.|Ich mag Musik.
+260|あしたのてんきはどうですか。|Ashita no tenki wa dō desu ka.|Wie wird das Wetter morgen?
+261|あめがふっています。|Ame ga futte imasu.|Es regnet.
+262|このことばのいみはなんですか。|Kono kotoba no imi wa nan desu ka.|Was bedeutet dieses Wort?
+263|えいごがすこしわかります。|Eigo ga sukoshi wakarimasu.|Ich verstehe ein wenig Englisch.
+264|ドイツごをはなしますか。|Doitsugo o hanashimasu ka.|Sprechen Sie Deutsch?
+265|かんじはむずかしいですが、おもしろいです。|Kanji wa muzukashii desu ga, omoshiroi desu.|Kanji sind schwer, aber interessant.
+266|このことばのいみがわかりません。|Kono kotoba no imi ga wakarimasen.|Ich verstehe die Bedeutung dieses Wortes nicht.
+267|もんだいありません。|Mondai arimasen.|Kein Problem.
+268|しつもんがあります。|Shitsumon ga arimasu.|Ich habe eine Frage.
+269|あとでいきます。|Ato de ikimasu.|Ich komme später.
+270|ごぜんちゅうはいそがしいです。|Gozenchū wa isogashii desu.|Vormittags bin ich beschäftigt.
+271|ごごにあいましょう。|Gogo ni aimashō.|Treffen wir uns am Nachmittag.
+272|しちじはんにおきます。|Shichiji han ni okimasu.|Ich stehe um halb acht auf.
+273|あしたはやすみです。|Ashita wa yasumi desu.|Morgen habe ich frei.
+274|しゅうまつはなにをしますか。|Shūmatsu wa nani o shimasu ka.|Was machst du am Wochenende?
+275|らいしゅうにほんへいきます。|Raishū Nihon e ikimasu.|Nächste Woche fahre ich nach Japan.
+276|せんしゅうはいそがしかったです。|Senshū wa isogashikatta desu.|Letzte Woche war ich beschäftigt.
+277|ことしはにほんへいきたいです。|Kotoshi wa Nihon e ikitai desu.|Dieses Jahr möchte ich nach Japan.
+278|らいねんけっこんします。|Rainen kekkon shimasu.|Nächstes Jahr heirate ich.
+279|きょねんきょうとへいきました。|Kyonen Kyōto e ikimashita.|Letztes Jahr war ich in Kyōto.
+280|けさはさむかったです。|Kesa wa samukatta desu.|Heute Morgen war es kalt.
+281|こんばんひまですか。|Konban hima desu ka.|Hast du heute Abend Zeit?
+282|げつようびからしごとです。|Getsuyōbi kara shigoto desu.|Ab Montag arbeite ich.
+283|かようびにからてのれんしゅうがあります。|Kayōbi ni karate no renshū ga arimasu.|Am Dienstag ist Karatetraining.
+284|すいようびはやすみです。|Suiyōbi wa yasumi desu.|Mittwoch ist frei.
+285|もくようびにあいましょう。|Mokuyōbi ni aimashō.|Treffen wir uns am Donnerstag.
+286|きんようびのよるはひまです。|Kin'yōbi no yoru wa hima desu.|Freitagabend habe ich Zeit.
+287|どようびにかいものにいきます。|Doyōbi ni kaimono ni ikimasu.|Am Samstag gehe ich einkaufen.
+288|にちようびはいえでやすみます。|Nichiyōbi wa ie de yasumimasu.|Am Sonntag ruhe ich mich zu Hause aus.
+289|からだにきをつけてください。|Karada ni ki o tsukete kudasai.|Pass auf deine Gesundheit auf.
+290|あたまがいたいです。|Atama ga itai desu.|Ich habe Kopfschmerzen.
+291|めがいたいです。|Me ga itai desu.|Mir tun die Augen weh.
+292|うさぎはみみがながいです。|Usagi wa mimi ga nagai desu.|Hasen haben lange Ohren.
+293|くちをあけてください。|Kuchi o akete kudasai.|Bitte den Mund öffnen.
+294|てをあらいます。|Te o araimasu.|Ich wasche mir die Hände.
+295|あしがいたいです。|Ashi ga itai desu.|Mir tut das Bein weh.
+296|かおをあらいます。|Kao o araimasu.|Ich wasche mir das Gesicht.
+297|おなかがすきました。|Onaka ga sukimashita.|Ich habe Hunger.
+298|びょうきでがっこうをやすみました。|Byōki de gakkō o yasumimashita.|Ich habe wegen Krankheit in der Schule gefehlt.
+299|くすりをのみます。|Kusuri o nomimasu.|Ich nehme Medizin.
+300|はがいたいです。|Ha ga itai desu.|Ich habe Zahnschmerzen.
+301|きょうはとてもつかれました。|Kyō wa totemo tsukaremashita.|Heute bin ich sehr müde.
+302|びょういんへいきます。|Byōin e ikimasu.|Ich gehe ins Krankenhaus.
+303|いしゃにみてもらいます。|Isha ni mite moraimasu.|Ich lasse mich vom Arzt untersuchen.
+304|このまちはにぎやかです。|Kono machi wa nigiyaka desu.|Diese Stadt ist belebt.
+305|このおてらはゆうめいです。|Kono otera wa yūmei desu.|Dieser Tempel ist berühmt.
+306|みんなしんせつです。|Minna shinsetsu desu.|Alle sind hilfsbereit.
+307|ねこがだいすきです。|Neko ga daisuki desu.|Ich liebe Katzen.
+308|にほんごがじょうずですね。|Nihongo ga jōzu desu ne.|Du sprichst gut Japanisch.
+309|わたしはうたがへたです。|Watashi wa uta ga heta desu.|Ich kann schlecht singen.
+310|このかばんはべんりです。|Kono kaban wa benri desu.|Diese Tasche ist praktisch.
+311|しごとはたいへんです。|Shigoto wa taihen desu.|Die Arbeit ist anstrengend.
+312|ほんとうですか。|Hontō desu ka.|Wirklich?
+313|いろいろなくにへいきました。|Iroiro na kuni e ikimashita.|Ich war in verschiedenen Ländern.
+314|おなじものをください。|Onaji mono o kudasai.|Dasselbe, bitte.
+315|それはちがいます。|Sore wa chigaimasu.|Das ist falsch.
+316|すごいですね。|Sugoi desu ne.|Wow, toll!
+317|ここでたべてはだめです。|Koko de tabete wa dame desu.|Hier darf man nicht essen.
+318|このねこはかわいいです。|Kono neko wa kawaii desu.|Diese Katze ist süß.
+319|あのいぬはこわいです。|Ano inu wa kowai desu.|Der Hund dort ist unheimlich.
+320|あえてうれしいです。|Aete ureshii desu.|Ich freue mich, dich zu treffen.
+321|かなしいえいがをみました。|Kanashii eiga o mimashita.|Ich habe einen traurigen Film gesehen.
+322|このテレビはつまらないです。|Kono terebi wa tsumaranai desu.|Diese Sendung ist langweilig.
+323|まちがえてはずかしいです。|Machigaete hazukashii desu.|Der Fehler ist mir peinlich.
+324|このへやはあかるいです。|Kono heya wa akarui desu.|Dieses Zimmer ist hell.
+325|そとはもうくらいです。|Soto wa mō kurai desu.|Draußen ist es schon dunkel.
+326|このかばんはおもいです。|Kono kaban wa omoi desu.|Diese Tasche ist schwer.
+327|このパソコンはかるいです。|Kono pasokon wa karui desu.|Dieser Computer ist leicht.
+328|このこうえんはひろいです。|Kono kōen wa hiroi desu.|Dieser Park ist groß.
+329|このみちはせまいです。|Kono michi wa semai desu.|Diese Straße ist eng.
+330|このつくえはひくいです。|Kono tsukue wa hikui desu.|Dieser Tisch ist niedrig.
+331|つめたいみずをください。|Tsumetai mizu o kudasai.|Kaltes Wasser, bitte.
+332|へやはあたたかいです。|Heya wa atatakai desu.|Das Zimmer ist warm.
+333|あきはすずしいです。|Aki wa suzushii desu.|Der Herbst ist kühl.
+334|どんないろがすきですか。|Donna iro ga suki desu ka.|Welche Farbe magst du?
+335|あかいくるまがほしいです。|Akai kuruma ga hoshii desu.|Ich möchte ein rotes Auto.
+336|そらがあおいです。|Sora ga aoi desu.|Der Himmel ist blau.
+337|しろいねこがいます。|Shiroi neko ga imasu.|Da ist eine weiße Katze.
+338|くろいおびをしめています。|Kuroi obi o shimete imasu.|Er trägt einen schwarzen Gürtel.
+339|きいろいかさをかいました。|Kiiroi kasa o kaimashita.|Ich habe einen gelben Schirm gekauft.
+340|みどりがおおいまちです。|Midori ga ōi machi desu.|Es ist eine Stadt mit viel Grün.
+341|かばんはどこですか。|Kaban wa doko desu ka.|Wo ist die Tasche?
+342|かさをもっていきます。|Kasa o motte ikimasu.|Ich nehme einen Schirm mit.
+343|くつをぬいでください。|Kutsu o nuide kudasai.|Bitte zieh die Schuhe aus.
+344|あたらしいふくをかいました。|Atarashii fuku o kaimashita.|Ich habe neue Kleidung gekauft.
+345|めがねをかけています。|Megane o kakete imasu.|Ich trage eine Brille.
+346|このとけいはドイツのです。|Kono tokei wa Doitsu no desu.|Diese Uhr ist aus Deutschland.
+347|かぎをわすれました。|Kagi o wasuremashita.|Ich habe den Schlüssel vergessen.
+348|きっぷをかいます。|Kippu o kaimasu.|Ich kaufe eine Fahrkarte.
+349|ははにてがみをかきます。|Haha ni tegami o kakimasu.|Ich schreibe meiner Mutter einen Brief.
+350|かみとペンをください。|Kami to pen o kudasai.|Papier und Stift, bitte.
+351|ペンをかしてください。|Pen o kashite kudasai.|Leih mir bitte einen Stift.
+352|つくえのうえはきれいです。|Tsukue no ue wa kirei desu.|Der Schreibtisch ist aufgeräumt.
+353|いすにすわってください。|Isu ni suwatte kudasai.|Bitte setz dich auf den Stuhl.
+354|まどからうみがみえます。|Mado kara umi ga miemasu.|Vom Fenster aus sieht man das Meer.
+355|ドアをあけます。|Doa o akemasu.|Ich öffne die Tür.
+356|ベッドでねます。|Beddo de nemasu.|Ich schlafe im Bett.
+357|バスはなんじにきますか。|Basu wa nanji ni kimasu ka.|Wann kommt der Bus?
+358|タクシーでホテルへいきます。|Takushī de hoteru e ikimasu.|Ich fahre mit dem Taxi zum Hotel.
+359|ひこうきでにほんへいきます。|Hikōki de Nihon e ikimasu.|Ich fliege nach Japan.
+360|じてんしゃでがっこうへいきます。|Jitensha de gakkō e ikimasu.|Ich fahre mit dem Fahrrad zur Schule.
+361|しんかんせんははやいです。|Shinkansen wa hayai desu.|Der Shinkansen ist schnell.
+362|りょこうがすきです。|Ryokō ga suki desu.|Ich reise gern.
+363|にもつがおもいです。|Nimotsu ga omoi desu.|Das Gepäck ist schwer.
+364|くうこうまでバスでいきます。|Kūkō made basu de ikimasu.|Ich fahre mit dem Bus zum Flughafen.
+365|ぎんこうはなんじまでですか。|Ginkō wa nanji made desu ka.|Bis wann hat die Bank offen?
+366|ゆうびんきょくでてがみをだします。|Yūbinkyoku de tegami o dashimasu.|Ich gebe den Brief bei der Post auf.
+367|としょかんでほんをかります。|Toshokan de hon o karimasu.|Ich leihe in der Bibliothek ein Buch aus.
+368|だいがくでにほんごをべんきょうしました。|Daigaku de nihongo o benkyō shimashita.|Ich habe an der Uni Japanisch gelernt.
+369|かいしゃはえきのちかくです。|Kaisha wa eki no chikaku desu.|Die Firma ist in Bahnhofsnähe.
+370|スーパーでやさいをかいます。|Sūpā de yasai o kaimasu.|Ich kaufe im Supermarkt Gemüse.
+371|こうえんをさんぽします。|Kōen o sanpo shimasu.|Ich gehe im Park spazieren.
+372|いりぐちはどこですか。|Iriguchi wa doko desu ka.|Wo ist der Eingang?
+373|でぐちはあちらです。|Deguchi wa achira desu.|Der Ausgang ist dort.
+374|ばしょはどこですか。|Basho wa doko desu ka.|Wo ist der Ort?
+375|きたのくにはさむいです。|Kita no kuni wa samui desu.|Nördliche Länder sind kalt.
+376|みなみのしまへいきたいです。|Minami no shima e ikitai desu.|Ich möchte auf eine Insel im Süden.
+377|ひがしぐちでまっています。|Higashiguchi de matte imasu.|Ich warte am Ostausgang.
+378|にしのそらがあかいです。|Nishi no sora ga akai desu.|Der Himmel im Westen ist rot.
+379|さらをあらいます。|Sara o araimasu.|Ich spüle das Geschirr.
+380|コートをきます。|Kōto o kimasu.|Ich ziehe den Mantel an.
+381|くつをぬぎます。|Kutsu o nugimasu.|Ich ziehe die Schuhe aus.
+382|かさをかしてください。|Kasa o kashite kudasai.|Leih mir bitte deinen Schirm.
+383|ともだちにほんをかりました。|Tomodachi ni hon o karimashita.|Ich habe mir von einem Freund ein Buch geliehen.
+384|ほんをかえします。|Hon o kaeshimasu.|Ich gebe das Buch zurück.
+385|メールをおくります。|Mēru o okurimasu.|Ich schicke eine E-Mail.
+386|いそいでください。|Isoide kudasai.|Bitte beeil dich.
+387|てつだいましょうか。|Tetsudaimashō ka.|Soll ich helfen?
+388|かぎをさがしています。|Kagi o sagashite imasu.|Ich suche den Schlüssel.
+389|いいみせをみつけました。|Ii mise o mitsukemashita.|Ich habe einen guten Laden gefunden.
+390|しゃしんをみせてください。|Shashin o misete kudasai.|Zeig mir bitte das Foto.
+391|タクシーをよびます。|Takushī o yobimasu.|Ich rufe ein Taxi.
+392|しつもんにこたえてください。|Shitsumon ni kotaete kudasai.|Bitte beantworte die Frage.
+393|りょこうのひをきめましょう。|Ryokō no hi o kimemashō.|Legen wir den Reisetag fest.
+394|よくかんがえてください。|Yoku kangaete kudasai.|Bitte denk gut nach.
+395|カードではらいます。|Kādo de haraimasu.|Ich zahle mit Karte.
+396|このみせはくだものをうっています。|Kono mise wa kudamono o utte imasu.|Dieser Laden verkauft Obst.
+397|コーヒーにさとうをいれます。|Kōhī ni satō o iremasu.|Ich tue Zucker in den Kaffee.
+398|しゅくだいをだしてください。|Shukudai o dashite kudasai.|Bitte gebt die Hausaufgaben ab.
+399|えきにつきました。|Eki ni tsukimashita.|Ich bin am Bahnhof angekommen.
+400|いまからでかけます。|Ima kara dekakemasu.|Ich gehe jetzt los.
+401|すぐもどります。|Sugu modorimasu.|Ich bin gleich zurück.
+402|みんながわらいました。|Minna ga waraimashita.|Alle haben gelacht.
+403|あかちゃんがないています。|Akachan ga naite imasu.|Das Baby weint.
+404|せんせいがおこりました。|Sensei ga okorimashita.|Der Lehrer hat sich geärgert.
+405|かぎがなくてこまっています。|Kagi ga nakute komatte imasu.|Ich habe keinen Schlüssel und weiß nicht weiter.
+406|しあいでがんばります。|Shiai de ganbarimasu.|Im Wettkampf gebe ich mein Bestes.
+407|いっしょにうたいましょう。|Issho ni utaimashō.|Lass uns zusammen singen.
+408|うみでおよぎます。|Umi de oyogimasu.|Ich schwimme im Meer.
+409|まいあさはしります。|Maiasa hashirimasu.|Ich laufe jeden Morgen.
+410|つぎのかどをひだりへまがります。|Tsugi no kado o hidari e magarimasu.|An der nächsten Ecke biege ich links ab.
+411|みちをわたります。|Michi o watarimasu.|Ich überquere die Straße.
+412|ホテルにとまります。|Hoteru ni tomarimasu.|Ich übernachte im Hotel.
+413|わたしはドイツでうまれました。|Watashi wa Doitsu de umaremashita.|Ich bin in Deutschland geboren.
+414|そのいぬはきょねんしにました。|Sono inu wa kyonen shinimashita.|Der Hund ist letztes Jahr gestorben.
+415|あねはけっこんしています。|Ane wa kekkon shite imasu.|Meine ältere Schwester ist verheiratet.
+416|かいものにいきます。|Kaimono ni ikimasu.|Ich gehe einkaufen.
+417|こうえんをさんぽします。|Kōen o sanpo shimasu.|Ich spaziere durch den Park.
+418|へやをそうじします。|Heya o sōji shimasu.|Ich putze das Zimmer.
+419|しゅくだいがおおいです。|Shukudai ga ōi desu.|Es gibt viele Hausaufgaben.
+420|あしたテストがあります。|Ashita tesuto ga arimasu.|Morgen ist ein Test.
+421|じゅぎょうはおもしろいです。|Jugyō wa omoshiroi desu.|Der Unterricht ist interessant.
+422|しゅみはなんですか。|Shumi wa nan desu ka.|Was ist dein Hobby?
+423|スポーツがすきです。|Supōtsu ga suki desu.|Ich mag Sport.
+424|からてをじゅうねんやっています。|Karate o jūnen yatte imasu.|Ich mache seit zehn Jahren Karate.
+425|けんどうはにほんのぶどうです。|Kendō wa Nihon no budō desu.|Kendō ist eine japanische Kampfkunst.
+426|まいあさぜんをします。|Maiasa zen o shimasu.|Jeden Morgen übe ich Zen.
+427|どうじょうではくつをぬぎます。|Dōjō de wa kutsu o nugimasu.|Im Dōjō zieht man die Schuhe aus.
+428|まいにちれんしゅうします。|Mainichi renshū shimasu.|Ich trainiere jeden Tag.
+429|あしたはしあいです。|Ashita wa shiai desu.|Morgen ist Wettkampf.
+430|あにはとうきょうにすんでいます。|Ani wa Tōkyō ni sunde imasu.|Mein älterer Bruder wohnt in Tokio.
+431|あねはいしゃです。|Ane wa isha desu.|Meine ältere Schwester ist Ärztin.
+432|おとうとはがくせいです。|Otōto wa gakusei desu.|Mein jüngerer Bruder ist Student.
+433|いもうとはじゅうごさいです。|Imōto wa jūgo sai desu.|Meine jüngere Schwester ist 15.
+434|りょうしんはげんきです。|Ryōshin wa genki desu.|Meinen Eltern geht es gut.
+435|おっとはかいしゃいんです。|Otto wa kaishain desu.|Mein Mann ist Angestellter.
+436|つまはりょうりがじょうずです。|Tsuma wa ryōri ga jōzu desu.|Meine Frau kocht gut.
+437|ちちはかいしゃいんです。|Chichi wa kaishain desu.|Mein Vater ist Angestellter.
+438|けいさつをよんでください。|Keisatsu o yonde kudasai.|Bitte ruf die Polizei.
+439|おきゃくさんがきました。|Okyakusan ga kimashita.|Ein Gast ist gekommen.
+440|やまにのぼります。|Yama ni noborimasu.|Ich steige auf den Berg.
+441|ゆきがふっています。|Yuki ga futte imasu.|Es schneit.
+442|でんきをつけてください。|Denki o tsukete kudasai.|Bitte mach das Licht an.
+443|テレビをけしてください。|Terebi o keshite kudasai.|Bitte mach den Fernseher aus.
+444|このうたがすきです。|Kono uta ga suki desu.|Ich mag dieses Lied.
+445|せかいはひろいです。|Sekai wa hiroi desu.|Die Welt ist groß.
+446|とうきょうはおおきいまちです。|Tōkyō wa ōkii machi desu.|Tokio ist eine große Stadt.
+447|かわでさかながおよいでいます。|Kawa de sakana ga oyoide imasu.|Im Fluss schwimmen Fische.
+448|うみへいきましょう。|Umi e ikimashō.|Lass uns ans Meer fahren.
+449|そらがきれいです。|Sora ga kirei desu.|Der Himmel ist schön.
+450|にわにおおきいきがあります。|Niwa ni ōkii ki ga arimasu.|Im Garten steht ein großer Baum.
+451|はながさいています。|Hana ga saite imasu.|Die Blumen blühen.
+452|ゆきがふりました。|Yuki ga furimashita.|Es hat geschneit.
+453|かぜがつよいです。|Kaze ga tsuyoi desu.|Der Wind ist stark.
+454|はるがすきです。|Haru ga suki desu.|Ich mag den Frühling.
+455|なつはあついです。|Natsu wa atsui desu.|Der Sommer ist heiß.
+456|あきはたべものがおいしいです。|Aki wa tabemono ga oishii desu.|Im Herbst ist das Essen lecker.
+457|ふゆはゆきがふります。|Fuyu wa yuki ga furimasu.|Im Winter schneit es.
+458|どうぶつがすきです。|Dōbutsu ga suki desu.|Ich mag Tiere.
+459|とりがないています。|Tori ga naite imasu.|Ein Vogel singt.
+460|さくらがきれいです。|Sakura ga kirei desu.|Die Kirschblüten sind schön.
+461|たんじょうびはいつですか。|Tanjōbi wa itsu desu ka.|Wann hast du Geburtstag?
+462|なつやすみににほんへいきます。|Natsuyasumi ni Nihon e ikimasu.|In den Sommerferien fahre ich nach Japan.
+463|こんしゅうはいそがしいです。|Konshū wa isogashii desu.|Diese Woche bin ich beschäftigt.
+464|こんげつはしあいがあります。|Kongetsu wa shiai ga arimasu.|Diesen Monat gibt es einen Wettkampf.
+465|ゆうがたにかえります。|Yūgata ni kaerimasu.|Ich komme am frühen Abend zurück.
+466|まいあさコーヒーをのみます。|Maiasa kōhī o nomimasu.|Ich trinke jeden Morgen Kaffee.
+467|まいばんにほんごをべんきょうします。|Maiban nihongo o benkyō shimasu.|Ich lerne jeden Abend Japanisch.
+468|さいごまでがんばります。|Saigo made ganbarimasu.|Ich halte bis zum Ende durch.
+469|はじめてにほんへいきます。|Hajimete Nihon e ikimasu.|Ich fahre zum ersten Mal nach Japan.
+470|つぎはなんですか。|Tsugi wa nan desu ka.|Was kommt als Nächstes?
+471|ほかにしつもんはありますか。|Hoka ni shitsumon wa arimasu ka.|Gibt es noch andere Fragen?
+472|あしたはたぶんあめです。|Ashita wa tabun ame desu.|Morgen regnet es wahrscheinlich.
+473|きっとだいじょうぶです。|Kitto daijōbu desu.|Bestimmt wird alles gut.
+474|ぜひきてください。|Zehi kite kudasai.|Komm unbedingt vorbei.
+475|ゆっくりやすんでください。|Yukkuri yasunde kudasai.|Ruh dich gut aus.
+476|ちょうどいいです。|Chōdo ii desu.|Das passt genau.
+477|ほとんどわかりました。|Hotondo wakarimashita.|Ich habe fast alles verstanden.
+478|ひとつだけください。|Hitotsu dake kudasai.|Nur eins, bitte.
+479|まずてをあらいましょう。|Mazu te o araimashō.|Zuerst waschen wir uns die Hände.
+480|やっとおわりました。|Yatto owarimashita.|Endlich ist es vorbei.
+481|ずっとまっていました。|Zutto matte imashita.|Ich habe die ganze Zeit gewartet.
+482|もちろんいきます。|Mochiron ikimasu.|Natürlich komme ich.
+483|ええ、そうです。|Ē, sō desu.|Ja, genau.
+484|ただいま。|Tadaima.|Ich bin wieder da.
+485|おかえりなさい。|Okaerinasai.|Willkommen zurück.
+486|いってきます。|Ittekimasu.|Ich gehe jetzt (und komme wieder).
+487|もしもし、トーマスです。|Moshimoshi, Tōmasu desu.|Hallo, hier ist Thomas.
+488|こころがあたたかいひとです。|Kokoro ga atatakai hito desu.|Ein Mensch mit warmem Herzen.
+489|ちからがつよいです。|Chikara ga tsuyoi desu.|Er ist sehr stark.
+490|こえがおおきいです。|Koe ga ōkii desu.|Er hat eine laute Stimme.
+491|へんなおとがします。|Hen na oto ga shimasu.|Da ist ein komisches Geräusch.
+492|おもしろいはなしをききました。|Omoshiroi hanashi o kikimashita.|Ich habe eine lustige Geschichte gehört.
+493|ゆめはにほんにすむことです。|Yume wa Nihon ni sumu koto desu.|Mein Traum ist es, in Japan zu leben.
+494|あしたのよていはなんですか。|Ashita no yotei wa nan desu ka.|Was hast du morgen vor?
+495|やくそくをまもります。|Yakusoku o mamorimasu.|Ich halte mein Versprechen.
+496|こめをかいます。|Kome o kaimasu.|Ich kaufe Reis.
+497|ぎゅうにゅうをのみます。|Gyūnyū o nomimasu.|Ich trinke Milch.
+498|ラーメンをたべにいきましょう。|Rāmen o tabe ni ikimashō.|Lass uns Ramen essen gehen.
+499|りんごはあかいです。|Ringo wa akai desu.|Äpfel sind rot.
+500|しおをとってください。|Shio o totte kudasai.|Reich mir bitte das Salz.`;
+const MNRAW = `
+1|„Hai“ – wie der Hai, der eifrig nickt: Ja!
+2|„Iie“ – ein langgezogenes „Iiih, nein!“
+4|„Arigatō“ – „Ali, der Gator“ bedankt sich.
+5|„Sumimasen“ – „Summ mal, sehen?“ – Entschuldigung, darf ich mal durch?
+6|„Ohayō“ – klingt wie der US-Staat „Ohio“: Guten Morgen, Ohio!
+8|„Sayōnara“ – „Sei kein Narr“, sag Tschüss.
+10|„Watashi“ – „Wat aschi?“ – Was, ich?
+11|„Anata“ – „Anna, da!“ – du bist gemeint.
+12|ko-so-a-do: KO = ganz nah bei mir (wie „Kopf“ – direkt hier).
+14|ko-so-a-do: A = weit weg, „Ahh, da drüben!“
+15|„Nani?!“ – kennt man aus Anime: Was?!
+16|„Dare“ – „Da rein?“ – wer ist da drin?
+17|„Doko“ – „Doku…“-ment verloren? Wo ist es?
+18|„Itsu“ – „It's you!“ – wann kommst du?
+20|„Koko“ – Kokosnuss liegt genau hier.
+21|„Hito“ – ein „Hit“: der Mensch, der Superstar.
+22|„Iru“ – Lebewesen „irren“ herum – sie sind da.
+23|„Aru“ – „Ah, ruhig“ liegt das Ding einfach da.
+24|„Suru“ – „Surren“: die Maschine macht und tut.
+25|„Naru“ – Naruto „wird“ Hokage.
+26|„Iku“ – „Ich kuck mal, ich geh.“
+27|„Kuru“ – „Kurve“: er kommt um die Kurve.
+28|„Miru“ – Mirror: Im Spiegel sehe ich mich.
+29|„Taberu“ – „Tabelle“: Speisekarte als Tabelle – essen!
+30|„Nomu“ – „Nom nom“ – runter damit, trinken!
+31|„Iu“ – „I, you“: ich sage es dir.
+32|„Wakaru“ – „Wach, Karl?“ – Ja, ich verstehe.
+33|„Ii“ – „Iiih, ist das gut!“
+39|„Mizu“ – „Mist, Zug weg!“ – erst mal Wasser trinken.
+41|„Kyō“ – „Kio(sk)“ hat heute offen.
+42|„Ashita“ – „Asche da“ – morgen fegt man sie weg.
+43|„Kinō“ – Kino war gestern.
+44|„Ima“ – „Immer“ jetzt!
+45|„Tomodachi“ – „Tomate auf dem Dach“ – mein Freund hat sie geworfen.
+48|„Ie“ – „Iiieh!“ – zu Hause ist es am schönsten.
+49|„Totemo“ – „Total emo“ – sehr!
+50|„Chotto“ – „Shot“: ein kleiner Schluck, ein bisschen.
+51|„Neru“ – „Nerven“ beruhigen und schlafen.
+52|„Okiru“ – „Oki!“ – aufstehen!
+53|„Kau“ – „Kauf“!
+54|„Matsu“ – „Matsch“: im Matsch stehen und warten.
+55|„Hanasu“ – „Ha, Nase!“ – sie spricht durch die Nase.
+56|„Kiku“ – „Kick“: hör zu, sonst gibt's einen Kick.
+57|„Yomu“ – „Yo, Mum“ liest ein Buch.
+58|„Kaku“ – „Kakao-Kritzelei“ – schreiben.
+59|„Kaeru“ – heißt auch „Frosch“: Der Frosch kehrt heim.
+60|„Au“ – „Au!“ – beim Treffen stoßen wir zusammen.
+61|„Suki“ – „Sushi-Kick“: Sushi mag ich!
+62|„Kirai“ – „Kein Reis“ – mag ich nicht.
+63|„Takai“ – „Taxi“ ist teuer.
+64|„Yasui“ – „Ja, Sui(sse)?“ – nee, billig ist woanders.
+66|„Furui“ – „Pfui“ – alt und verstaubt.
+67|„Oishii“ – „Oh, ich schieß' los vor Lecker!“
+69|„Muzukashii“ – „Muss zu Kasse“ – schwierig!
+71|„Jikan“ – „Jig an“: keine Zeit zum Tanzen.
+73|„Asa“ – „Asa(gi)“-Blau am Morgenhimmel.
+75|„Yoru“ – „Yo, Ruh'!“ – nachts ist Ruhe.
+78|„Okane“ – „O, Kanne voll Geld“!
+79|„Mise“ – „Miese“ Preise im Laden?
+80|„Eki“ – „Eckig“ ist der Bahnhof.
+82|„Kuruma“ – „Kurve, Mama!“ – im Auto.
+83|„Michi“ – „Mitte“ der Straße.
+84|„Hon“ – „Hon(ig)“-Buch, süße Geschichte.
+88|„Kodomo“ – „Kommodo-Waran“? Nein, ein Kind spielt Drache.
+89|„Otoko“ – „Otto“ ist ein Mann.
+91|„Neko“ – „Neck“: die Katze reibt sich an deinem Nacken.
+92|„Inu“ – „In uns“ wohnt ein treuer Hund.
+97|„Mō“ – „Moment“, schon passiert!
+98|„Mada“ – „Mach da“ noch nicht weiter.
+99|„Mata“ – „Mal da“ wieder.
+101|„Ichi“ – „Itchy“: eine juckende Stelle.
+102|„Ni“ – „Knie“ – zwei Knie.
+103|„San“ – „Sand“ – drei Sandburgen.
+104|„Yon“ – „John“ hat vier Kinder.
+105|„Go“ – das Brettspiel „Go“: fünf Steine in Reihe.
+106|„Roku“ – „Rock“ hat sechs Saiten.
+107|„Nana“ – Oma (Nana) hat sieben Enkel.
+108|„Hachi“ – „Hatschi!“ – achtmal geniest.
+109|„Kyū“ – „Queue“: neun Leute in der Schlange.
+110|„Jū“ – „Juhu“, zehn!
+114|„En“ – „End“-preis in Yen.
+117|„Hi“ – „Hi!“ sagt die Sonne jeden Tag.
+119|„Tsuki“ – „Zucki“-süßer Mond.
+121|„Ikura“ – Lachskaviar (ikura) – wie viel kostet der?
+128|„Takusan“ – „Takko-Sand“: viel davon!
+129|„Minna“ – „Minne“: alle lieben.
+130|„Hayai“ – „Hai, ei!“ – der Hai ist schnell.
+131|„Osoi“ – „Oh, so eilig?“ – nein, langsam.
+132|„Nagai“ – „Nagel“ ist lang.
+136|„Chikai“ – „Chic, Kai!“ – Kai wohnt nah.
+138|„Atsui“ – „Hatschi“ – heiß, Fieber!
+139|„Samui“ – „Sam friert“ – kalt.
+140|„Warui“ – „Warum, oje“ – schlecht.
+141|„Genki“ – „Gen-Kick“: voller Energie.
+143|„Kirei“ – „Kiri-Rei“: klar und schön.
+147|„Hima“ – „Himmel“: freie Zeit, Blick nach oben.
+150|„Tsukau“ – „Zu kaufen“ und dann benutzen.
+151|„Tsukuru“ – „Zucker-Rührer“ – Kuchen machen.
+152|„Omou“ – „Oma“ denkt nach.
+153|„Shiru“ – „Schild“ lesen und wissen.
+154|„Sumu“ – „Summ“ – die Biene wohnt im Bienenstock.
+157|„Asobu“ – „Aso, Bub“ – geh spielen!
+158|„Aruku“ – „Aha, Ruck-Zuck“ zu Fuß.
+159|„Noru“ – „Noah“ steigt in die Arche.
+161|„Hairu“ – „Hai rein“ – der Hai geht ins Becken.
+162|„Deru“ – „Der raus!“
+163|„Akeru“ – „Acker“ öffnen, umgraben.
+165|„Motsu“ – „Mots“-ball: festhalten.
+166|„Toru“ – „Tor“: den Ball nehmen.
+167|„Ageru“ – „Agent“ übergibt etwas.
+168|„Morau“ – „Morgen auch“ bekommen.
+170|„Oshieru“ – „Oh, schier“ zu lehren.
+173|„Wasureru“ – „Wasser rührt“ – vergessen, was es war.
+176|„Owaru“ – „O, war's“ – vorbei.
+177|„Suwaru“ – „Schwer“ – lieber hinsetzen.
+178|„Tatsu“ – „Tatze“ hoch – aufstehen.
+179|„Heya“ – „Heia“ machen im Zimmer.
+180|„Machi“ – „Matschi“-Stadt bei Regen.
+181|„Kuni“ – „Kuni(gunde)“ regiert das Land.
+183|„Soto“ – „Soda“ trinkt man draußen.
+184|„Naka“ – „Nackt“ nur drinnen!
+185|„Ue“ – „Uhh, eh“ – da oben!
+186|„Shita“ – „Schitt“ – ist runtergefallen.
+187|„Mae“ – „Mähen“ vor dem Haus.
+189|„Migi“ – „Mit Gier“ greift die rechte Hand.
+190|„Hidari“ – „Hi, Dari“ – links winken.
+191|„Tonari“ – „Ton, ahh, ri“ – der Nachbar ist laut.
+200|„Sō“ – „So“ – genau so.
+201|„Demo“ – Demo gegen etwas: aber!
+211|„Sugu“ – „Sugar“, sofort!
+212|„Motto“ – Motto: immer mehr!
+229|„Sakana“ – „Sack an“ – Fisch im Sack.
+230|„Niku“ – „Nick“-t man beim Fleischessen.
+233|„Tamago“ – „Tamagotchi“ kommt aus dem Ei.
+240|„Amai“ – „Amen“, ist das süß.
+241|„Karai“ – „Curry“ ist scharf.
+242|„Kare“ – „Kerl“ – er.
+244|„Boku“ – „Bock“: ich (männlich).
+261|„Ame“ – „Ah, Mensch“, es regnet.
+266|„Imi“ – „Im I“-Tüpfelchen steckt die Bedeutung.
+289|„Karada“ – „Karate“ für den Körper.
+290|„Atama“ – „Atem, Mama!“ – Kopf hoch.
+291|„Me“ – „Meer“ siehst du mit den Augen.
+292|„Mimi“ – Mimi hat große Ohren.
+293|„Kuchi“ – „Kuchen“ in den Mund.
+294|„Te“ – „Tee“ hält man in der Hand.
+295|„Ashi“ – „Asche“ unter den Füßen.
+296|„Kao“ – „Kakao“ im Gesicht.
+297|„Onaka“ – „Oh, nackt“ der Bauch.
+299|„Kusuri“ – „Kuss“ zum Gesundwerden.
+300|„Itai“ – „Ei, tai!“ – aua, tut weh.
+317|„Dame“ – „Dame“ sagt: Nein, nicht erlaubt!
+318|„Kawaii“ – „Ka-wow-ii“ – wie süß!
+319|„Kowai“ – „Koala-Wahn“ – unheimlich.
+326|„Omoi“ – „Oma“ trägt Schweres.
+327|„Karui“ – „Karussell“ – leicht wie Luft.
+334|„Iro“ – „Iris“ – Regenbogenfarben.
+335|„Aka“ – „Akka“ ist rot vor Wut.
+336|„Ao“ – „Aua“ – blauer Fleck.
+337|„Shiro“ – „Schimmel“ – weißes Pferd.
+338|„Kuro“ – „Kohle“ ist schwarz.
+342|„Kasa“ – „Kasse“ – Schirm kaufen.
+343|„Kutsu“ – „Kutsche“: mit Schuhen einsteigen.
+344|„Fuku“ – „Fummel“: Kleidung.
+346|„Tokei“ – „Tick-okei“ – die Uhr tickt.
+347|„Kagi“ – „Käfig“ mit Schlüssel.
+350|„Kami“ – „Kamin“: Papier zum Anzünden.
+354|„Mado“ – „Madonna“ schaut aus dem Fenster.
+379|„Arau“ – „Aua, rau“ – Hände waschen.
+380|„Kiru“ – „Kittel“ anziehen.
+381|„Nugu“ – „Nackig“ – ausziehen.
+382|„Kasu“ – „Kasse“ leiht Geld.
+386|„Isogu“ – „Is' so gut“ – schnell, beeil dich!
+388|„Sagasu“ – „Sag, was?“ – ich suche.
+391|„Yobu“ – „Yo, Bub!“ – jemanden rufen.
+395|„Harau“ – „Hau raus“ das Geld.
+396|„Uru“ – „Uhr“ verkaufen.
+397|„Ireru“ – „Irre“ viel reintun.
+398|„Dasu“ – „Da, such!“ – rausgeben.
+399|„Tsuku“ – „Zug“ kommt an.
+402|„Warau“ – „Wahrlich, au“ – vor Lachen.
+403|„Naku“ – „Nach Kummer“ weinen.
+404|„Okoru“ – „Oh, Kohle!“ – sich ärgern.
+406|„Ganbaru“ – „Gan(z) bar“ alles geben – durchhalten!
+408|„Oyogu“ – „Oh, Joghurt“-Becken: schwimmen.
+409|„Hashiru“ – „Hasch, Iru“ – fang mich, renn!
+414|„Shinu“ – „Schienen“-Ende: aus und vorbei.
+440|„Yama“ – „Jammer“, der Berg ist so hoch.
+441|„Furu“ – „Fluss“ von oben: es regnet.
+443|„Kesu“ – „Käse“ weg, Licht aus.
+447|„Kawa“ – „Kahn“ auf dem Wasser.
+448|„Umi“ – „Umi-ag“ – Meeres-Welle.
+449|„Sora“ – „Sonnen-Rad“ am Himmel.
+450|„Ki“ – „Kiefer“ ist ein Baum.
+451|„Hana“ – „Hannah“ pflückt Blumen.
+452|„Yuki“ – „Juckt“ im Schnee.
+453|„Kaze“ – „Katze“ im Wind.
+454|„Haru“ – „Harald“ freut sich auf den Frühling.
+455|„Natsu“ – „Nass“ im Sommer am See.
+456|„Aki“ – „Akkordeon“ im Herbstwind.
+457|„Fuyu“ – „Phhh, uh“ – kalt im Winter.
+459|„Tori“ – „Torii“-Tor: ein Vogel sitzt drauf.
+478|„Dake“ – „Danke“, nur eins.
+479|„Mazu“ – „Matsch“ zuerst wegmachen.
+480|„Yatto“ – „Ja, toll!“ – endlich.
+493|„Yume“ – „Jumbo“-Traum.
+499|„Ringo“ – Ringo Starr isst einen Apfel.
+500|„Shio“ – „Schiff, Ozean“ – Salz.`;
+const EX = [], MN = [];
+EXRAW.trim().split("\n").forEach(l=>{ const [n,j,r,d] = l.split("|"); EX[+n-1] = [j,r,d]; });
+MNRAW.trim().split("\n").forEach(l=>{ const i = l.indexOf("|"); MN[+l.slice(0,i)-1] = l.slice(i+1); });
 const KANNUM = ["一","二","三","四","五","六","七","八","九","十"];
 
 /* ================= Grammatik ================= */
@@ -1101,12 +1873,13 @@ let state = null;
 let currentBox = 0, queue = [], cur = null, curDir = "de-jp", flipped = false;
 let sessionRight = 0, sessionWrong = 0, busy = false;
 
-function fresh(){ return {box: WORDS.map(()=>0), pack:0, dir:"de-jp", rom:true, sessions:{}, view:"vocab", gram:{cur:0, done:[]}}; }
+const SHOW_DEFAULT = {kanji:true, rom:true, de:true, ex:true, mn:true, script:false, other:false};
+function fresh(){ return {box: WORDS.map(()=>0), pack:0, dir:"de-jp", rom:true, sessions:{}, view:"vocab", gram:{cur:0, done:[]}, show:Object.assign({}, SHOW_DEFAULT)}; }
 function load(){
   try{
     const s = JSON.parse(localStorage.getItem(STORE));
     if(s && Array.isArray(s.box) && s.box.length === WORDS.length){
-      const f = fresh(); return Object.assign(f, s, {gram: Object.assign(f.gram, s.gram||{}), sessions: s.sessions||{}});
+      const f = fresh(); return Object.assign(f, s, {gram: Object.assign(f.gram, s.gram||{}), sessions: s.sessions||{}, show: Object.assign(f.show, s.show||{})});
     }
   }catch(e){}
   const st = fresh();
@@ -1136,6 +1909,8 @@ function setView(v){
   $("vocab").hidden = v!=="vocab";
   $("gram").hidden  = v!=="gram";
   $("kana").hidden  = v!=="kana";
+  $("set").hidden   = v!=="set";
+  if(v==="set") renderSettings();
   if(v==="gram") renderGram();
   if(v==="kana") renderKana();
 }
@@ -1219,20 +1994,20 @@ function frontHTML(w){
   return `<div class="tag">${scriptName(w.s)}</div><div class="big jpbig">${w.k}</div>
           ${state.rom?`<div class="rom">${w.r}</div>`:""}`;
 }
-function backHTML(w){
-  let other = "";
-  if(w.s==="H") other = `<dt>in Katakana</dt><dd class="jp">${toKata(w.k)}</dd>`;
-  if(w.s==="K") other = `<dt>in Hiragana</dt><dd class="jp">${toHira(w.k)}</dd>`;
+function backHTML(w, i){
+  const sh = state.show, e = EX[i], m = MN[i];
+  let det = "";
+  if(sh.script) det += `<dt>Schrift</dt><dd>${scriptName(w.s)}${w.s==="K"?" (Lehnwort)":""}</dd>`;
+  if(sh.other && w.s==="H") det += `<dt>in Katakana</dt><dd class="jp">${toKata(w.k)}</dd>`;
+  if(sh.other && w.s==="K") det += `<dt>in Hiragana</dt><dd class="jp">${toHira(w.k)}</dd>`;
   return `<div class="tag">Lösung</div>
     <div class="big jpbig">${w.k}</div>
-    ${w.j?`<div class="kanjihint">${w.j}</div>`:""}
-    <div class="rom">${w.r}</div>
-    <div class="de">${w.de}</div>
-    <dl class="details">
-      <dt>Schrift</dt><dd>${scriptName(w.s)}${w.s==="K"?" (Lehnwort)":""}</dd>
-      ${other}
-      <dt>Kanji</dt><dd class="jp">${w.j||"– (meist in Kana)"}</dd>
-    </dl>
+    ${sh.kanji && w.j?`<div class="kanjihint">${w.j}</div>`:""}
+    ${sh.rom?`<div class="rom">${w.r}</div>`:""}
+    ${sh.de?`<div class="de">${w.de}</div>`:""}
+    ${sh.ex && e?`<div class="cex"><div class="lab">Beispiel</div><div class="exj" title="Vorlesen">${e[0]}</div>${sh.rom?`<div class="exr">${e[1]}</div>`:""}${sh.de?`<div class="exd">${e[2]}</div>`:""}</div>`:""}
+    ${sh.mn && m?`<div class="cmn"><div class="lab">Eselsbrücke</div>💡 ${m}</div>`:""}
+    ${det?`<dl class="details">${det}</dl>`:""}
     <button class="speak" title="Vorlesen">🔊</button>`;
 }
 
@@ -1246,7 +2021,7 @@ function renderCard(){
       <span class="swipehint r" id="hr">Gewusst</span>
       <div class="rule"></div>
       <div class="front">${frontHTML(w)}<div class="tap">Tippen oder Leertaste zum Umdrehen</div></div>
-      <div class="back">${backHTML(w)}</div>
+      <div class="back">${backHTML(w, cur)}</div>
     </div>
     <div class="cheer" id="cheer"></div>
     <div class="answer">
@@ -1259,6 +2034,7 @@ function renderCard(){
   card.onclick = e=>{
     if(swiped){ swiped = false; return; }
     if(e.target.classList.contains("speak")){ e.stopPropagation(); speak(w.k); return; }
+    if(e.target.classList.contains("exj") && flipped){ e.stopPropagation(); speak(e.target.textContent); return; }
     if(!busy) flip();
   };
   addSwipe(card);
@@ -1486,6 +2262,22 @@ function renderKana(){
 document.querySelectorAll("#kseg button").forEach(b=>b.onclick=()=>{ state.kana = b.dataset.k; save(); renderKana(); });
 $("kshowRom").onchange = e=>{ state.kanaRom = e.target.checked; save(); renderKana(); };
 
+/* ================= Einstellungen ================= */
+function renderSettings(){
+  $("dir").value = state.dir; $("showRom").checked = state.rom;
+  document.querySelectorAll("[data-show]").forEach(c=>c.checked = !!state.show[c.dataset.show]);
+  $("resethint").textContent = `Legt alle 50 Karten von Paket ${state.pack+1} zurück zum Weißgurt. Andere Pakete bleiben unverändert.`;
+  $("reset").textContent = `Paket ${state.pack+1} neu beginnen`;
+  const i = 27; // Vorschau mit „miru“
+  $("preview").innerHTML = `<span class="beltag" style="--c:var(--b2)"></span><div class="rule"></div><div class="back">${backHTML(WORDS[i], i)}</div>`;
+  $("preview").querySelector(".speak").onclick = ()=>speak(WORDS[i].k);
+  const ej = $("preview").querySelector(".exj"); if(ej) ej.onclick = ()=>speak(ej.textContent);
+}
+document.querySelectorAll("[data-show]").forEach(c=>c.onchange = ()=>{
+  state.show[c.dataset.show] = c.checked; save(); renderSettings();
+  if(cur!==null && !busy){ flipped = false; renderCard(); }
+});
+
 /* ================= Vorlesen ================= */
 let jaVoice = null;
 function loadVoice(){
@@ -1528,6 +2320,7 @@ $("reset").onclick = ()=>{
   if(confirm(`Alle Karten von Paket ${state.pack+1} zurück zum Weißgurt legen?`)){
     packIdx(state.pack).forEach(i=>state.box[i]=0);
     renderPacks(); renderList(); startBox(0);
+    if(state.view==="set") renderSettings();
   }
 };
 
@@ -1545,7 +2338,7 @@ function startApp(p){
   };
   $("login").hidden = true;
   renderPacks(); renderList(); pickStart();
-  setView(["gram","kana"].includes(state.view) ? state.view : "vocab");
+  setView(["gram","kana","set"].includes(state.view) ? state.view : "vocab");
 }
 
 function showLogin(){
