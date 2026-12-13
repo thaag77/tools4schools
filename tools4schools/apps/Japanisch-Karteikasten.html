@@ -127,11 +127,13 @@
     padding:.25rem .5rem;font-family:var(--mincho);font-weight:700;font-size:1.3rem;line-height:1.1;transform:rotate(-4deg);text-align:center}
   .stamp small{display:block;font-family:var(--sans);font-size:.65rem;font-weight:600;letter-spacing:.05em}
   /* Schritt 2: Bewertung direkt an der Karte */
-  .card.flipped{padding-bottom:5.4rem}
-  .card.flipped .speak{bottom:4.4rem}
+  .t-touch{display:none}
+  /* Computer: Knöpfe immer sichtbar (Wort- und Lösungsseite) */
+  .card{padding-bottom:5.4rem}
+  .card .speak{bottom:4.4rem}
   .card .stamp{bottom:4.4rem}
-  .abar{display:none;position:absolute;left:0;right:0;bottom:0;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);z-index:3}
-  .card.flipped .abar{display:grid}
+  .card .tap{bottom:4.3rem}
+  .abar{display:grid;position:absolute;left:0;right:0;bottom:0;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);z-index:3}
   .abar button{font:inherit;font-weight:500;font-size:.98rem;letter-spacing:.02em;padding:.95rem .6rem;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.45rem}
   .abar .no{color:#9a5a4c;border-right:1px solid var(--line)}
   .abar .yes{color:#4f7a5a}
@@ -145,7 +147,15 @@
 
   .cheer{min-height:1.3rem;color:var(--muted);font-size:.92rem;text-align:center}
   .cheer .jp{color:var(--sumi)}
-  @media (hover:none) and (pointer:coarse){ .abar kbd{display:none} }
+  /* Handy/Tablet: bewertet wird per Wischen – keine Knöpfe an der Karte */
+  @media (hover:none) and (pointer:coarse){
+    .abar{display:none}
+    .card{padding-bottom:3rem}
+    .card .speak{bottom:.9rem}
+    .card .stamp{bottom:1rem}
+    .card .tap{bottom:1rem}
+    .t-desk{display:none} .t-touch{display:inline}
+  }
 
   .done{text-align:center;padding:2rem 1.5rem;background:var(--card);border:1px solid var(--line);border-radius:4px;width:min(560px,100%)}
   .done h2{margin:.6rem 0 .3rem;font-weight:600;font-family:var(--mincho)}
@@ -2585,7 +2595,7 @@ function renderCard(msg){
       <div class="tint" id="tint"></div>
       <span class="beltag" title="${BELT[currentBox]}"></span>
       <div class="rule"></div>
-      <div class="front">${frontHTML(w)}<div class="tap">Tippen = Lösung · Wischen: ← nicht gewusst · gewusst →</div></div>
+      <div class="front">${frontHTML(w)}<div class="tap"><span class="t-desk">Klicken oder Leertaste = Lösung</span><span class="t-touch">Tippen = Lösung · Wischen: ← nicht gewusst · gewusst →</span></div></div>
       <div class="back">${backHTML(w, cur)}</div>
       <div class="abar">
         <button class="no" id="no"><kbd>←</kbd> Nochmal</button>
