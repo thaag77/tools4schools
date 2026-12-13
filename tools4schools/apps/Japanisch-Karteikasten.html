@@ -191,9 +191,9 @@
   .lesson table{background:var(--kinari);border-radius:3px}
   .lesson table td{font-size:.92rem}
   .ex{border-left:3px solid var(--line);padding:.35rem 0 .35rem .9rem;margin:.7rem 0}
-  .exjp{font-family:var(--mincho);font-size:1.25rem;cursor:pointer}
-  .exjp:hover{color:var(--ai2)}
-  .exjp::after{content:" 🔈";font-size:.75rem;opacity:.45}
+  .exjp{font-family:var(--mincho);font-size:1.25rem}
+  .sp{font:inherit;font-size:.8rem;line-height:1;background:transparent;border:1px solid var(--line);border-radius:4px;padding:.15rem .35rem;margin-left:.4rem;cursor:pointer;vertical-align:middle;opacity:.75}
+  .sp:hover{opacity:1;border-color:var(--muted)}
   .exrom{color:var(--shu);font-size:.92rem}
   .exde{color:var(--muted);font-size:.92rem}
   .merke{background:var(--kinari);border:1px solid var(--line);border-radius:4px;padding:.7rem .9rem;margin-top:1.1rem;font-size:.95rem;line-height:1.55}
@@ -221,8 +221,7 @@
   /* Beispielsatz & Eselsbrücke auf der Karte */
   .cex{margin:1rem auto 0;max-width:30rem;border-top:1px solid var(--line);padding-top:.75rem;text-align:center}
   .cex .lab,.cmn .lab{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.2rem}
-  .cex .exj{font-family:var(--mincho);font-size:1.2rem;cursor:pointer}
-  .cex .exj:hover{color:var(--ai2)}
+  .cex .exj{font-family:var(--mincho);font-size:1.2rem}
   .cex .exr{color:var(--shu);font-size:.9rem}
   .cex .exd{color:var(--muted);font-size:.9rem}
   .cmn{margin:.8rem auto 0;max-width:30rem;background:var(--kinari);border:1px solid var(--line);border-radius:4px;padding:.5rem .8rem;font-size:.95rem;text-align:left}
@@ -244,7 +243,9 @@
   .kgrid.y3{grid-template-columns:2.2rem repeat(3,1fr);max-width:520px}
   .khead{font-size:.75rem;color:var(--muted);text-align:center;align-self:end;text-transform:uppercase;letter-spacing:.06em}
   .krow{font-size:.8rem;color:var(--muted);display:grid;place-items:center;font-weight:600}
-  .kc{background:var(--card);border:1px solid var(--line);border-radius:4px;text-align:center;padding:.45rem .2rem .35rem;cursor:pointer;min-height:4rem}
+  .kc{position:relative;background:var(--card);border:1px solid var(--line);border-radius:4px;text-align:center;padding:.45rem .2rem .35rem;min-height:4rem}
+  .ksp{position:absolute;top:.15rem;right:.2rem;font-size:.65rem;line-height:1;background:transparent;border:none;padding:.15rem;cursor:pointer;opacity:.4}
+  .ksp:hover{opacity:.9}
   .kc:hover{border-color:var(--ai2)}
   .kc.empty{background:transparent;border:1px dashed var(--line);cursor:default}
   .kc .kh,.kc .kk{font-family:var(--mincho);font-size:1.7rem;line-height:1.15}
@@ -2093,7 +2094,7 @@ MNRAW.trim().split("\n").forEach(l=>{ const i = l.indexOf("|"); MN[+l.slice(0,i)
 const KANNUM = ["一","二","三","四","五","六","七","八","九","十","十一","十二","十三","十四","十五"];
 
 /* ================= Grammatik ================= */
-const ex = (jp, rom, de) => `<div class="ex"><div class="exjp" title="Vorlesen">${jp}</div><div class="exrom">${rom}</div><div class="exde">${de}</div></div>`;
+const ex = (jp, rom, de) => `<div class="ex"><div class="exjp">${jp}<button class="sp" data-say="${jp.replace(/―.*/,"")}" title="Vorlesen" aria-label="Vorlesen">🔈</button></div><div class="exrom">${rom}</div><div class="exde">${de}</div></div>`;
 const merke = h => `<div class="merke">${h}</div>`;
 
 const LESSONS = [
@@ -2580,7 +2581,7 @@ function backHTML(w, i){
     ${sh.kanji && w.j?`<div class="kanjihint">${w.j}</div>`:""}
     ${sh.rom?`<div class="rom">${w.r}</div>`:""}
     ${sh.de?`<div class="de">${w.de}</div>`:""}
-    ${sh.ex && e?`<div class="cex"><div class="lab">Beispiel</div><div class="exj" title="Vorlesen">${e[0]}</div>${sh.rom?`<div class="exr">${e[1]}</div>`:""}${sh.de?`<div class="exd">${e[2]}</div>`:""}</div>`:""}
+    ${sh.ex && e?`<div class="cex"><div class="lab">Beispiel</div><div class="exj">${e[0]}<button class="sp" data-say="${e[0]}" title="Beispiel vorlesen" aria-label="Beispiel vorlesen">🔈</button></div>${sh.rom?`<div class="exr">${e[1]}</div>`:""}${sh.de?`<div class="exd">${e[2]}</div>`:""}</div>`:""}
     ${sh.mn && m?`<div class="cmn"><div class="lab">Eselsbrücke</div>💡 ${m}</div>`:""}
     ${det?`<dl class="details">${det}</dl>`:""}
     <button class="speak" title="Vorlesen">🔊</button>`;
@@ -2609,7 +2610,7 @@ function renderCard(msg){
     if(e.target.closest(".abar")) return;
     if(pendingNext){ pendingNext(); return; }
     if(e.target.classList.contains("speak")){ e.stopPropagation(); speak(w.k); return; }
-    if(e.target.classList.contains("exj") && flipped){ e.stopPropagation(); speak(e.target.textContent); return; }
+    const sp = e.target.closest(".sp"); if(sp){ e.stopPropagation(); speak(sp.dataset.say); return; }
     if(busy) return;
     if(flipped) unflip(); else flip();     // Tippen wechselt zwischen Wort und Lösung
   };
@@ -2769,7 +2770,7 @@ function renderGram(){
     s.has(g.cur) ? s.delete(g.cur) : s.add(g.cur);
     g.done = [...s].sort((a,b)=>a-b); save(); renderGram();
   };
-  document.querySelectorAll(".exjp").forEach(el=>el.onclick=()=>speak(el.textContent.replace(/―.*/,"")));
+  document.querySelectorAll("#lesson .sp").forEach(el=>el.onclick=()=>speak(el.dataset.say));
 }
 function openLesson(i){
   if(i<0 || i>=LESSONS.length) return;
@@ -2821,7 +2822,7 @@ function kanaCell(c, mode, rom){
   else if(mode==="k") inner = `<div class="kk">${k}</div>`;
   else inner = `<div class="kh">${h}</div><div class="kk second">${k}</div>`;
   const say = mode==="k" ? k : h;
-  return `<div class="kc" data-say="${say}" title="Vorlesen">${inner}${rom?`<div class="kr">${r}</div>`:""}</div>`;
+  return `<div class="kc">${inner}${rom?`<div class="kr">${r}</div>`:""}<button class="ksp" data-say="${say}" title="Vorlesen" aria-label="Vorlesen">🔈</button></div>`;
 }
 function kanaTable(rows, mode, rom, heads){
   const cls = heads.length===3 ? "kgrid y3" : "kgrid";
@@ -2839,7 +2840,7 @@ function renderKana(){
       <p><b>Kana</b> (<span class="jp">仮名</span>) ist der Oberbegriff für die beiden japanischen Silbenschriften. Jedes Zeichen steht für eine Silbe.</p>
       <p><b>Hiragana</b> (<span class="jp">ひらがな</span>) – rund und weich: für japanische Wörter, Endungen und Partikeln.<br>
       <b>Katakana</b> (<span class="jp">カタカナ</span>) – eckig und kantig: für Lehnwörter, ausländische Namen und Betonung.</p>
-      <p>Beide haben dieselben Laute. Ein Klick auf ein Zeichen liest es vor.</p>
+      <p>Beide haben dieselben Laute. Das kleine 🔈 in jedem Feld liest das Zeichen vor.</p>
     </div>
 
     <h3 class="sectitle ksec">Grundzeichen<small>gojūon · 46 Zeichen</small></h3>
@@ -2860,7 +2861,7 @@ function renderKana(){
       <b>Partikeln:</b> <span class="jp">は</span> wird als Partikel „wa“ gesprochen, <span class="jp">へ</span> als „e“ und <span class="jp">を</span> als „o“.<br>
       <b>Nur in Katakana</b> gibt es Zusatz-Kombinationen für fremde Laute, z. B. <span class="jp">ファ</span> (fa), <span class="jp">ティ</span> (ti), <span class="jp">ウィ</span> (wi), <span class="jp">ヴ</span> (vu).
     </div>`;
-  document.querySelectorAll("#kanaout .kc[data-say]").forEach(el=>el.onclick=()=>speak(el.dataset.say));
+  document.querySelectorAll("#kanaout .ksp").forEach(el=>el.onclick=()=>speak(el.dataset.say));
 }
 document.querySelectorAll("#kseg button").forEach(b=>b.onclick=()=>{ state.kana = b.dataset.k; save(); renderKana(); });
 $("kshowRom").onchange = e=>{ state.kanaRom = e.target.checked; save(); renderKana(); };
@@ -2908,7 +2909,7 @@ function renderSettings(){
   const i = 27; // Vorschau mit „miru“
   $("preview").innerHTML = `<span class="beltag" style="--c:var(--b2)"></span><div class="rule"></div><div class="back">${backHTML(WORDS[i], i)}</div>`;
   $("preview").querySelector(".speak").onclick = ()=>speak(WORDS[i].k);
-  const ej = $("preview").querySelector(".exj"); if(ej) ej.onclick = ()=>speak(ej.textContent);
+  const ej = $("preview").querySelector(".sp"); if(ej) ej.onclick = ()=>speak(ej.dataset.say);
 }
 $("n5chk").onchange = e=>{
   state.n5 = e.target.checked;
