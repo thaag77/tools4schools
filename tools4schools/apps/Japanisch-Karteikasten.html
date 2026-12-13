@@ -2827,7 +2827,6 @@ function renderSyncBox(){
   const st = syncText;
   box.innerHTML = `
     <p class="sethint">Dein Lernstand wird automatisch auf dem Server gespeichert und auf allen Geräten abgeglichen, auf denen du als ${BESITZER_NAME} angemeldet bist.</p>
-    <p class="sync-legend sethint"><span><i style="background:#4f9a5f"></i>gespeichert</span><span><i style="background:#c9a227"></i>wird gespeichert</span><span><i style="background:#c0392b"></i>offline / Fehler</span></p>
     <p>Status: <b>${st}</b>${lastSync?` · zuletzt ${lastSync.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}`:""}</p>
     <button class="setbtn" id="syncnow">Jetzt abgleichen</button>
     <details style="margin-top:.8rem"><summary>Passwort ändern</summary>
@@ -2927,7 +2926,7 @@ async function startApp(p){
   try{ localStorage.setItem(AUTH, p); }catch(e){}
   state = load();
   const cloud = p==="owner" && SYNC;
-  $("who").innerHTML = `${cloud?`<span id="syncst" class="cloud busy" title="Abgleich: lädt …" role="img"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19 18H7a5 5 0 0 1-.6-9.96A6.5 6.5 0 0 1 19 9.5a4.25 4.25 0 0 1 0 8.5z"/></svg></span>`:""}<span class="uname">${p==="owner" ? BESITZER_NAME : "Gast"}</span>`+
+  $("who").innerHTML = `<span class="uname">${p==="owner" ? BESITZER_NAME : "Gast"}</span>`+
     `<button id="gearbtn" class="ico" title="Einstellungen" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.7 7.7 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.7 7.7 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.3 7.3 0 0 0 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>`+
     `<button id="logout" class="ico" title="Abmelden" aria-label="Abmelden"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button>`;
   $("gearbtn").onclick = ()=>setView(state.view==="set" ? (state.lastView||"vocab") : "set");
