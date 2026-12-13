@@ -132,12 +132,14 @@
   .card .stamp{bottom:4.4rem}
   .abar{display:none;position:absolute;left:0;right:0;bottom:0;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);z-index:3}
   .card.flipped .abar{display:grid}
-  .abar button{font:inherit;font-weight:600;font-size:1.02rem;padding:1rem .6rem;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.5rem}
-  .abar .no{background:var(--card);color:var(--shu);border-right:1px solid var(--line);border-bottom-left-radius:3px}
-  .abar .no:hover{background:#f3e1d6}
-  .abar .yes{background:#3d6647;color:#fff;border-bottom-right-radius:3px}
-  .abar .yes:hover{background:#335a3d}
-  .abar kbd{font:inherit;font-size:.85em;opacity:.7}
+  .abar button{font:inherit;font-weight:500;font-size:.98rem;letter-spacing:.02em;padding:.95rem .6rem;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.45rem}
+  .abar .no{color:#9a5a4c;border-right:1px solid var(--line)}
+  .abar .yes{color:#4f7a5a}
+  .abar .no:hover{background:rgba(168,64,42,.06)}
+  .abar .yes:hover{background:rgba(61,102,71,.07)}
+  .abar .cont{grid-column:1/-1;color:var(--ai)}
+  .abar .cont:hover{background:rgba(31,47,74,.05)}
+  .abar kbd{font:inherit;font-size:.85em;opacity:.55}
   .tint{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:2;border-radius:3px}
   .card{will-change:transform}
 
@@ -2576,14 +2578,14 @@ function backHTML(w, i){
 
 function renderCard(msg){
   const w = WORDS[cur], total = queue.length;
-  flipped = false;
+  flipped = false; pendingNext = null;
   $("stage").innerHTML = `
     <div class="meta">Paket ${state.pack+1} · ${BELT[currentBox]} · noch ${total} Karte${total===1?"":"n"} · gewusst ${sessionRight} · nicht gewusst ${sessionWrong}</div>
     <div class="card" id="card" style="--c:${BOXCOL[currentBox]}">
       <div class="tint" id="tint"></div>
       <span class="beltag" title="${BELT[currentBox]}"></span>
       <div class="rule"></div>
-      <div class="front">${frontHTML(w)}<div class="tap">Tippen zum Umdrehen</div></div>
+      <div class="front">${frontHTML(w)}<div class="tap">Tippen = Lösung · Wischen: ← nicht gewusst · gewusst →</div></div>
       <div class="back">${backHTML(w, cur)}</div>
       <div class="abar">
         <button class="no" id="no"><kbd>←</kbd> Nochmal</button>
@@ -2595,6 +2597,7 @@ function renderCard(msg){
   card.onclick = e=>{
     if(swiped){ swiped = false; return; }
     if(e.target.closest(".abar")) return;
+    if(pendingNext){ pendingNext(); return; }
     if(e.target.classList.contains("speak")){ e.stopPropagation(); speak(w.k); return; }
     if(e.target.classList.contains("exj") && flipped){ e.stopPropagation(); speak(e.target.textContent); return; }
     if(!busy && !flipped) flip();
@@ -2621,7 +2624,7 @@ function addSwipe(card){
     tint.style.transition = "opacity .15s"; tint.style.opacity = 0;
   };
   card.addEventListener("touchstart", e=>{
-    if(busy || !flipped || e.touches.length !== 1) return;
+    if(busy || e.touches.length !== 1) return;
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; horizontal = null;
     card.style.transition = "none"; tint.style.transition = "none";
   }, {passive:true});
@@ -2640,14 +2643,18 @@ function addSwipe(card){
     x0 = null;
     if(!horizontal) return;
     swiped = true; setTimeout(()=>{ swiped = false; }, 350);
-    if(Math.abs(dx) >= SWIPE_MIN){
-      const ok = dx > 0;
+    if(Math.abs(dx) < SWIPE_MIN) return back();
+    const ok = dx > 0;
+    const flyOut = then=>{
       busy = true;
       card.style.transition = "transform .2s ease-out, opacity .2s ease-out";
       card.style.transform = `translate3d(${(ok?1:-1)*Math.round(window.innerWidth*1.1)}px,0,0)`;
       card.style.opacity = "0";
-      setTimeout(()=>{ busy = false; answer(ok, true); }, 200);
-    } else back();
+      setTimeout(()=>{ busy = false; then(); }, 200);
+    };
+    if(pendingNext) return flyOut(()=>pendingNext && pendingNext());
+    if(!ok && !flipped){ back(); answer(false); return; }   // nicht gewusst -> erst Lösung zeigen
+    flyOut(()=>answer(ok, true));
   });
   card.addEventListener("touchcancel", ()=>{ if(x0!==null){ x0 = null; back(); } });
 }
@@ -2659,15 +2666,28 @@ function flip(){
   card.classList.add("flipped");
 }
 
+let pendingNext = null;   // gesetzt, wenn nach „nicht gewusst“ die Lösung angezeigt wird
 function answer(ok, instant){
-  if(cur===null || busy || !flipped) return;
+  if(cur===null || busy) return;
+  if(pendingNext){ pendingNext(); return; }
   busy = true;
   queue.shift();
   if(ok){ state.box[cur] = Math.min(4, state.box[cur]+1); sessionRight++; }
   else  { state.box[cur] = 0; sessionWrong++; }
   save();
   const msg = ok ? "" : pick(CALM);
-  const go = ()=>{ busy = false; renderBoxes(); renderList(); renderPacks(); next(msg); };
+  const go = ()=>{ pendingNext = null; busy = false; renderBoxes(); renderList(); renderPacks(); next(msg); };
+  // Nicht gewusst, Lösung aber noch nicht gesehen -> erst die Lösung zeigen, dann „Weiter“
+  if(!ok && !flipped){
+    busy = false;
+    flip();
+    const bar = $("card").querySelector(".abar");
+    bar.innerHTML = `<button class="cont" id="cont">Weiter <kbd>→</kbd></button>`;
+    $("cont").onclick = e=>{ e.stopPropagation(); go(); };
+    $("cheer").innerHTML = msg;
+    pendingNext = go;
+    return;
+  }
   if(instant) return go();
   if(ok){
     const [jp,rom] = pick(STAMPS);
@@ -2676,7 +2696,7 @@ function answer(ok, instant){
     st.innerHTML = `${jp}<small>${rom}</small>`;
     $("card").appendChild(st);
   } else {
-    const t = $("tint"); t.style.background = "rgba(168,64,42,.18)"; t.style.opacity = 1;
+    const t = $("tint"); t.style.background = "rgba(168,64,42,.15)"; t.style.opacity = 1;
   }
   setTimeout(go, ok ? 450 : 250);
 }
@@ -2918,9 +2938,10 @@ function speak(text){
 document.addEventListener("keydown", e=>{
   if(!state || state.view!=="vocab") return;
   if(e.target.tagName==="SELECT" || e.target.tagName==="INPUT") return;
+  if(pendingNext && ["Space","Enter","ArrowLeft","ArrowRight"].includes(e.code)){ e.preventDefault(); pendingNext(); return; }
   if(e.code==="Space" || e.key==="Enter"){ e.preventDefault(); if(!busy) flip(); }
-  else if(e.key==="ArrowLeft"){ if(flipped) answer(false); else if(!busy) flip(); }
-  else if(e.key==="ArrowRight"){ if(flipped) answer(true); else if(!busy) flip(); }
+  else if(e.key==="ArrowLeft") answer(false);
+  else if(e.key==="ArrowRight") answer(true);
 });
 
 const dirSel = $("dir"), romChk = $("showRom");
