@@ -140,8 +140,6 @@
   .abar kbd{font:inherit;font-size:.85em;opacity:.7}
   .tint{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:2;border-radius:3px}
   .card{will-change:transform}
-  .reveal{width:min(560px,100%);padding:.95rem;font:inherit;font-weight:600;font-size:1.05rem;border-radius:4px;border:1px solid var(--ai);background:var(--ai);color:#ece6d8;cursor:pointer}
-  .reveal:hover{background:#16233a}
 
   .cheer{min-height:1.3rem;color:var(--muted);font-size:.92rem;text-align:center}
   .cheer .jp{color:var(--sumi)}
@@ -2592,7 +2590,6 @@ function renderCard(msg){
         <button class="yes" id="yes">Gewusst <kbd>→</kbd></button>
       </div>
     </div>
-    <button class="reveal" id="reveal">Lösung zeigen</button>
     <div class="cheer" id="cheer">${msg||""}</div>`;
   const card = $("card");
   card.onclick = e=>{
@@ -2603,7 +2600,6 @@ function renderCard(msg){
     if(!busy && !flipped) flip();
   };
   addSwipe(card);
-  $("reveal").onclick = ()=>{ if(!busy) flip(); };
   $("no").onclick  = e=>{ e.stopPropagation(); answer(false); };
   $("yes").onclick = e=>{ e.stopPropagation(); answer(true); };
 }
@@ -2661,7 +2657,6 @@ function flip(){
   if(!card || flipped) return;
   flipped = true;
   card.classList.add("flipped");
-  const r = $("reveal"); if(r) r.hidden = true;
 }
 
 function answer(ok, instant){
