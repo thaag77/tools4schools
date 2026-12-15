@@ -354,6 +354,40 @@
   .kc .kh,.kc .kk{font-family:var(--mincho);font-size:1.7rem;line-height:1.15}
   .kc .kk.second{font-size:1.15rem;color:var(--ai2);margin-top:.05rem}
   .kc .kr{font-size:.8rem;color:var(--shu);margin-top:.1rem}
+  .seg.settabs.ktabs{grid-template-columns:1fr 1fr;max-width:420px}
+  .kqbox{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:1rem 1.2rem;margin-bottom:1rem}
+  .kqrow{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.35rem 0 .8rem}
+  .kqlab{font-size:.85rem;color:var(--muted);width:100%;margin-bottom:-.15rem}
+  .kchip{font:inherit;min-width:3rem;padding:.45rem .6rem;border:1px solid var(--line);border-radius:4px;background:var(--card2);cursor:pointer;line-height:1.1;text-align:center}
+  .kchip .kj{font-family:var(--mincho);font-size:1.25rem;display:block}
+  .kchip small{font-size:.68rem;color:var(--muted)}
+  .kchip.on{background:var(--ai);border-color:var(--ai);color:#ece6d8}
+  .kchip.on small{color:#cfd6e4}
+  .kqquick{display:flex;gap:1rem;font-size:.88rem;margin-top:.2rem}
+  .kqquick button{font:inherit;background:none;border:none;padding:0;color:var(--link);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+  .kqstart{font:inherit;width:100%;margin-top:.4rem;padding:.8rem;border-radius:4px;border:1px solid var(--ai);background:var(--ai);color:#ece6d8;cursor:pointer;font-size:1rem}
+  .kqstart:disabled{opacity:.45;cursor:default}
+  .kqtop{display:flex;align-items:center;gap:.8rem;margin-bottom:.8rem;font-size:.85rem;color:var(--muted)}
+  .kqbar{flex:1;height:4px;background:var(--track)}
+  .kqbar i{display:block;height:100%;background:var(--ai)}
+  .kqtop .kqsnd{display:grid;place-items:center;color:var(--muted)}
+  .kqtop button{font:inherit;font-size:.85rem;background:none;border:none;color:var(--link);cursor:pointer;padding:0}
+  .kqcard{width:min(520px,100%);margin:0 auto;min-height:0;cursor:default;padding:3.6rem 1.4rem 1.4rem}
+  .kqq{font-family:var(--mincho);font-size:4.2rem;line-height:1.15;font-weight:600}
+  .kqq.rom{font-family:var(--sans);font-size:2.8rem;color:var(--sumi);font-weight:600;margin:.5rem 0}
+  .kqcard .opts{margin-top:1.2rem}
+  .kqcard .opt .kj{font-family:var(--mincho);font-size:1.7rem;display:block;line-height:1.2}
+  .kqcard .opt{font-size:1.15rem}
+  .kqgo{display:none;margin:1rem auto 0;padding:.6rem 1.4rem;border-radius:4px;border:1px solid var(--ai);background:var(--ai);color:#ece6d8;font:inherit;cursor:pointer}
+  .kqcard.reveal .kqgo{display:block}
+  .kqend{text-align:center}
+  .kqend .big{font-size:2.2rem}
+  .kqmiss{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;margin:1rem 0}
+  .kqmiss span{font-family:var(--mincho);font-size:1.4rem;border:1px solid var(--line);border-radius:4px;padding:.2rem .55rem;background:var(--card2)}
+  .kqmiss small{display:block;font-family:var(--sans);font-size:.7rem;color:var(--shu);text-align:center}
+  .kqbtns{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:1rem}
+  .kqbtns button{font:inherit;padding:.6rem 1.1rem;border-radius:4px;border:1px solid var(--ai);background:var(--ai);color:#ece6d8;cursor:pointer}
+  .kqbtns button.sec{background:var(--card);color:var(--sumi);border-color:var(--line)}
   .knote{background:var(--kinari);border:1px solid var(--line);border-radius:4px;padding:.7rem .9rem;margin-top:.8rem;font-size:.93rem;line-height:1.55}
   .knote .jp{font-family:var(--gothic)}
   @media (max-width:640px){
@@ -496,6 +530,12 @@
 
   <!-- ===== Kana ===== -->
   <section id="kana" hidden>
+    <div class="seg settabs ktabs" id="ktabs" role="tablist">
+      <button data-kt="tab" role="tab">Tabelle</button>
+      <button data-kt="quiz" role="tab">Quiz</button>
+    </div>
+    <div id="kquiz" hidden></div>
+    <div id="ktable">
     <div class="kanabar">
       <div class="seg" id="kseg">
         <button data-k="h">Hiragana <span class="jp">ひらがな</span></button>
@@ -505,6 +545,7 @@
       <label class="kromt"><input type="checkbox" id="kshowRom" checked> Rōmaji anzeigen</label>
     </div>
     <div id="kanaout"></div>
+    </div>
   </section>
 
   <!-- ===== Einstellungen ===== -->
@@ -3293,7 +3334,153 @@ function kanaTable(rows, mode, rom, heads){
     rows.map(([lab, cells])=>`<div class="krow">${lab}</div>` + cells.map(c=>kanaCell(c, mode, rom)).join("")).join("") + `</div>`;
 }
 
+
+/* ---------- Kana-Quiz ---------- */
+// Gruppen zum Auswählen: Zeilen der Grundzeichen, dazu Dakuten, Handakuten, Kombinationen
+const KQ_GROUPS = [
+  ...K_BASIS.slice(0,9).map((r,i)=>({id:"b"+i, kind:"basis", lab:r[1][0][0], sub:r[1][0][1], items:r[1].filter(Boolean)})),
+  {id:"b9", kind:"basis", lab:"わ", sub:"wa wo n", items:[...K_BASIS[9][1], ...K_BASIS[10][1]].filter(Boolean)},
+  {id:"d", kind:"daku", lab:"が", sub:"゛ g z d b", items:K_DAKU.slice(0,4).flatMap(r=>r[1])},
+  {id:"p", kind:"daku", lab:"ぱ", sub:"゜ p", items:K_DAKU[4][1]},
+  {id:"y", kind:"yoon", lab:"きゃ", sub:"kya …", items:K_YOON.flatMap(r=>r[1])},
+];
+KQ_GROUPS.forEach(g=>g.items = g.items.map(([h,r])=>({h, r, kind:g.kind, g:g.id})));
+const KQ_ALL = KQ_GROUPS.flatMap(g=>g.items);
+// leicht zu verwechseln (nach Rōmaji)
+const KQ_CONF = {
+  h: ["sa|chi","ki|sa","nu|me","wa|ne|re","ru|ro","ha|ho","i|ri","ko|ni","a|o","ma|mo","u|tsu","ku|he","so|ro","ne|nu"],
+  k: ["shi|tsu","so|n","ku|ke|ta","u|wa|fu","ko|yu","chi|te","no|me","nu|su","na|me","a|ma","se|hi","ru|re","ro|ko","o|ho","ra|o (wo)","mi|shi","ha|ru"],
+};
+const kqConf = (sc, r) => { const out = new Set(); KQ_CONF[sc].forEach(g=>{ const a = g.split("|"); if(a.includes(r)) a.forEach(x=>{ if(x!==r) out.add(x); }); }); return out; };
+const kqCfg = ()=> state.kq = Object.assign({groups:["b0","b1"], dir:"kr", sound:true}, state.kq||{});
+const KQ_SND = on => on ? '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>' : '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+let KQ = null;   // laufende Runde
+const kqShow = (it, sc) => sc==="k" ? toKata(it.h) : it.h;
+
+function kanaTab(){ try{ return localStorage.getItem("jp-kanatab") || "tab"; }catch(e){ return "tab"; } }
+document.querySelectorAll("#ktabs button").forEach(b=>b.onclick=()=>{
+  try{ localStorage.setItem("jp-kanatab", b.dataset.kt); }catch(e){}
+  renderKana();
+});
+
+function renderKQSetup(){
+  const c = kqCfg(), mode = state.kana || "h";
+  const sel = new Set(c.groups);
+  const n = KQ_GROUPS.filter(g=>sel.has(g.id)).reduce((a,g)=>a+g.items.length,0);
+  const chip = g=>`<button class="kchip ${sel.has(g.id)?'on':''}" data-g="${g.id}"><span class="kj">${mode==="k"?toKata(g.lab):g.lab}</span><small>${g.sub}</small></button>`;
+  $("kquiz").innerHTML = `
+    <div class="kqbox">
+      <div class="kqrow"><span class="kqlab">Schrift</span>
+        <div class="seg" id="kqseg">
+          <button data-k="h" class="${mode==='h'?'on':''}">Hiragana</button>
+          <button data-k="k" class="${mode==='k'?'on':''}">Katakana</button>
+          <button data-k="b" class="${mode==='b'?'on':''}">Beide</button>
+        </div></div>
+      <div class="kqrow"><span class="kqlab">Richtung</span>
+        <div class="seg" id="kqdir">
+          <button data-d="kr" class="${c.dir==='kr'?'on':''}"><span class="jp">${mode==="k"?"ア":"あ"}</span> → a</button>
+          <button data-d="rk" class="${c.dir==='rk'?'on':''}">a → <span class="jp">${mode==="k"?"ア":"あ"}</span></button>
+        </div>
+        <label class="kromt"><input type="checkbox" id="kqsound" ${c.sound?'checked':''}> Ton: Zeichen vorlesen</label></div>
+      <div class="kqrow"><span class="kqlab">Grundzeichen</span>${KQ_GROUPS.filter(g=>g.kind==="basis").map(chip).join("")}</div>
+      <div class="kqrow"><span class="kqlab">Weitere</span>${KQ_GROUPS.filter(g=>g.kind!=="basis").map(chip).join("")}</div>
+      <div class="kqquick"><button data-q="basis">Alle Grundzeichen</button><button data-q="all">Alles</button><button data-q="none">Keine</button></div>
+      <button class="kqstart" id="kqstart" ${n?'':'disabled'}>${n ? `Quiz starten – ${n} Zeichen` : "Wähle mindestens eine Zeile"}</button>
+    </div>`;
+  document.querySelectorAll("#kqseg button").forEach(b=>b.onclick=()=>{ state.kana = b.dataset.k; save(); renderKQSetup(); });
+  document.querySelectorAll("#kqdir button").forEach(b=>b.onclick=()=>{ c.dir = b.dataset.d; save(); renderKQSetup(); });
+  $("kqsound").onchange = e=>{ c.sound = e.target.checked; save(); };
+  document.querySelectorAll("#kquiz .kchip").forEach(b=>b.onclick=()=>{
+    const id = b.dataset.g; c.groups = sel.has(id) ? c.groups.filter(x=>x!==id) : [...c.groups, id]; save(); renderKQSetup();
+  });
+  document.querySelectorAll(".kqquick button").forEach(b=>b.onclick=()=>{
+    c.groups = b.dataset.q==="none" ? [] : KQ_GROUPS.filter(g=>b.dataset.q==="all" || g.kind==="basis").map(g=>g.id); save(); renderKQSetup();
+  });
+  $("kqstart").onclick = ()=>kqStart(KQ_GROUPS.filter(g=>sel.has(g.id)).flatMap(g=>g.items));
+}
+
+function kqStart(items){
+  const mode = state.kana || "h";
+  if(kqCfg().dir==="rk") items = items.filter(it=>it.h!=="ぢ" && it.h!=="づ");   // klingen wie じ / ず – Frage wäre nicht eindeutig
+  const list = items.map(it=>({it, sc: mode==="b" ? pick(["h","k"]) : mode}));
+  KQ = {items: list, queue: shuffle(list.slice()), done: 0, total: list.length, miss: new Set(), right: 0, busy: false};
+  kqNext();
+}
+function kqOptions(q){
+  const {it, sc} = q, conf = kqConf(sc, it.r);
+  const cands = KQ_ALL.filter(x=>x.r!==it.r && x.h!==it.h);
+  const score = x => (conf.has(x.r)?0:3) + (x.g===it.g?0:1) + (x.kind===it.kind?0:2) + Math.random()*1.5;
+  const wrong = []; const seen = new Set([it.r]);
+  cands.sort((a,b)=>score(a)-score(b)).forEach(x=>{ if(wrong.length<3 && !seen.has(x.r)){ seen.add(x.r); wrong.push(x); } });
+  return shuffle([it, ...wrong]);
+}
+function kqNext(){
+  if(!KQ) return renderKQSetup();
+  if(!KQ.queue.length) return kqEnd();
+  const q = KQ.queue[0], dir = kqCfg().dir;
+  KQ.opts = kqOptions(q); KQ.busy = false;
+  const pct = Math.round(KQ.done / KQ.total * 100);
+  $("kquiz").innerHTML = `
+    <div class="kqtop"><span>${KQ.done} / ${KQ.total}</span><div class="kqbar"><i style="width:${pct}%"></i></div><button id="kqsnd" class="kqsnd" title="Ton an/aus" aria-label="Ton an/aus" aria-pressed="${kqCfg().sound}">${KQ_SND(kqCfg().sound)}</button><button id="kqstop">Beenden</button></div>
+    <div class="card kqcard" id="kqcard" style="--c:var(--b2)">
+      <span class="beltag" style="--c:${q.sc==='k'?'var(--ai2)':'var(--shu)'}">${q.sc==="k"?"Katakana":"Hiragana"}</span>
+      <div class="tag">${dir==="kr"?"Wie liest man das?":"Welches Zeichen?"}</div>
+      <div class="rule"></div>
+      ${dir==="kr" ? `<div class="kqq">${kqShow(q.it,q.sc)}</div>` : `<div class="kqq rom">${q.it.r}</div>`}
+      <div class="opts">${KQ.opts.map((o,j)=>`<button class="opt" data-j="${j}"><kbd>${j+1}</kbd>${dir==="kr" ? o.r : `<span class="kj">${kqShow(o,q.sc)}</span>`}</button>`).join("")}</div>
+      <button class="kqgo" id="kqgo">Weiter</button>
+    </div>`;
+  document.querySelectorAll("#kqcard .opt").forEach(b=>b.onclick=()=>kqPick(+b.dataset.j));
+  $("kqgo").onclick = ()=>kqNext();
+  $("kqstop").onclick = ()=>{ KQ = null; renderKQSetup(); };
+  $("kqsnd").onclick = ()=>{ const c = kqCfg(); c.sound = !c.sound; save(); $("kqsnd").innerHTML = KQ_SND(c.sound); $("kqsnd").setAttribute("aria-pressed", c.sound); };
+}
+function kqPick(j){
+  if(!KQ || KQ.busy) return;
+  KQ.busy = true;
+  const q = KQ.queue.shift(), ok = KQ.opts[j] === q.it;
+  const btns = document.querySelectorAll("#kqcard .opt");
+  btns.forEach((b,k)=>{ b.disabled = true; if(KQ.opts[k]===q.it) b.classList.add("right"); });
+  if(kqCfg().sound) speak(kqShow(q.it, q.sc));
+  if(ok){
+    KQ.done++; if(!KQ.miss.has(q)) KQ.right++;
+    setTimeout(()=>{ if(KQ) kqNext(); }, 650);
+  } else {
+    btns[j].classList.add("wrong"); KQ.miss.add(q);
+    KQ.queue.push(q);                                   // kommt am Ende der Runde noch einmal
+    $("kqcard").classList.add("reveal"); KQ.wait = true;
+  }
+}
+function kqEnd(){
+  const miss = [...KQ.miss];
+  $("kquiz").innerHTML = `
+    <div class="done kqend" style="margin:0 auto">
+      <div class="big">${KQ.right} / ${KQ.total}</div>
+      <p>${KQ.right===KQ.total ? "Alles beim ersten Versuch richtig. 押忍!" : "beim ersten Versuch richtig"}</p>
+      ${miss.length ? `<p class="meta">Diese Zeichen waren schwierig:</p><div class="kqmiss">${miss.map(q=>`<span>${kqShow(q.it,q.sc)}<small>${q.it.r}</small></span>`).join("")}</div>` : ""}
+      <div class="kqbtns">
+        ${miss.length ? `<button id="kqmiss">Nur diese üben (${miss.length})</button>` : ""}
+        <button id="kqagain" class="${miss.length?'sec':''}">Neue Runde</button>
+        <button id="kqset" class="sec">Auswahl ändern</button>
+      </div>
+    </div>`;
+  const all = KQ.items.map(q=>q.it), missIt = miss.map(q=>q.it);
+  if($("kqmiss")) $("kqmiss").onclick = ()=>kqStart(missIt);
+  $("kqagain").onclick = ()=>kqStart(all);
+  $("kqset").onclick = ()=>{ KQ = null; renderKQSetup(); };
+}
+document.addEventListener("keydown", e=>{
+  if(!state || state.view!=="kana" || !KQ || !$("kqcard")) return;
+  if(e.target.tagName==="SELECT" || e.target.tagName==="INPUT") return;
+  if($("kqcard").classList.contains("reveal")){ if(["Space","Enter","NumpadEnter"].includes(e.code) || /^[1-4]$/.test(e.key)){ e.preventDefault(); kqNext(); } return; }
+  if(/^[1-4]$/.test(e.key)) kqPick(+e.key-1);
+});
+
 function renderKana(){
+  const kt = kanaTab();
+  document.querySelectorAll("#ktabs button").forEach(b=>{ b.classList.toggle("on", b.dataset.kt===kt); b.setAttribute("aria-selected", b.dataset.kt===kt); });
+  $("ktable").hidden = kt!=="tab"; $("kquiz").hidden = kt!=="quiz";
+  if(kt==="quiz"){ if(!KQ) renderKQSetup(); return; }
   const mode = state.kana || "h", rom = state.kanaRom !== false;
   document.querySelectorAll("#kseg button").forEach(b=>b.classList.toggle("on", b.dataset.k===mode));
   $("kshowRom").checked = rom;
@@ -3303,7 +3490,7 @@ function renderKana(){
       <p><b>Kana</b> (<span class="jp">仮名</span>) ist der Oberbegriff für die beiden japanischen Silbenschriften. Jedes Zeichen steht für eine Silbe.</p>
       <p><b>Hiragana</b> (<span class="jp">ひらがな</span>) – rund und weich: für japanische Wörter, Endungen und Partikeln.<br>
       <b>Katakana</b> (<span class="jp">カタカナ</span>) – eckig und kantig: für Lehnwörter, ausländische Namen und Betonung.</p>
-      <p>Beide haben dieselben Laute. Das kleine 🔈 in jedem Feld liest das Zeichen vor.</p>
+      <p>Beide haben dieselben Laute. Der kleine Lautsprecher in jedem Feld liest das Zeichen vor.</p>
     </div>
 
     <h3 class="sectitle ksec">Grundzeichen<small>gojūon · 46 Zeichen</small></h3>
