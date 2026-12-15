@@ -27,9 +27,9 @@
     --b1:#f7f3ea; --b2:#c9a227; --b3:#3d6647; --b4:#5e4129; --b5:#151515;
     --head:#1f2f4a; --head2:#2a3c5c;   /* Kopf mit Wellenmuster */
     --field:#fff; --n5bg:#f3e1d6; --edge:rgba(0,0,0,.25); --track:rgba(0,0,0,.12);
-    --no:#9a5a4c; --yes:#4f7a5a; --link:var(--ai);
+    --no:#9a5a4c; --yes:#4f7a5a; --link:var(--ai); --line2:#e0d5bd;
     --sans:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
-    --mincho:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
+    --mincho:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP","Source Han Serif JP",serif;
     --gothic:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;
   }
   /* 夜 Dunkler Modus für abends */
@@ -38,7 +38,7 @@
     --kinari:#131820; --card:#1d232d; --card2:#181d26; --sumi:#e4ded1; --muted:#9b968b; --line:#363e4b;
     --ai:#3d5480; --ai2:#4a6290; --shu:#d9805f; --head:#0d131d; --head2:#172031;
     --field:#141a22; --n5bg:#3b2a24; --edge:rgba(255,255,255,.28); --track:rgba(255,255,255,.12);
-    --no:#d6907f; --yes:#8cc19a; --link:#a9bce0;
+    --no:#d6907f; --yes:#8cc19a; --link:#a9bce0; --line2:#2b323d;
   }
   :root[data-theme="dark"] body{background-image:none}
   button{color:inherit}
@@ -124,8 +124,8 @@
   .stage{display:flex;flex-direction:column;align-items:center;gap:1rem;margin-top:1.5rem}
   .meta{color:var(--muted);font-size:.88rem}
   .card{width:min(560px,100%);min-height:360px;cursor:pointer;position:relative;background:var(--card);
-    border:1px solid var(--line);border-left:6px solid var(--ai);border-radius:4px;
-    box-shadow:4px 4px 0 var(--card2), 4px 4px 0 1px var(--line);
+    border:1px solid var(--line);border-radius:3px;
+    box-shadow:inset 0 0 0 7px var(--card), inset 0 0 0 8px var(--line2), 3px 3px 0 var(--card2), 3px 3px 0 1px var(--line);
     display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4rem 1.5rem 3rem;text-align:center;
     touch-action:pan-y;-webkit-user-select:none;user-select:none}
   /* Easy-Modus: Auswahl aus vier Antworten (nur Weiß- und Gelbgurt) */
@@ -156,9 +156,10 @@
   .card .back{display:none}
   .card.flipped .front{display:none}
   .card.flipped .back{display:block}
-  .tag{position:absolute;top:1rem;left:1.2rem;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-  .beltag{position:absolute;top:1.05rem;right:1.2rem;width:46px;height:8px;background:var(--c);border:1px solid var(--edge)}
-  .rule{position:absolute;top:3rem;left:1.2rem;right:1.2rem;height:1px;background:var(--shu);opacity:.5}
+  .tag{position:absolute;top:1.15rem;right:1.4rem;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .beltag{position:absolute;top:1.05rem;left:1.4rem;display:flex;align-items:center;gap:.5rem;font-size:.75rem;color:var(--muted);letter-spacing:.02em}
+  .beltag::before{content:"";width:24px;height:6px;background:var(--c);border:1px solid var(--edge)}
+  .rule{position:absolute;top:2.9rem;left:1.4rem;right:1.4rem;height:1px;background:var(--line2)}
   .big{font-size:2.7rem;line-height:1.25;font-weight:600}
   .jpbig{font-family:var(--mincho);font-weight:600}
   .kanjihint{font-family:var(--mincho);font-size:1.1rem;color:var(--muted);margin-top:.2rem}
@@ -169,12 +170,14 @@
   .details dt{color:var(--muted)}
   .details dd{margin:0}
   .details .jp{font-family:var(--gothic)}
-  .speak{display:grid;place-items:center;margin:.7rem auto 0;width:3rem;height:3rem;padding:0;font-size:1.35rem;line-height:1;border:1px solid var(--line);background:var(--card);border-radius:50%;cursor:pointer}
-  .speak:hover{border-color:var(--muted)}
+  .speak{display:grid;place-items:center;margin:.7rem auto 0;width:2.8rem;height:2.8rem;padding:0;line-height:1;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:50%;cursor:pointer}
+  .speak svg{pointer-events:none}
+  .speak:hover{border-color:var(--muted);color:var(--sumi)}
   .tap{position:absolute;bottom:1rem;left:0;right:0;font-size:.8rem;color:var(--muted)}
-  .stamp{position:absolute;bottom:1rem;left:1.2rem;border:2px solid var(--shu);color:var(--shu);border-radius:4px;
-    padding:.25rem .5rem;font-family:var(--mincho);font-weight:700;font-size:1.3rem;line-height:1.1;transform:rotate(-4deg);text-align:center}
-  .stamp small{display:block;font-family:var(--sans);font-size:.65rem;font-weight:600;letter-spacing:.05em}
+  .stamp{position:absolute;top:3.6rem;right:1.4rem;width:3.6rem;height:3.6rem;display:grid;place-items:center;z-index:4;
+    border:2px solid var(--shu);color:var(--shu);border-radius:5px;background:color-mix(in srgb, var(--card) 85%, var(--shu));
+    font-family:var(--mincho);font-weight:700;font-size:1.25rem;line-height:1;writing-mode:vertical-rl;letter-spacing:.05em;transform:rotate(-8deg)}
+  .stamp small{position:absolute;writing-mode:horizontal-tb;bottom:-1.3rem;left:50%;transform:translateX(-50%);font-family:var(--sans);font-size:.65rem;font-weight:600;letter-spacing:.05em;white-space:nowrap}
   /* Schritt 2: Bewertung direkt an der Karte */
   .sw{display:none;position:absolute;bottom:.8rem;opacity:.75;pointer-events:none}
   .sw svg{width:24px;height:24px}
@@ -194,7 +197,6 @@
   @media (max-width:640px){ .qrow{grid-template-columns:1fr auto} .qtxt{grid-column:1/-1;grid-row:2} }
   /* Computer: Knöpfe immer sichtbar (Wort- und Lösungsseite) */
   .card{padding-bottom:5.4rem}
-  .card .stamp{bottom:4.4rem}
   .card .tap{bottom:4.3rem}
   .abar{display:grid;position:absolute;left:0;right:0;bottom:0;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);z-index:3}
   .abar button{font:inherit;font-weight:500;font-size:.98rem;letter-spacing:.02em;padding:.95rem .6rem;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.45rem}
@@ -214,7 +216,6 @@
   @media (hover:none) and (pointer:coarse){
     .abar{display:none}
     .card{padding-bottom:3rem}
-    .card .stamp{bottom:1rem}
     .card .tap{bottom:1rem}
     .sw{display:block}
   }
@@ -268,6 +269,7 @@
   .ex{border-left:3px solid var(--line);padding:.35rem 0 .35rem .9rem;margin:.7rem 0}
   .exjp{font-family:var(--mincho);font-size:1.25rem}
   .sp{font:inherit;font-size:.8rem;line-height:1;background:transparent;border:1px solid var(--line);border-radius:4px;padding:.15rem .35rem;margin-left:.4rem;cursor:pointer;vertical-align:middle;opacity:.75}
+  .sp svg{display:block;pointer-events:none}
   .sp:hover{opacity:1;border-color:var(--muted)}
   .exrom{color:var(--shu);font-size:.92rem}
   .exde{color:var(--muted);font-size:.92rem}
@@ -312,6 +314,8 @@
 
   /* Beispielsatz & Eselsbrücke auf der Karte */
   .cex{margin:1rem auto 0;max-width:30rem;border-top:1px solid var(--line);padding-top:.75rem;text-align:center}
+  .cmn .lab{display:flex;align-items:center;gap:.35rem}
+  .cmn .lab svg{color:var(--b2)}
   .cex .lab,.cmn .lab{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.2rem}
   .cex .exj{font-family:var(--mincho);font-size:1.2rem}
   .cex .exr{color:var(--shu);font-size:.9rem}
@@ -2333,7 +2337,7 @@ MNRAW.trim().split("\n").forEach(l=>{ const i = l.indexOf("|"); MN[+l.slice(0,i)
 const KANNUM = ["一","二","三","四","五","六","七","八","九","十","十一","十二","十三","十四","十五"];
 
 /* ================= Grammatik ================= */
-const ex = (jp, rom, de) => `<div class="ex"><div class="exjp">${jp}<button class="sp" data-say="${jp.replace(/―.*/,"")}" title="Vorlesen" aria-label="Vorlesen">🔈</button></div><div class="exrom">${rom}</div><div class="exde">${de}</div></div>`;
+const ex = (jp, rom, de) => `<div class="ex"><div class="exjp">${jp}<button class="sp" data-say="${jp.replace(/―.*/,"")}" title="Vorlesen" aria-label="Vorlesen"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/></svg></button></div><div class="exrom">${rom}</div><div class="exde">${de}</div></div>`;
 const merke = h => `<div class="merke">${h}</div>`;
 
 const LESSONS = [
@@ -2861,7 +2865,7 @@ function renderSearch(){
       <div class="qjp"><span class="jp">${w.k}</span>${w.j?`<span class="qkan">${w.j}</span>`:""}</div>
       <div class="qtxt"><span class="qrom">${w.r}</span> · ${w.de}</div>
       <div class="qmeta"><span class="minibelt" style="--c:${BOXCOL[b]}" title="${BELT[b]}"></span> ${p<0 ? `<span class="qinfo" style="margin:0">in keinem Paket</span>` : `<button class="qpack" data-p="${p}">${lbl}</button>`}
-        <button class="sp" data-say="${w.k}" title="Vorlesen" aria-label="Vorlesen">🔈</button></div>
+        <button class="sp" data-say="${w.k}" title="Vorlesen" aria-label="Vorlesen"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/></svg></button></div>
     </div>`;
   }).join("");
   document.querySelectorAll("#qres .sp").forEach(el=>el.onclick=()=>speak(el.dataset.say));
@@ -2970,9 +2974,9 @@ function backHTML(w, i){
     ${sh.kanji && w.j?`<div class="kanjihint">${w.j}</div>`:""}
     ${sh.rom?`<div class="rom">${w.r}</div>`:""}
     ${sh.de?`<div class="de">${w.de}</div>`:""}
-    <button class="speak" title="Vorlesen" aria-label="Wort vorlesen">🔊</button>
+    <button class="speak" title="Vorlesen" aria-label="Wort vorlesen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
     ${sh.ex && e?`<div class="cex"><div class="lab">Beispiel</div><div class="exj">${e[0]}</div>${sh.rom?`<div class="exr">${e[1]}</div>`:""}${sh.de?`<div class="exd">${e[2]}</div>`:""}</div>`:""}
-    ${sh.mn && m?`<div class="cmn"><div class="lab">Eselsbrücke</div>💡 ${m}</div>`:""}
+    ${sh.mn && m?`<div class="cmn"><div class="lab"><svg class="ico-i" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.5h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>Eselsbrücke</div>${m}</div>`:""}
     ${det?`<dl class="details">${det}</dl>`:""}`;
 }
 
@@ -3013,7 +3017,7 @@ function renderEasyCard(msg){
   $("stage").innerHTML = `
     <div class="card easy" id="card" style="--c:${BOXCOL[currentBox]}">
       <div class="tint" id="tint"></div>
-      <span class="beltag" title="${BELT[currentBox]}"></span>
+      <span class="beltag">${BELT[currentBox]}</span>
       <div class="rule"></div>
       <div class="front">${frontHTML(w)}<div class="opts">${ch.map(optHTML).join("")}</div></div>
       <div class="back">${backHTML(w, cur)}</div>
@@ -3050,15 +3054,15 @@ function renderCard(msg){
   $("stage").innerHTML = `
     <div class="card" id="card" style="--c:${BOXCOL[currentBox]}">
       <div class="tint" id="tint"></div>
-      <span class="beltag" title="${BELT[currentBox]}"></span>
+      <span class="beltag">${BELT[currentBox]}</span>
       <div class="rule"></div>
       <div class="front">${frontHTML(w)}</div>
       <div class="back">${backHTML(w, cur)}</div>
       <span class="sw sw-l" title="nach links wischen: nicht gewusst" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6 4 12l6 6"/><path d="M14 9l6 6M20 9l-6 6"/></svg></span>
       <span class="sw sw-r" title="nach rechts wischen: gewusst" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12.5l3.5 3.5L12 9.5"/><path d="M14 6l6 6-6 6"/></svg></span>
       <div class="abar">
-        <button class="no" id="no"><kbd>←</kbd> Nochmal</button>
-        <button class="yes" id="yes">Gewusst <kbd>→</kbd></button>
+        <button class="no" id="no"><kbd>←</kbd> <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg> Nochmal</button>
+        <button class="yes" id="yes">Gewusst <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> <kbd>→</kbd></button>
       </div>
     </div>
     <div class="cheer" id="cheer">${msg||""}</div>`;
@@ -3281,7 +3285,7 @@ function kanaCell(c, mode, rom){
   else if(mode==="k") inner = `<div class="kk">${k}</div>`;
   else inner = `<div class="kh">${h}</div><div class="kk second">${k}</div>`;
   const say = mode==="k" ? k : h;
-  return `<div class="kc">${inner}${rom?`<div class="kr">${r}</div>`:""}<button class="ksp" data-say="${say}" title="Vorlesen" aria-label="Vorlesen">🔈</button></div>`;
+  return `<div class="kc">${inner}${rom?`<div class="kr">${r}</div>`:""}<button class="ksp" data-say="${say}" title="Vorlesen" aria-label="Vorlesen"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/></svg></button></div>`;
 }
 function kanaTable(rows, mode, rom, heads){
   const cls = heads.length===3 ? "kgrid y3" : "kgrid";
@@ -3390,7 +3394,7 @@ function renderSettings(){
   document.querySelectorAll("[data-show]").forEach(c=>c.checked = !!state.show[c.dataset.show]);
   renderResetList();
   const i = 27; // Vorschau mit „miru“
-  const pv = $("preview"), html = ()=>`<span class="beltag" style="--c:var(--b2)"></span><div class="rule"></div><div class="back">${backHTML(WORDS[i], i)}</div>`;
+  const pv = $("preview"), html = ()=>`<span class="beltag" style="--c:var(--b2)">${BELT[1]}</span><div class="rule"></div><div class="back">${backHTML(WORDS[i], i)}</div>`;
   // feste Höhe: so hoch wie mit allen Angaben – damit springt die Seite beim Anklicken nicht
   const keep = state.show; state.show = Object.fromEntries(Object.keys(SHOW_DEFAULT).map(k=>[k,true]));
   pv.style.minHeight = ""; pv.innerHTML = html(); state.show = keep;
