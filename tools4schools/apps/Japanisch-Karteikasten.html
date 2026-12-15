@@ -280,6 +280,12 @@
   footer{text-align:center;color:var(--muted);font-size:.8rem;padding:0 1.5rem 2rem}
 
   /* Einstellungen */
+  .seg.settabs{display:grid;grid-template-columns:repeat(3,1fr);width:100%;margin-bottom:1rem}
+  .settabs button{padding:.65rem .5rem;font-size:.95rem}
+  .setpane[hidden]{display:none}
+  .resetmore{margin-top:.9rem}
+  .resetmore summary{cursor:pointer;color:var(--muted);font-size:.92rem;padding:.2rem 0}
+  .resetmore[open] summary{margin-bottom:.4rem}
   .setwrap{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;align-items:start}
   .setbox{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:1rem 1.2rem;margin-bottom:1rem}
   .setbox .sectitle{margin-bottom:.6rem}
@@ -290,10 +296,19 @@
   .sethint{color:var(--muted);font-size:.88rem;margin:.1rem 0 .5rem}
   .setbtn{padding:.6rem 1rem;border-radius:4px;border:1px solid var(--sumi);background:var(--card);cursor:pointer}
   .setbtn:hover{background:var(--card2)}
+  .setbtn:disabled{opacity:.45;cursor:default;background:var(--card)}
+  .resetlist{margin:.2rem 0 .9rem;border-top:1px solid var(--line)}
+  .rrow{display:grid;grid-template-columns:5.5rem 1fr 2.8rem 2rem;align-items:center;gap:.6rem;padding:.3rem 0;border-bottom:1px solid var(--line);font-size:.9rem}
+  .rrow .rname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rrow .rbar{height:4px;background:var(--track)}
+  .rrow .rbar i{display:block;height:100%;background:var(--sumi)}
+  .rrow .rpct{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+  .rrow .rbtn{width:2rem;height:2rem;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--sumi);cursor:pointer;font-size:1rem;line-height:1;padding:0}
+  .rrow .rbtn:hover{background:var(--card2)}
+  .rrow .rbtn:disabled{opacity:.35;cursor:default}
   .card.preview{cursor:default;width:100%;min-height:0;padding-top:3.6rem}
-  /* schmal: eine Spalte, Vorschau direkt unter „Rückseite der Karte“ */
-  @media (max-width:760px){ .setwrap{display:flex;flex-direction:column;gap:0;align-items:stretch} .setcol{display:contents}
-    .setbox.prevbox{order:1} .setbox.late{order:2} }
+  /* schmal: eine Spalte */
+  @media (max-width:760px){ .setwrap{display:flex;flex-direction:column;gap:0;align-items:stretch} .setcol{display:contents} }
 
   /* Beispielsatz & Eselsbrücke auf der Karte */
   .cex{margin:1rem auto 0;max-width:30rem;border-top:1px solid var(--line);padding-top:.75rem;text-align:center}
@@ -495,17 +510,25 @@
   </section>
 
   <section id="set" hidden>
+    <div class="seg settabs" id="settabs" role="tablist">
+      <button data-tab="lernen" role="tab">Lernen</button>
+      <button data-tab="karte" role="tab">Karte</button>
+      <button data-tab="geraet" role="tab">Gerät</button>
+    </div>
+    <div class="setpane" data-pane="lernen">
     <div class="setwrap">
       <div class="setcol">
         <div class="setbox">
-          <h3 class="sectitle">Darstellung</h3>
-          <div class="seg themeseg" id="themeseg">
-            <button data-theme="auto" title="Automatisch – wie das Gerät"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg> Auto</button>
-            <button data-theme="light" title="Hell"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg> Hell</button>
-            <button data-theme="dark" title="Dunkel"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg> Dunkel</button>
+          <h3 class="sectitle">Ziel</h3>
+          <div class="seg zielseg" id="zielseg">
+            <button data-ziel="basic"><b>Basic</b><small id="zbasic"></small></button>
+            <button data-ziel="500"><b>500 Wörter</b><small>Pakete 1–10</small></button>
+            <button data-ziel="n5"><b>N5</b><small id="zn5"></small></button>
           </div>
+          <p class="sethint" id="zielhint"></p>
         </div>
-
+      </div>
+      <div class="setcol">
         <div class="setbox">
           <h3 class="sectitle">Abfrage</h3>
           <label class="setrow">Richtung
@@ -518,20 +541,15 @@
           </label>
           <label class="setchk"><input type="checkbox" id="showRom"> Rōmaji als Hilfe auf der Vorderseite</label>
         </div>
-
-        <div class="setbox">
-          <h3 class="sectitle">Ziel</h3>
-          <div class="seg zielseg" id="zielseg">
-            <button data-ziel="basic"><b>Basic</b><small id="zbasic"></small></button>
-            <button data-ziel="500"><b>500 Wörter</b><small>Pakete 1–10</small></button>
-            <button data-ziel="n5"><b>N5</b><small id="zn5"></small></button>
-          </div>
-          <p class="sethint" id="zielhint"></p>
-        </div>
-
+      </div>
+    </div>
+    </div>
+    <div class="setpane" data-pane="karte">
+    <div class="setwrap">
+      <div class="setcol">
         <div class="setbox">
           <h3 class="sectitle">Rückseite der Karte</h3>
-          <p class="sethint">Kana stehen immer auf der Karte. Wähle, was zusätzlich erscheinen soll:</p>
+          <p class="sethint">Kana stehen immer auf der Karte. Zusätzlich anzeigen:</p>
           <label class="setchk"><input type="checkbox" data-show="kanji"> Kanji</label>
           <label class="setchk"><input type="checkbox" data-show="rom"> Rōmaji</label>
           <label class="setchk"><input type="checkbox" data-show="de"> Deutsche Bedeutung</label>
@@ -540,25 +558,44 @@
           <label class="setchk"><input type="checkbox" data-show="script"> Schrift (Hiragana / Katakana)</label>
           <label class="setchk"><input type="checkbox" data-show="other"> Wort in der anderen Silbenschrift</label>
         </div>
-
-        <div class="setbox late">
-          <h3 class="sectitle">Abgleich zwischen Geräten</h3>
-          <div id="syncbox"></div>
-        </div>
-
-        <div class="setbox late">
-          <h3 class="sectitle">Fortschritt</h3>
-          <p class="sethint" id="resethint"></p>
-          <button id="reset" class="setbtn">Paket neu beginnen</button>
-        </div>
       </div>
-
       <div class="setcol">
         <div class="setbox prevbox">
           <h3 class="sectitle">Vorschau</h3>
           <div class="card flipped preview" id="preview"></div>
         </div>
       </div>
+    </div>
+    </div>
+    <div class="setpane" data-pane="geraet">
+    <div class="setwrap">
+      <div class="setcol">
+        <div class="setbox">
+          <h3 class="sectitle">Darstellung</h3>
+          <div class="seg themeseg" id="themeseg">
+            <button data-theme="auto" title="Automatisch – wie das Gerät"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg> Auto</button>
+            <button data-theme="light" title="Hell"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg> Hell</button>
+            <button data-theme="dark" title="Dunkel"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg> Dunkel</button>
+          </div>
+        </div>
+
+        <div class="setbox">
+          <h3 class="sectitle">Abgleich zwischen Geräten</h3>
+          <div id="syncbox"></div>
+        </div>
+      </div>
+      <div class="setcol">
+        <div class="setbox">
+          <h3 class="sectitle">Fortschritt</h3>
+          <button id="resetall" class="setbtn">Alle Pakete neu beginnen</button>
+          <details class="resetmore">
+            <summary>Einzelne Pakete zurücksetzen</summary>
+            <p class="sethint">↺ legt die Karten eines Pakets zurück zum Weißgurt. Wörter, die auch in einem anderen Paket stehen, werden dort mit zurückgesetzt.</p>
+            <div id="resetlist" class="resetlist"></div>
+          </details>
+        </div>
+      </div>
+    </div>
     </div>
   </section>
 </main>
@@ -3303,17 +3340,24 @@ document.querySelectorAll("#themeseg button").forEach(b=>b.onclick=()=>{
 });
 if(darkMQ){ const f = ()=>{ if(themeChoice()==="auto") applyTheme(); }; darkMQ.addEventListener ? darkMQ.addEventListener("change", f) : darkMQ.addListener(f); }
 applyTheme();
+const setTab = ()=>{ try{ return localStorage.getItem("jp-settab") || "lernen"; }catch(e){ return "lernen"; } };
+document.querySelectorAll("#settabs button").forEach(b=>b.onclick=()=>{
+  try{ localStorage.setItem("jp-settab", b.dataset.tab); }catch(e){}
+  renderSettings();
+});
 function renderSettings(){
+  const tab = setTab();
+  document.querySelectorAll("#settabs button").forEach(b=>{ b.classList.toggle("on", b.dataset.tab===tab); b.setAttribute("aria-selected", b.dataset.tab===tab); });
+  document.querySelectorAll(".setpane").forEach(p=>p.hidden = p.dataset.pane!==tab);
   renderSyncBox();
   document.querySelectorAll("#zielseg button").forEach(b=>b.classList.toggle("on", b.dataset.ziel===state.ziel));
   $("zbasic").textContent = `${BASIC.reduce((n,b)=>n+b.idx.length,0)} Wörter`;
   $("zn5").textContent = `Pakete 1–${NPACK}`;
-  $("zielhint").textContent = {basic:"Das Nötigste für Einsteiger und Reisen: Begrüßung, Höflichkeit, Fragen, Notfall, Körper, Unterwegs, Essen, Familie, Alltag, Natur, Tiere, Farben, Zahlen und Zeit.",
+  $("zielhint").textContent = {basic:"Das Nötigste für Einsteiger und Reisen, nach Themen geordnet.",
     "500":"Die 500 wichtigsten Wörter in 10 Paketen.", n5:`Die 500 Wörter plus ${NLIST-MAIN} weitere für die Prüfung JLPT N5.`}[state.ziel];
   $("dir").value = state.dir; $("showRom").checked = state.rom;
   document.querySelectorAll("[data-show]").forEach(c=>c.checked = !!state.show[c.dataset.show]);
-  $("resethint").textContent = `Legt alle ${packIdx(state.pack).length} Karten von Paket ${packName(state.pack)} zurück zum Weißgurt. Andere Pakete bleiben unverändert.`;
-  $("reset").textContent = `Paket ${packName(state.pack)} neu beginnen`;
+  renderResetList();
   const i = 27; // Vorschau mit „miru“
   const pv = $("preview"), html = ()=>`<span class="beltag" style="--c:var(--b2)"></span><div class="rule"></div><div class="back">${backHTML(WORDS[i], i)}</div>`;
   // feste Höhe: so hoch wie mit allen Angaben – damit springt die Seite beim Anklicken nicht
@@ -3382,15 +3426,34 @@ easyChk.onchange = ()=>{
 const dirSel = $("dir"), romChk = $("showRom");
 dirSel.onchange = ()=>{ state.dir = dirSel.value; save(); if(cur!==null && !busy) next(); };
 romChk.onchange = ()=>{ state.rom = romChk.checked; save(); if(cur!==null && !flipped && !busy) renderCard(); };
-$("reset").onclick = ()=>{
+function renderResetList(){
+  const zn = {basic:"Basic", "500":"500 Wörter", n5:"N5"}[state.ziel];
+  $("resetlist").innerHTML = packList().map(p=>{
+    const pct = Math.round(packPct(p)*100);
+    return `<div class="rrow"><span class="rname" title="${p>=100?BASIC[p-100].name:''}">Paket ${packName(p)}</span>`+
+      `<span class="rbar"><i style="width:${pct}%"></i></span><span class="rpct">${pct} %</span>`+
+      `<button class="rbtn" data-p="${p}" title="Paket ${packName(p)} neu beginnen" aria-label="Paket ${packName(p)} neu beginnen"${pct?'':' disabled'}>↺</button></div>`;
+  }).join("");
+  document.querySelectorAll("#resetlist .rbtn").forEach(b=>b.onclick=()=>resetPacks([+b.dataset.p]));
+  $("resetall").textContent = `Alle Pakete (${zn}) neu beginnen`;
+  $("resetall").disabled = !packList().some(p=>packPct(p)>0);
+}
+function resetPacks(ps){
   if(busy) return;
-  if(confirm(`Alle Karten von Paket ${packName(state.pack)} zurück zum Weißgurt legen?`)){
-    packIdx(state.pack).forEach(i=>state.box[i]=0);
-    state.resets = Object.assign({}, state.resets, {[state.pack]: new Date().toISOString()});
-    renderPacks(); renderList(); startBox(0);
-    if(state.view==="set") renderSettings();
-  }
-};
+  const n = new Set(ps.flatMap(p=>packIdx(p))).size;
+  const frage = ps.length===1
+    ? `Paket ${packName(ps[0])} (${n} Karten) zurück zum Weißgurt legen?`
+    : `Wirklich ALLE ${ps.length} Pakete (${n} Karten) zurück zum Weißgurt legen?\n\nDein ganzer Lernstand für dieses Ziel geht damit verloren.`;
+  if(!confirm(frage)) return;
+  const t = new Date().toISOString();
+  state.resets = Object.assign({}, state.resets);
+  const weg = new Set();
+  ps.forEach(p=>{ packIdx(p).forEach(i=>{ state.box[i]=0; weg.add(i); }); state.resets[p] = t; });
+  renderPacks(); renderList();
+  if(packIdx(state.pack).some(i=>weg.has(i))) startBox(0); else { save(); renderBoxes(); }
+  if(state.view==="set") renderSettings();
+}
+$("resetall").onclick = ()=>resetPacks(packList());
 
 async function startApp(p){
   profile = p;
