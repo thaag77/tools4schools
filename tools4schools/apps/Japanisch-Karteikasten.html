@@ -310,6 +310,11 @@
   .seg button:last-child{border-right:none}
   .seg button.on{background:var(--ai);color:#ece6d8}
   .themeseg button{display:flex;align-items:center;gap:.4rem;font:inherit;padding:.55rem .9rem}
+  .zielseg{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
+  .zielseg button{font:inherit;display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.6rem .3rem}
+  .zielseg small{font-size:.72rem;opacity:.75}
+  #zielhint{margin:.6rem 0 0}
+  .packs.basicpacks{grid-template-columns:repeat(2,minmax(0,8rem))}
   .seg button .jp{font-size:.85em;opacity:.8}
   .kromt{display:flex;gap:.4rem;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:.45rem .7rem;cursor:pointer}
   .kromt input{accent-color:var(--shu)}
@@ -441,7 +446,7 @@
     <div class="stage" id="stage"></div>
 
     <div class="packarea">
-      <div class="sectitle">Pakete – nach Wichtigkeit geordnet</div>
+      <div class="sectitle" id="packtitle">Pakete – nach Wichtigkeit geordnet</div>
       <div class="packs" id="packs"></div>
 
       <div class="progress">
@@ -514,10 +519,14 @@
           <label class="setchk"><input type="checkbox" id="showRom"> Rōmaji als Hilfe auf der Vorderseite</label>
         </div>
 
-        <div class="setbox n5box">
-          <h3 class="sectitle">Ziel JLPT N5</h3>
-          <p class="sethint">Die Pakete 1–10 enthalten die 500 wichtigsten Wörter. Für das Ziel JLPT N5 kommen noch ein paar Wörter dazu – die kannst du hier als Zusatzpakete einschalten.</p>
-          <label class="setchk"><input type="checkbox" id="n5chk"> <span>N5-Zusatzpakete anzeigen (Pakete 11–<span id="n5last"></span>, <span id="n5cnt"></span> Wörter)</span></label>
+        <div class="setbox">
+          <h3 class="sectitle">Ziel</h3>
+          <div class="seg zielseg" id="zielseg">
+            <button data-ziel="basic"><b>Basic</b><small id="zbasic"></small></button>
+            <button data-ziel="500"><b>500 Wörter</b><small>Pakete 1–10</small></button>
+            <button data-ziel="n5"><b>N5</b><small id="zn5"></small></button>
+          </div>
+          <p class="sethint" id="zielhint"></p>
         </div>
 
         <div class="setbox">
@@ -1256,6 +1265,22 @@ const RAW = `
 たてもの|tatemono|Gebäude|建物
 ビル|biru|Hochhaus, Bürogebäude|
 アパート|apāto|Wohnung, Mietshaus|
+またあした|mata ashita|bis morgen|また明日
+よろしくおねがいします|yoroshiku onegaishimasu|freut mich; auf gute Zusammenarbeit|よろしくお願いします
+たぶん|tabun|vielleicht, wahrscheinlich|多分
+もちろん|mochiron|natürlich, selbstverständlich|勿論
+ドイツご|doitsugo|Deutsch (Sprache)|ドイツ語
+すごい|sugoi|toll, unglaublich|凄い
+がんばって|ganbatte|Gib dein Bestes! Viel Erfolg!|頑張って
+たすけて|tasukete|Hilfe!|助けて
+けいさつ|keisatsu|Polizei|警察
+おてあらい|otearai|Toilette (höflich)|お手洗い
+くうこう|kūkō|Flughafen|空港
+コンビニ|konbini|24-Stunden-Laden (Konbini)|
+メニュー|menyū|Speisekarte|
+おなかがすいた|onaka ga suita|ich habe Hunger|お腹が空いた
+のどがかわいた|nodo ga kawaita|ich habe Durst|喉が渇いた
+アレルギー|arerugī|Allergie|
 `;
 
 const WORDS = RAW.trim().split("\n").map(l=>{
@@ -1263,7 +1288,17 @@ const WORDS = RAW.trim().split("\n").map(l=>{
   const hasK = /[ァ-ヺ]/.test(k), hasH = /[ぁ-ゖ]/.test(k);
   return {k, r, de, j: j||"", s: hasK && hasH ? "M" : hasK ? "K" : "H"};
 });
-const PACK = 50, MAIN = 500, NPACK = Math.ceil(WORDS.length/PACK), NMAIN = MAIN/PACK;  // Pakete 11+ = N5-Zusatz
+const PACK = 50, MAIN = 500, NLIST = 697, NPACK = Math.ceil(NLIST/PACK), NMAIN = MAIN/PACK;  // Pakete 11+ = N5-Zusatz; Wörter ab 698 nur in Basic
+/* Ziel „Basic“: eigene Auswahl für Einsteiger und Reisende, zwei Pakete nach Themen (Paket-Nummern 100 und 101) */
+const BASIC = [
+  { name:"Erste Schritte", kan:"始", r:"ohayō,konnichiwa,konbanwa,oyasumi,sayōnara,mata ashita,arigatō,dōmo,sumimasen,gomennasai,onegaishimasu,kudasai,dōzo,hajimemashite,yoroshiku onegaishimasu,itadakimasu,gochisōsama,hai,iie,tabun,mochiron,daijōbu,ii,nani,dare,doko,itsu,dōshite,ikura,kore,sore,koko,watashi,anata,hito,tomodachi,otoko,onna,namae,nihongo,eigo,doitsugo,wakaru,hanasu,sugoi,ganbatte,hontō,ima,kyō,ashita" },
+  { name:"Unterwegs", kan:"旅", r:"tasukete,abunai,keisatsu,byōin,kusuri,itai,toire,otearai,denwa,eki,kūkō,hoteru,takushī,konbini,resutoran,mise,migi,hidari,gohan,mizu,ocha,bīru,menyū,oishii,onaka ga suita,nodo ga kawaita,arerugī,iku,kau,taberu,nomu,suru,takai,yasui,atsui,ichi,ni,san,yon,go,roku,nana,hachi,kyū,jū,hyaku,sen,en,hitori,futari" },
+];
+BASIC.forEach(b=>{
+  b.idx = b.r.split(",")
+             .map(r=>{ const i = WORDS.findIndex(w=>w.r===r); if(i<0) console.error("Basic-Wort fehlt:", r); return i; })
+             .filter(i=>i>=0);
+});
 
 /* Beispielsätze (Nr | Japanisch | Rōmaji | Deutsch) und Eselsbrücken (Nr | Text) */
 const EXRAW = `
@@ -1963,7 +1998,23 @@ const EXRAW = `
 694|えいがかんはえきのちかくです。|Eigakan wa eki no chikaku desu.|Das Kino ist beim Bahnhof.
 695|あのたてものはびょういんです。|Ano tatemono wa byōin desu.|Das Gebäude dort ist ein Krankenhaus.
 696|あのビルはたかいです。|Ano biru wa takai desu.|Das Hochhaus dort ist hoch.
-697|アパートにすんでいます。|Apāto ni sunde imasu.|Ich wohne in einer Mietwohnung.`;
+697|アパートにすんでいます。|Apāto ni sunde imasu.|Ich wohne in einer Mietwohnung.
+698|じゃあ、またあした。|Jā, mata ashita.|Also dann, bis morgen.
+699|はじめまして、どうぞよろしくおねがいします。|Hajimemashite, dōzo yoroshiku onegaishimasu.|Freut mich, Sie kennenzulernen.
+700|たぶん、あしたはあめです。|Tabun, ashita wa ame desu.|Morgen regnet es wahrscheinlich.
+701|もちろん、いいですよ。|Mochiron, ii desu yo.|Natürlich, gern.
+702|ドイツごをはなします。|Doitsugo o hanashimasu.|Ich spreche Deutsch.
+703|すごいですね！|Sugoi desu ne!|Das ist ja toll!
+704|テスト、がんばって！|Tesuto, ganbatte!|Viel Erfolg beim Test!
+705|たすけて！だれか！|Tasukete! Dareka!|Hilfe! Ist da jemand?
+706|けいさつをよんでください。|Keisatsu o yonde kudasai.|Bitte rufen Sie die Polizei.
+707|おてあらいはどこですか。|Otearai wa doko desu ka.|Wo ist die Toilette?
+708|くうこうまでタクシーでいきます。|Kūkō made takushī de ikimasu.|Ich fahre mit dem Taxi zum Flughafen.
+709|コンビニでおにぎりをかいます。|Konbini de onigiri o kaimasu.|Ich kaufe im Konbini ein Reisbällchen.
+710|メニューをください。|Menyū o kudasai.|Die Speisekarte, bitte.
+711|ああ、おなかがすいた。|Ā, onaka ga suita.|Ach, ich habe Hunger.
+712|のどがかわいた。みずをください。|Nodo ga kawaita. Mizu o kudasai.|Ich habe Durst. Wasser, bitte.
+713|たまごのアレルギーがあります。|Tamago no arerugī ga arimasu.|Ich habe eine Eier-Allergie.`;
 const MNRAW = `
 1|„Hai“ – wie der Hai, der eifrig nickt: Ja!
 2|„Iie“ – ein langgezogenes „Iiih, nein!“
@@ -2190,7 +2241,14 @@ const MNRAW = `
 622|„Kado“ – „Kader“ an der Ecke.
 625|„Chizu“ – „Cheese“ auf der Landkarte.
 630|„Aku“ – „Akku“ – Deckel geht auf.
-631|„Sasu“ – „Sauce“-Regen: Schirm auf!`;
+631|„Sasu“ – „Sauce“-Regen: Schirm auf!
+698|„Mata“ = wieder, „ashita“ = morgen: wieder morgen.
+700|„Tabun“ – „Da bin ich mir nicht sicher“, vielleicht.
+702|„Doitsu“ klingt wie „Deutsch“, „-go“ heißt Sprache.
+707|„O-te-arai“ – der Ort, wo man die Hände (te) wäscht (arau).
+709|„Konbini“ – von „convenience store“.
+711|„Onaka“ ist der Bauch – und der ist leer (suita).
+712|„Nodo“ ist die Kehle – und die ist trocken (kawaita).`;
 const EX = [], MN = [];
 EXRAW.trim().split("\n").forEach(l=>{ const [n,j,r,d] = l.split("|"); EX[+n-1] = [j,r,d]; });
 MNRAW.trim().split("\n").forEach(l=>{ const i = l.indexOf("|"); MN[+l.slice(0,i)-1] = l.slice(i+1); });
@@ -2475,15 +2533,21 @@ function migrateOrder(s){
     if((s.pack||0) > 0 && (s.pack||0) < 10) s.pack = 0;
     s.order = 5;
   }
+  if(s.order === 5){                 // Basic-Wörter ab Nr. 698 angehängt, Ziel statt N5-Schalter
+    if(s.box.length < WORDS.length) s.box = s.box.concat(Array(WORDS.length - s.box.length).fill(0));
+    if(!s.ziel) s.ziel = s.n5 ? "n5" : "500";
+    s.order = 6;
+  }
+  if(!s.ziel) s.ziel = s.n5 ? "n5" : "500";
   return s;
 }
 const SHOW_DEFAULT = {kanji:true, rom:true, de:true, ex:true, mn:true, script:false, other:false};
-function fresh(){ return {order:5, n5:false, box: WORDS.map(()=>0), pack:0, dir:"de-jp", rom:true, sessions:{}, view:"vocab", gram:{cur:0, done:[]}, show:Object.assign({}, SHOW_DEFAULT)}; }
+function fresh(){ return {order:6, ziel:"500", box: WORDS.map(()=>0), pack:0, dir:"de-jp", rom:true, sessions:{}, view:"vocab", gram:{cur:0, done:[]}, show:Object.assign({}, SHOW_DEFAULT)}; }
 function normalize(s){
   if(!s || !Array.isArray(s.box)) return null;
   migrateOrder(s);
   // neue Wörter am Ende (z. B. Paket 14) mit Weißgurt ergänzen
-  if(s.order === 5 && s.box.length < WORDS.length) s.box = s.box.concat(Array(WORDS.length - s.box.length).fill(0));
+  if(s.order === 6 && s.box.length < WORDS.length) s.box = s.box.concat(Array(WORDS.length - s.box.length).fill(0));
   if(s.box.length !== WORDS.length) return null;
   const f = fresh();
   return Object.assign(f, s, {gram: Object.assign(f.gram, s.gram||{}), sessions: s.sessions||{}, show: Object.assign(f.show, s.show||{}), resets: s.resets||{}});
@@ -2538,7 +2602,7 @@ function syncLoggedOut(){
   alert("Bitte melde dich neu an (Passwort wurde geändert oder Anmeldung ist abgelaufen).");
   location.reload();
 }
-const STAND_VERSION = 5;   // = state.order; muss zur Wort-Reihenfolge passen
+const STAND_VERSION = 6;   // = state.order; muss zur Wort-Reihenfolge passen
 // Server hat einen Stand einer neueren App-Fassung → einmal neu laden, um die neue Fassung zu holen
 function veraltet(){
   setSyncStatus("☁ veraltet");
@@ -2631,7 +2695,7 @@ document.addEventListener("visibilitychange", async ()=>{
   } else if(document.visibilityState==="hidden" && syncDirty) pushNow();
 });
 function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
-const packIdx = p => { const a=[]; for(let i=p*PACK;i<Math.min(WORDS.length,(p+1)*PACK);i++) a.push(i); return a; };
+const packIdx = p => { if(p>=100) return BASIC[p-100] ? BASIC[p-100].idx.slice() : []; const a=[]; for(let i=p*PACK;i<Math.min(NLIST,(p+1)*PACK);i++) a.push(i); return a; };
 function counts(p=state.pack){ const c=[0,0,0,0,0]; packIdx(p).forEach(i=>c[state.box[i]]++); return c; }
 const packPct = p => { const ix = packIdx(p); return ix.reduce((s,i)=>s+state.box[i],0)/(ix.length*4); };
 
@@ -2654,7 +2718,17 @@ function setView(v){
 document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>setView(b.dataset.view));
 
 /* ================= Vokabeln ================= */
-const visiblePacks = ()=> state.n5 ? NPACK : NMAIN;
+const packList = ()=> state.ziel==="basic" ? BASIC.map((_,k)=>100+k)
+                      : Array.from({length: state.ziel==="n5" ? NPACK : NMAIN}, (_,p)=>p);
+const visiblePacks = ()=> packList().length;
+const packName = p => p>=100 ? `B${p-99}` : `${p+1}`;
+const packWords = ()=> { const s = new Set(); packList().forEach(p=>packIdx(p).forEach(i=>s.add(i))); return s; };
+// In welchem Paket steht Wort i? Bevorzugt eines des aktuellen Ziels.
+function homePack(i){
+  if(state.ziel==="basic"){ const k = BASIC.findIndex(b=>b.idx.includes(i)); if(k>=0) return 100+k; }
+  if(i < NLIST) return Math.floor(i/PACK);
+  return 100 + Math.max(0, BASIC.findIndex(b=>b.idx.includes(i)));
+}
 
 /* ================= Suche ================= */
 const unmacron = t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[ '’\-]/g,"");
@@ -2676,8 +2750,8 @@ function renderSearch(){
   hits.sort((a,b)=>a[0]-b[0] || a[1]-b[1]);
   $("qinfo").textContent = hits.length ? `${hits.length} Treffer${hits.length>60?" – die ersten 60":""}` : "Kein Treffer.";
   $("qres").innerHTML = hits.slice(0,60).map(([_,i])=>{
-    const w = WORDS[i], p = Math.floor(i/PACK), b = state.box[i];
-    const lbl = p>=NMAIN ? `N5-Paket ${p+1}` : `Paket ${p+1}`;
+    const w = WORDS[i], p = homePack(i), b = state.box[i];
+    const lbl = p>=100 ? `Paket ${packName(p)}` : p>=NMAIN ? `N5-Paket ${p+1}` : `Paket ${p+1}`;
     return `<div class="qrow">
       <div class="qjp"><span class="jp">${w.k}</span>${w.j?`<span class="qkan">${w.j}</span>`:""}</div>
       <div class="qtxt"><span class="qrom">${w.r}</span> · ${w.de}</div>
@@ -2688,20 +2762,23 @@ function renderSearch(){
   document.querySelectorAll("#qres .sp").forEach(el=>el.onclick=()=>speak(el.dataset.say));
   document.querySelectorAll("#qres .qpack").forEach(el=>el.onclick=()=>{
     const p = +el.dataset.p;
-    if(p >= NMAIN && !state.n5){ state.n5 = true; }
+    if(!packList().includes(p)) state.ziel = p>=100 ? "basic" : p>=NMAIN ? "n5" : "500";
     setView("vocab"); state.pack = -1; switchPack(p);
   });
 }
 $("q").addEventListener("input", ()=>renderSearch());
 function renderPacks(){
-  if(state.pack >= visiblePacks()) state.pack = 0;
-  $("packs").innerHTML = Array.from({length:visiblePacks()},(_,p)=>`
-    <div class="pack ${p===state.pack?'on':''} ${p>=NMAIN?'n5':''}" data-p="${p}" title="${p>=NMAIN?'N5-Zusatzpaket':'Paket'} ${p+1}: Wörter ${p*PACK+1}–${Math.min(WORDS.length,(p+1)*PACK)}">
-      <div class="num">${p+1}${p>=NMAIN?'<span class="n5tag">N5</span>':''}</div>
-      <div class="kan">${KANNUM[p]||""}</div>
-      <div class="rng">${p*PACK+1}–${Math.min(WORDS.length,(p+1)*PACK)}</div>
+  if(!packList().includes(state.pack)) state.pack = packList()[0];
+  const isN5 = p => p>=NMAIN && p<100;
+  $("packs").classList.toggle("basicpacks", state.ziel==="basic");
+  $("packtitle").textContent = state.ziel==="basic" ? "Basic – nach Themen geordnet" : "Pakete – nach Wichtigkeit geordnet";
+  $("packs").innerHTML = packList().map(p=>`
+    <div class="pack ${p===state.pack?'on':''} ${isN5(p)?'n5':''}" data-p="${p}" title="${p>=100?`Basic-Paket ${packName(p)}: ${BASIC[p-100].name}`:`${isN5(p)?'N5-Zusatzpaket':'Paket'} ${p+1}: Wörter ${p*PACK+1}–${Math.min(NLIST,(p+1)*PACK)}`}">
+      <div class="num">${packName(p)}${isN5(p)?'<span class="n5tag">N5</span>':''}</div>
+      <div class="kan">${p>=100 ? BASIC[p-100].kan : KANNUM[p]||""}</div>
+      <div class="rng">${p>=100 ? BASIC[p-100].name : `${p*PACK+1}–${Math.min(NLIST,(p+1)*PACK)}`}</div>
       <div class="pbar"><i style="width:${Math.round(packPct(p)*100)}%"></i></div>
-    </div>`).join("") + (state.n5 ? `<div class="n5note">N5-Zusatzpakete: restliche Wörter für das Ziel JLPT N5</div>` : "");
+    </div>`).join("") + (state.ziel==="n5" ? `<div class="n5note">N5-Zusatzpakete: restliche Wörter für das Ziel JLPT N5</div>` : "");
   document.querySelectorAll(".pack").forEach(el=>el.onclick=()=>switchPack(+el.dataset.p));
 }
 function switchPack(p){
@@ -2712,11 +2789,11 @@ function switchPack(p){
 
 function renderProgress(){
   const c = counts();
-  const tot = visiblePacks()===NPACK ? WORDS.length : MAIN;
-  const all = state.box.slice(0, tot).filter(b=>b===4).length;
+  const ws = [...packWords()], tot = ws.length;
+  const all = ws.filter(i=>state.box[i]===4).length;
   const pct = Math.round(packPct(state.pack)*100);
   $("pfill").style.width = pct+"%";
-  $("ptxt").textContent = `Paket ${state.pack+1}: ${c[4]}/${packIdx(state.pack).length} Schwarzgurt · ${pct} % · Gesamt: ${all}/${tot}`;
+  $("ptxt").textContent = `Paket ${packName(state.pack)}: ${c[4]}/${packIdx(state.pack).length} Schwarzgurt · ${pct} % · Gesamt: ${all}/${tot}`;
 }
 
 function renderBoxes(){
@@ -2733,7 +2810,8 @@ function renderBoxes(){
 }
 
 function renderList(){
-  $("listtitle").textContent = `Wortliste Paket ${state.pack+1} (Wörter ${state.pack*PACK+1}–${Math.min(WORDS.length,(state.pack+1)*PACK)})`;
+  $("listtitle").textContent = state.pack>=100 ? `Wortliste Paket ${packName(state.pack)} (${BASIC[state.pack-100].name})`
+    : `Wortliste Paket ${state.pack+1} (Wörter ${state.pack*PACK+1}–${Math.min(NLIST,(state.pack+1)*PACK)})`;
   $("tbody").innerHTML = packIdx(state.pack).map(i=>{
     const w = WORDS[i], b = state.box[i];
     return `<tr><td><span class="minibelt" style="--c:${BOXCOL[b]}" title="${BELT[b]}"></span></td><td>${i+1}</td>
@@ -2750,7 +2828,7 @@ function startBox(i){
 function pickStart(){
   const se = state.sessions[state.pack];
   if(se && Number.isInteger(se.box) && se.box>=0 && se.box<=4 && Array.isArray(se.queue) && se.queue.length &&
-     se.queue.every(i=>Number.isInteger(i) && Math.floor(i/PACK)===state.pack && state.box[i]===se.box)){
+     se.queue.every(i=>Number.isInteger(i) && packIdx(state.pack).includes(i) && state.box[i]===se.box)){
     currentBox = se.box; queue = se.queue.slice();
     sessionRight = se.right|0; sessionWrong = se.wrong|0;
     renderBoxes(); next(); return;
@@ -2809,7 +2887,7 @@ function easyChoices(i, dir){
   const take = list => { shuffle(list).forEach(j=>{ if(out.length<3){ const l = label(WORDS[j]); if(!seen.has(l) && WORDS[j].de!==w.de && WORDS[j].k!==w.k){ seen.add(l); out.push(j); } } }); };
   const pool = packIdx(state.pack).filter(j=>j!==i);
   take(pool.filter(j=>wortart(WORDS[j])===art));
-  if(out.length<3){ const all = WORDS.map((_,j)=>j).filter(j=>j!==i && j<visiblePacks()*PACK); take(all.filter(j=>wortart(WORDS[j])===art)); }
+  if(out.length<3){ const all = [...packWords()].filter(j=>j!==i); take(all.filter(j=>wortart(WORDS[j])===art)); }
   if(out.length<3) take(pool.slice());
   return shuffle([i, ...out]);
 }
@@ -2991,11 +3069,11 @@ function renderDone(){
   const nextBox = c.findIndex(n=>n>0);
   const packDone = c[4] === packIdx(state.pack).length;
   const total = sessionRight + sessionWrong;
-  const nextPack = state.pack+1 < visiblePacks() ? state.pack+1 : -1;
+  const pl = packList(), nextPack = pl.indexOf(state.pack)+1 < pl.length ? pl[pl.indexOf(state.pack)+1] : -1;
   let btn = "";
   const again = c[currentBox];                                    // Karten, die noch im Fach liegen
   const other = c.findIndex((n,i)=>i<4 && i!==currentBox && n>0); // anderes Fach mit Karten
-  if(packDone && nextPack>=0) btn = `<button id="go" data-pack="${nextPack}">Weiter mit Paket ${nextPack+1}</button>`;
+  if(packDone && nextPack>=0) btn = `<button id="go" data-pack="${nextPack}">Weiter mit Paket ${packName(nextPack)}</button>`;
   else if(!packDone){
     if(again && currentBox<4) btn += `<button id="go" data-box="${currentBox}">${BELT[currentBox]} nochmal (${again})</button> `;
     if(other>=0) btn += `<button id="go2" data-box="${other}" class="${again?'sec':''}">Weiter: ${BELT[other]}</button>`;
@@ -3006,7 +3084,7 @@ function renderDone(){
         <path d="M58 12 C 30 8, 10 32, 14 58 C 18 82, 46 94, 68 84 C 88 75, 94 50, 84 32 C 79 23, 72 18, 66 16"
               fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
       </svg>
-      <h2>${packDone ? `黒帯 – Paket ${state.pack+1} sitzt. 押忍!` : total ? `お疲れ様 – Durchgang fertig.` : "Dieses Fach ist leer."}</h2>
+      <h2>${packDone ? `黒帯 – Paket ${packName(state.pack)} sitzt. 押忍!` : total ? `お疲れ様 – Durchgang fertig.` : "Dieses Fach ist leer."}</h2>
       ${total ? `<p>Diese Runde: gewusst ${sessionRight} · nicht gewusst ${sessionWrong}</p>` : ""}
       ${btn}
     </div>`;
@@ -3187,13 +3265,15 @@ if(darkMQ){ const f = ()=>{ if(themeChoice()==="auto") applyTheme(); }; darkMQ.a
 applyTheme();
 function renderSettings(){
   renderSyncBox();
-  $("n5chk").checked = !!state.n5;
-  $("n5cnt").textContent = WORDS.length - MAIN;
-  $("n5last").textContent = NPACK;
+  document.querySelectorAll("#zielseg button").forEach(b=>b.classList.toggle("on", b.dataset.ziel===state.ziel));
+  $("zbasic").textContent = `${BASIC.reduce((n,b)=>n+b.idx.length,0)} Wörter`;
+  $("zn5").textContent = `Pakete 1–${NPACK}`;
+  $("zielhint").textContent = {basic:"Das Nötigste für Einsteiger und Reisen: Begrüßung, Höflichkeit, Fragen, Notfall, Unterwegs, Essen, Zahlen.",
+    "500":"Die 500 wichtigsten Wörter in 10 Paketen.", n5:`Die 500 Wörter plus ${NLIST-MAIN} weitere für die Prüfung JLPT N5.`}[state.ziel];
   $("dir").value = state.dir; $("showRom").checked = state.rom;
   document.querySelectorAll("[data-show]").forEach(c=>c.checked = !!state.show[c.dataset.show]);
-  $("resethint").textContent = `Legt alle 50 Karten von Paket ${state.pack+1} zurück zum Weißgurt. Andere Pakete bleiben unverändert.`;
-  $("reset").textContent = `Paket ${state.pack+1} neu beginnen`;
+  $("resethint").textContent = `Legt alle ${packIdx(state.pack).length} Karten von Paket ${packName(state.pack)} zurück zum Weißgurt. Andere Pakete bleiben unverändert.`;
+  $("reset").textContent = `Paket ${packName(state.pack)} neu beginnen`;
   const i = 27; // Vorschau mit „miru“
   const pv = $("preview"), html = ()=>`<span class="beltag" style="--c:var(--b2)"></span><div class="rule"></div><div class="back">${backHTML(WORDS[i], i)}</div>`;
   // feste Höhe: so hoch wie mit allen Angaben – damit springt die Seite beim Anklicken nicht
@@ -3203,11 +3283,12 @@ function renderSettings(){
   pv.innerHTML = html();
   $("preview").querySelector(".speak").onclick = ()=>speak(WORDS[i].k);
 }
-$("n5chk").onchange = e=>{
-  state.n5 = e.target.checked;
-  if(!state.n5 && state.pack >= NMAIN){ state.pack = 0; }
-  save(); renderPacks(); renderList(); if(!busy) pickStart(); renderSettings();
-};
+document.querySelectorAll("#zielseg button").forEach(b=>b.onclick=()=>{
+  if(busy || state.ziel===b.dataset.ziel) return;
+  state.ziel = b.dataset.ziel;
+  if(!packList().includes(state.pack)) state.pack = packList()[0];
+  save(); renderPacks(); renderList(); pickStart(); renderSettings();
+});
 document.querySelectorAll("[data-show]").forEach(c=>c.onchange = ()=>{
   state.show[c.dataset.show] = c.checked; save(); renderSettings();
   if(cur!==null && !busy){ flipped = false; renderCard(); }
@@ -3263,7 +3344,7 @@ dirSel.onchange = ()=>{ state.dir = dirSel.value; save(); if(cur!==null && !busy
 romChk.onchange = ()=>{ state.rom = romChk.checked; save(); if(cur!==null && !flipped && !busy) renderCard(); };
 $("reset").onclick = ()=>{
   if(busy) return;
-  if(confirm(`Alle Karten von Paket ${state.pack+1} zurück zum Weißgurt legen?`)){
+  if(confirm(`Alle Karten von Paket ${packName(state.pack)} zurück zum Weißgurt legen?`)){
     packIdx(state.pack).forEach(i=>state.box[i]=0);
     state.resets = Object.assign({}, state.resets, {[state.pack]: new Date().toISOString()});
     renderPacks(); renderList(); startBox(0);
