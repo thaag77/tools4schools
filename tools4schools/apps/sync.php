@@ -171,6 +171,18 @@ if ( ! preg_match( '/^[a-z0-9-]{1,40}$/', $app ) && 'passwort' !== $req['aktion'
 }
 $datei = "$dir/stand-$app.json.php";
 
+/* Versionsschutz: Eine ältere App-Fassung (andere Wort-Reihenfolge) bekommt einen neueren Stand nicht
+   und darf ihn nicht überschreiben – sonst würden Gürtel falschen Wörtern zugeordnet. */
+$version = isset( $req['version'] ) ? (int) $req['version'] : 0;
+if ( 'laden' === $req['aktion'] || 'speichern' === $req['aktion'] ) {
+	$vorhanden = t4s_lesen( $datei );
+	$stand_version = ( $vorhanden && isset( $vorhanden['daten']['order'] ) ) ? (int) $vorhanden['daten']['order'] : 0;
+	$neu_version   = isset( $req['daten']['order'] ) ? (int) $req['daten']['order'] : $version;
+	if ( $stand_version > $version || ( 'speichern' === $req['aktion'] && $neu_version < $stand_version ) ) {
+		t4s_antwort( array( 'ok' => false, 'fehler' => 'Veraltete App-Fassung – bitte Seite neu laden.' ), 426 );
+	}
+}
+
 switch ( $req['aktion'] ) {
 
 	case 'laden':
