@@ -1289,6 +1289,7 @@ const RAW = `
 うさぎ|usagi|Hase, Kaninchen|兎
 むし|mushi|Insekt, Käfer|虫
 じ|ji|… Uhr (sanji = 3 Uhr)|〜時
+もり|mori|Wald|森
 `;
 
 const WORDS = RAW.trim().split("\n").map(l=>{
@@ -1299,10 +1300,10 @@ const WORDS = RAW.trim().split("\n").map(l=>{
 const PACK = 50, MAIN = 500, NLIST = 697, NPACK = Math.ceil(NLIST/PACK), NMAIN = MAIN/PACK;  // Pakete 11+ = N5-Zusatz; Wörter ab 698 nur in Basic
 /* Ziel „Basic“: eigene Auswahl für Einsteiger und Reisende, zwei Pakete nach Themen (Paket-Nummern 100 und 101) */
 const BASIC = [
-  { name:"Erste Schritte", kan:"始", r:"ohayō,konnichiwa,konbanwa,oyasumi,sayōnara,mata ashita,arigatō,dōmo,sumimasen,gomennasai,onegaishimasu,kudasai,dōzo,hajimemashite,yoroshiku onegaishimasu,itadakimasu,gochisōsama,hai,iie,tabun,mochiron,daijōbu,ii,nani,dare,doko,itsu,dōshite,ikura,kore,sore,koko,watashi,anata,hito,tomodachi,otoko,onna,namae,nihongo,eigo,doitsugo,wakaru,hanasu,sugoi,ganbatte,hontō,ima,kyō,ashita" },
-  { name:"Unterwegs", kan:"旅", r:"tasukete,abunai,keisatsu,byōin,kusuri,itai,toire,otearai,denwa,eki,kūkō,hoteru,takushī,densha,chikatetsu,basu,kippu,chizu,michi,konbini,resutoran,mise,migi,hidari,okane,en,gohan,mizu,ocha,kōhī,bīru,pan,niku,yasai,tamago,menyū,oishii,onaka ga suita,nodo ga kawaita,arerugī,iku,kau,taberu,nomu,takai,yasui,atsui,samui,hitori,futari" },
-  { name:"Alltag", kan:"家", r:"hon,kuruma,terebi,sumaho,pasokon,kaban,saifu,kagi,kasa,tokei,megane,pen,kami,isu,tsukue,mado,kutsu,fuku,shashin,ie,heya,dōbutsu,inu,neko,tori,sakana,uma,ushi,buta,usagi,mushi,iro,akai,aoi,shiroi,kuroi,kiiroi,midori,chairo,miru,kiku,yomu,kaku,kuru,kaeru,aru,iru,neru,okiru,matsu" },
-  { name:"Zahlen & Zeit", kan:"時", r:"ichi,ni,san,yon,go,roku,nana,hachi,kyū,jū,hyaku,sen,man,nanji,ji,fun,han,gozen,gogo,asa,hiru,yoru,mainichi,getsuyōbi,kayōbi,suiyōbi,mokuyōbi,kin'yōbi,doyōbi,nichiyōbi,nan'yōbi,ichigatsu,nigatsu,sangatsu,shigatsu,gogatsu,rokugatsu,shichigatsu,hachigatsu,kugatsu,jūgatsu,jūichigatsu,jūnigatsu,nangatsu,konshū,senshū,raishū,kotoshi,kyonen,rainen" },
+  { name:"Erste Schritte", kan:"始", r:"ohayō,konnichiwa,konbanwa,oyasumi,sayōnara,mata ashita,arigatō,sumimasen,gomennasai,onegaishimasu,kudasai,dōzo,hajimemashite,yoroshiku onegaishimasu,itadakimasu,gochisōsama,hai,iie,tabun,mochiron,daijōbu,ii,nani,dare,doko,itsu,dōshite,ikura,kore,sore,koko,kono,sono,ano,totemo,chotto,mō,mada,demo,takusan,sukoshi,watashi,anata,nihongo,eigo,doitsugo,wakaru,hanasu,sugoi,ganbatte" },
+  { name:"Unterwegs", kan:"旅", r:"tasukete,abunai,keisatsu,byōin,kusuri,itai,atama,me,te,ashi,onaka,kaze,toire,otearai,denwa,eki,kūkō,hoteru,takushī,densha,basu,kippu,konbini,resutoran,mise,migi,hidari,okane,en,gohan,mizu,ocha,kōhī,bīru,pan,niku,yasai,tamago,menyū,oishii,onaka ga suita,nodo ga kawaita,arerugī,iku,kau,taberu,nomu,takai,yasui,atsui" },
+  { name:"Alltag", kan:"家", r:"hito,tomodachi,namae,kazoku,okāsan,otōsan,kodomo,hon,kuruma,sumaho,pasokon,kaban,saifu,kagi,kasa,kutsu,ie,heya,ki,hana,mori,yama,umi,kawa,dōbutsu,inu,neko,tori,sakana,iro,akai,aoi,shiroi,kuroi,kiiroi,midori,ōkii,chiisai,atarashii,furui,warui,muzukashii,tanoshii,suki,kirai,samui,miru,kiku,yomu,kaku" },
+  { name:"Zahlen & Zeit", kan:"時", r:"ichi,ni,san,yon,go,roku,nana,hachi,kyū,jū,hyaku,sen,hitori,futari,nanji,ji,fun,han,gozen,gogo,ima,kyō,ashita,asa,hiru,yoru,mainichi,getsuyōbi,kayōbi,suiyōbi,mokuyōbi,kin'yōbi,doyōbi,nichiyōbi,-gatsu,nangatsu,konshū,raishū,kotoshi,kyonen,rainen,jikan,yasumi,okiru,neru,kuru,kaeru,matsu,aru,iru" },
 ];
 BASIC.forEach(b=>{
   b.idx = b.r.split(",")
@@ -2032,7 +2033,8 @@ const EXRAW = `
 718|ぶたはかわいいです。|Buta wa kawaii desu.|Das Schwein ist süß.
 719|うさぎがすきです。|Usagi ga suki desu.|Ich mag Kaninchen.
 720|へやにむしがいます。|Heya ni mushi ga imasu.|Im Zimmer ist ein Insekt.
-721|いま、さんじです。|Ima, sanji desu.|Es ist jetzt drei Uhr.`;
+721|いま、さんじです。|Ima, sanji desu.|Es ist jetzt drei Uhr.
+722|もりをさんぽします。|Mori o sanpo shimasu.|Ich gehe im Wald spazieren.`;
 const MNRAW = `
 1|„Hai“ – wie der Hai, der eifrig nickt: Ja!
 2|„Iie“ – ein langgezogenes „Iiih, nein!“
@@ -2260,6 +2262,7 @@ const MNRAW = `
 625|„Chizu“ – „Cheese“ auf der Landkarte.
 630|„Aku“ – „Akku“ – Deckel geht auf.
 631|„Sasu“ – „Sauce“-Regen: Schirm auf!
+658|Zahl + „gatsu“ = Monat: ichigatsu (Januar) bis jūnigatsu (Dezember). Achtung: April = shigatsu, Juli = shichigatsu, September = kugatsu.
 698|„Mata“ = wieder, „ashita“ = morgen: wieder morgen.
 700|„Tabun“ – „Da bin ich mir nicht sicher“, vielleicht.
 702|„Doitsu“ klingt wie „Deutsch“, „-go“ heißt Sprache.
@@ -2271,7 +2274,8 @@ const MNRAW = `
 715|„Pasokon“ – kurz für „personal computer“.
 716|Ein Pferd ist „uma“-gänglich groß.
 720|„Mushi“ – das Insekt macht „Musch!“ und ist weg.
-721|Zahl + „ji“ = Uhrzeit: ichiji, niji, sanji … (Achtung: 4 Uhr = yoji, 9 Uhr = kuji).`;
+721|Zahl + „ji“ = Uhrzeit: ichiji, niji, sanji … (Achtung: 4 Uhr = yoji, 9 Uhr = kuji).
+722|„Mori“ – im dunklen Wald denkt man an „memento mori“. Das Zeichen 森 sind drei Bäume (木).`;
 const EX = [], MN = [];
 EXRAW.trim().split("\n").forEach(l=>{ const [n,j,r,d] = l.split("|"); EX[+n-1] = [j,r,d]; });
 MNRAW.trim().split("\n").forEach(l=>{ const i = l.indexOf("|"); MN[+l.slice(0,i)-1] = l.slice(i+1); });
@@ -2569,16 +2573,20 @@ function migrateOrder(s){
     if(s.box.length < WORDS.length) s.box = s.box.concat(Array(WORDS.length - s.box.length).fill(0));
     s.order = 8;
   }
+  if(s.order === 8){                 // Basic neu gemischt: Wort Nr. 722 (mori) angehängt
+    if(s.box.length < WORDS.length) s.box = s.box.concat(Array(WORDS.length - s.box.length).fill(0));
+    s.order = 9;
+  }
   if(!s.ziel) s.ziel = s.n5 ? "n5" : "500";
   return s;
 }
 const SHOW_DEFAULT = {kanji:true, rom:true, de:true, ex:true, mn:true, script:false, other:false};
-function fresh(){ return {order:8, ziel:"500", box: WORDS.map(()=>0), pack:0, dir:"de-jp", rom:true, sessions:{}, view:"vocab", gram:{cur:0, done:[]}, show:Object.assign({}, SHOW_DEFAULT)}; }
+function fresh(){ return {order:9, ziel:"500", box: WORDS.map(()=>0), pack:0, dir:"de-jp", rom:true, sessions:{}, view:"vocab", gram:{cur:0, done:[]}, show:Object.assign({}, SHOW_DEFAULT)}; }
 function normalize(s){
   if(!s || !Array.isArray(s.box)) return null;
   migrateOrder(s);
   // neue Wörter am Ende (z. B. Paket 14) mit Weißgurt ergänzen
-  if(s.order === 8 && s.box.length < WORDS.length) s.box = s.box.concat(Array(WORDS.length - s.box.length).fill(0));
+  if(s.order === 9 && s.box.length < WORDS.length) s.box = s.box.concat(Array(WORDS.length - s.box.length).fill(0));
   if(s.box.length !== WORDS.length) return null;
   const f = fresh();
   return Object.assign(f, s, {gram: Object.assign(f.gram, s.gram||{}), sessions: s.sessions||{}, show: Object.assign(f.show, s.show||{}), resets: s.resets||{}});
@@ -2633,7 +2641,7 @@ function syncLoggedOut(){
   alert("Bitte melde dich neu an (Passwort wurde geändert oder Anmeldung ist abgelaufen).");
   location.reload();
 }
-const STAND_VERSION = 8;   // = state.order; muss zur Wort-Reihenfolge passen
+const STAND_VERSION = 9;   // = state.order; muss zur Wort-Reihenfolge passen
 // Server hat einen Stand einer neueren App-Fassung → einmal neu laden, um die neue Fassung zu holen
 function veraltet(){
   setSyncStatus("☁ veraltet");
@@ -2758,7 +2766,8 @@ const packWords = ()=> { const s = new Set(); packList().forEach(p=>packIdx(p).f
 function homePack(i){
   if(state.ziel==="basic"){ const k = BASIC.findIndex(b=>b.idx.includes(i)); if(k>=0) return 100+k; }
   if(i < NLIST) return Math.floor(i/PACK);
-  return 100 + Math.max(0, BASIC.findIndex(b=>b.idx.includes(i)));
+  const k = BASIC.findIndex(b=>b.idx.includes(i));
+  return k>=0 ? 100+k : -1;                       // -1: Wort steht in keinem Paket (früheres Basic-Wort)
 }
 
 /* ================= Suche ================= */
@@ -2782,11 +2791,11 @@ function renderSearch(){
   $("qinfo").textContent = hits.length ? `${hits.length} Treffer${hits.length>60?" – die ersten 60":""}` : "Kein Treffer.";
   $("qres").innerHTML = hits.slice(0,60).map(([_,i])=>{
     const w = WORDS[i], p = homePack(i), b = state.box[i];
-    const lbl = p>=100 ? `Paket ${packName(p)}` : p>=NMAIN ? `N5-Paket ${p+1}` : `Paket ${p+1}`;
+    const lbl = p<0 ? "" : p>=100 ? `Paket ${packName(p)}` : p>=NMAIN ? `N5-Paket ${p+1}` : `Paket ${p+1}`;
     return `<div class="qrow">
       <div class="qjp"><span class="jp">${w.k}</span>${w.j?`<span class="qkan">${w.j}</span>`:""}</div>
       <div class="qtxt"><span class="qrom">${w.r}</span> · ${w.de}</div>
-      <div class="qmeta"><span class="minibelt" style="--c:${BOXCOL[b]}" title="${BELT[b]}"></span> <button class="qpack" data-p="${p}">${lbl}</button>
+      <div class="qmeta"><span class="minibelt" style="--c:${BOXCOL[b]}" title="${BELT[b]}"></span> ${p<0 ? `<span class="qinfo" style="margin:0">in keinem Paket</span>` : `<button class="qpack" data-p="${p}">${lbl}</button>`}
         <button class="sp" data-say="${w.k}" title="Vorlesen" aria-label="Vorlesen">🔈</button></div>
     </div>`;
   }).join("");
@@ -3299,7 +3308,7 @@ function renderSettings(){
   document.querySelectorAll("#zielseg button").forEach(b=>b.classList.toggle("on", b.dataset.ziel===state.ziel));
   $("zbasic").textContent = `${BASIC.reduce((n,b)=>n+b.idx.length,0)} Wörter`;
   $("zn5").textContent = `Pakete 1–${NPACK}`;
-  $("zielhint").textContent = {basic:"Das Nötigste für Einsteiger und Reisen: Begrüßung, Höflichkeit, Fragen, Notfall, Unterwegs, Essen, Alltag, Tiere, Farben, Zahlen und Zeit.",
+  $("zielhint").textContent = {basic:"Das Nötigste für Einsteiger und Reisen: Begrüßung, Höflichkeit, Fragen, Notfall, Körper, Unterwegs, Essen, Familie, Alltag, Natur, Tiere, Farben, Zahlen und Zeit.",
     "500":"Die 500 wichtigsten Wörter in 10 Paketen.", n5:`Die 500 Wörter plus ${NLIST-MAIN} weitere für die Prüfung JLPT N5.`}[state.ziel];
   $("dir").value = state.dir; $("showRom").checked = state.rom;
   document.querySelectorAll("[data-show]").forEach(c=>c.checked = !!state.show[c.dataset.show]);
