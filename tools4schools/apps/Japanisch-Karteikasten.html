@@ -96,6 +96,10 @@
   .pack .rng{font-size:.68rem;color:var(--muted)}
   .pack.on .rng{color:#b8bfcc}
   .pack .pbar{height:3px;background:var(--track);margin:.35rem .4rem 0}
+  .pack{position:relative}
+  .pack .hanko{position:absolute;top:-.55rem;right:-.5rem;width:1.35rem;height:1.35rem;display:grid;place-items:center;z-index:1;
+    border:1.5px solid var(--shu);border-radius:3px;color:var(--shu);background:var(--card);font-family:var(--mincho);font-weight:700;font-size:.82rem;line-height:1;transform:rotate(-10deg)}
+  .pack.on .hanko{background:#f4eee0}
   .pack .pbar i{display:block;height:100%;background:var(--shu)}
 
   .toolbar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
@@ -2938,11 +2942,12 @@ function renderPacks(){
   $("packs").classList.toggle("many", nP>14);
   $("packtitle").textContent = `Pakete – je ${PACK} Wörter`;
   $("packs").innerHTML = packList().map(p=>`
-    <div class="pack ${p===state.pack?'on':''} ${isN5(p)?'n5':''}" data-p="${p}" title="${p===0 ? `Paket 0: deine ersten 50 Wörter` : `Paket ${p}: Wörter ${wordNo(pStart(p))}–${wordNo(pEnd(p)-1)}`}">
+    <div class="pack ${p===state.pack?'on':''} ${isN5(p)?'n5':''} ${packPct(p)===1?'fertig':''}" data-p="${p}" title="${p===0 ? `Paket 0: deine ersten 50 Wörter` : `Paket ${p}: Wörter ${wordNo(pStart(p))}–${wordNo(pEnd(p)-1)}`}">
       <div class="num${p>=100?' bkan':''}">${p>=100 ? BASIC[p-100].kan : packName(p)}${isN5(p)?'<span class="n5tag">N5</span>':''}</div>
       <div class="kan">${p===0 ? "始" : KANNUM[p-1]||""}</div>
       <div class="rng">${p===0 ? "Start" : `${wordNo(pStart(p))}–${wordNo(pEnd(p)-1)}`}</div>
       <div class="pbar"><i style="width:${Math.round(packPct(p)*100)}%"></i></div>
+      ${packPct(p)===1 ? '<span class="hanko" title="Paket geschafft – alle Karten im Schwarzgurt">完</span>' : ''}
     </div>`).join("") + (state.ziel==="n5" ? `<div class="n5note">N5-Pakete ${NMAIN+1}–${NPACK}: weitere Wörter für das Ziel JLPT N5</div>` : "");
   document.querySelectorAll(".pack").forEach(el=>el.onclick=()=>switchPack(+el.dataset.p));
 }
