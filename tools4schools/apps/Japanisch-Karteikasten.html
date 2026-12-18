@@ -485,6 +485,7 @@
   </div>
   <nav class="tabs">
     <button data-view="vocab"><span class="mincho">道場</span>Dojo</button>
+    <button data-view="search" class="searchtab" title="Suchen" aria-label="Suchen"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
   </nav>
 </header>
 
@@ -2862,7 +2863,6 @@ function setView(v){
   if(v!=="set") state.lastView = v;
   document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on", b.dataset.view===v));
   const g = $("gearbtn"); if(g) g.classList.toggle("on", v==="set");
-  const sb = $("searchbtn"); if(sb) sb.classList.toggle("on", v==="search");
   $("vocab").hidden = v!=="vocab";
   $("gram").hidden  = v!=="gram";
   $("kana").hidden  = v!=="kana";
@@ -3692,11 +3692,9 @@ async function startApp(p){
   state = load();
   const cloud = p==="owner" && SYNC;
   $("who").innerHTML = `<span class="uname">${p==="owner" ? BESITZER_NAME : "Gast"}</span>`+
-    `<button id="searchbtn" class="ico" title="Suchen" aria-label="Suchen"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>`+
     `<button id="gearbtn" class="ico" title="Einstellungen" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.7 7.7 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.7 7.7 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.3 7.3 0 0 0 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>`+
     `<button id="logout" class="ico" title="Abmelden" aria-label="Abmelden"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button>`;
   $("gearbtn").onclick = ()=>setView(state.view==="set" ? (state.lastView||"vocab") : "set");
-  $("searchbtn").onclick = ()=>setView(state.view==="search" ? "vocab" : "search");
   $("logout").onclick = async ()=>{
     if(syncDirty) await pushNow();
     try{ localStorage.removeItem(AUTH); localStorage.removeItem(TOKEN); }catch(e){}
